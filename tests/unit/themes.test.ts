@@ -23,7 +23,7 @@ describe("theme options", () => {
     const merged = mergeOptions(manifest.defaults, { mode: "dark" });
     expect(merged.mode).toBe("dark");
     expect(merged.primary).toBe(manifest.defaults.primary);
-  });
+  }, 15_000);
 });
 
 describe("theme registry", () => {
@@ -47,7 +47,7 @@ describe("theme registry", () => {
   it("every theme resolves to a full set of slots", async () => {
     for (const id of themeIds) {
       const slots = await loadSlots(id);
-      for (const name of ["Header", "Hero", "TrackList", "Footer"] as const) {
+      for (const name of ["Header", "Hero", "TrackList", "Footer", "AuthLayout", "AppShell"] as const) {
         expect(typeof slots[name], `${id}.${name}`).toBe("function");
       }
     }

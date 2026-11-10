@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { ThemeOptions } from "./options";
@@ -17,6 +17,7 @@ export type HeaderProps = SlotBase & {
   /** Same page in the other language. */
   alternateHref: string;
   signInHref: string;
+  userSlot?: ReactNode;
 };
 
 export type HeroProps = SlotBase & { primaryHref: string; secondaryHref: string };
@@ -26,11 +27,26 @@ export type TrackListProps = SlotBase & { title: string; items: TrackItem[] };
 
 export type FooterProps = SlotBase & { links: NavLink[]; year: number };
 
+export type AuthLayoutProps = SlotBase & {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+};
+
+export type AppShellProps = SlotBase & {
+  user: { name: string; email: string };
+  nav: NavLink[];
+  isAdmin: boolean;
+  children: ReactNode;
+};
+
 export type ThemeSlots = {
   Header: ComponentType<HeaderProps>;
   Hero: ComponentType<HeroProps>;
   TrackList: ComponentType<TrackListProps>;
   Footer: ComponentType<FooterProps>;
+  AuthLayout: ComponentType<AuthLayoutProps>;
+  AppShell: ComponentType<AppShellProps>;
 };
 
 export type ThemeManifest = {
