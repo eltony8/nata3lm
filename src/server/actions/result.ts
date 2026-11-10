@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { ForbiddenError } from "@/server/permissions";
 import { InvalidReferenceError } from "@/server/services/profiles";
+import { CourseRuleError } from "@/server/services/courses";
 
 /**
  * Every server action returns this shape. The UI maps `error` to a message from the
@@ -9,10 +10,18 @@ import { InvalidReferenceError } from "@/server/services/profiles";
 export type ActionResult<T = undefined> =
   { ok: true; data: T } | { ok: false; error: ActionError; fields?: Record<string, string> };
 
-export type ActionError = "unauthenticated" | "forbidden" | "invalid" | "not_found" | "server";
+export type ActionError =
+  | "unauthenticated"
+  | "forbidden"
+  | "invalid"
+  | "not_found"
+  | "server"
+  /** Course rules: see CourseRuleError codes */
+  | `course.${CourseRuleError["code"]}`;
 
 export function toActionError(error: unknown): { ok: false; error: ActionError; fields?: Record<string, string> } {
   if (error instanceof ForbiddenError) return { ok: false, error: "forbidden" };
+  if (error instanceof CourseRuleError) return { ok: false, error: `course.${error.code}` };
   if (error instanceof InvalidReferenceError)
     return { ok: false, error: "invalid", fields: { [error.field]: "invalid" } };
   if (error instanceof ZodError) {

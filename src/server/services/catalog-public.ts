@@ -1,0 +1,211 @@
+import { and, asc, count, eq, ilike, inArray, or } from "drizzle-orm";
+import type { Db } from "@/server/db/client";
+import {
+  branches,
+  courseBranches,
+  courseStaff,
+  courses,
+  lessons,
+  tracks,
+  units,
+  universities,
+  users,
+} from "@/server/db/schema";
+
+/**
+ * Public catalog: only published courses, only fields a visitor may see.
+ * No lesson bodies or videos here (those are gated by enrollment in S4/S5).
+ */
+
+const cardColumns = {
+  id: courses.id,
+  slug: courses.slug,
+  kind: courses.kind,
+  titleAr: courses.titleAr,
+  titleEn: courses.titleEn,
+  summaryAr: courses.summaryAr,
+  summaryEn: courses.summaryEn,
+  code: courses.code,
+  color: courses.color,
+  termLabel: courses.termLabel,
+  universityId: courses.universityId,
+  trackId: courses.trackId,
+};
+
+export type CourseCard = NonNullable<Awaited<ReturnType<typeof getTrackCatalog>>>["courses"][number];
+
+async function withCounts<T extends { id: string }>(db: Db, rows: T[]) {
+  const ids = rows.map((r) => r.id);
+  if (!ids.length) return [];
+  const [lessonCounts, previewCounts, branchRows] = await Promise.all([
+    db
+      .select({ courseId: units.courseId, n: count() })
+      .from(lessons)
+      .innerJoin(units, eq(units.id, lessons.unitId))
+      .where(inArray(units.courseId, ids))
+      .groupBy(units.courseId),
+    db
+      .select({ courseId: units.courseId, n: count() })
+      .from(lessons)
+      .innerJoin(units, eq(units.id, lessons.unitId))
+      .where(and(inArray(units.courseId, ids), eq(lessons.isFreePreview, true)))
+      .groupBy(units.courseId),
+    db.select().from(courseBranches).where(inArray(courseBranches.courseId, ids)),
+  ]);
+  return rows.map((r) => ({
+    ...r,
+    lessonCount: lessonCounts.find((c) => c.courseId === r.id)?.n ?? 0,
+    hasFreePreview: (previewCounts.find((c) => c.courseId === r.id)?.n ?? 0) > 0,
+    branchIds: branchRows.filter((b) => b.courseId === r.id).map((b) => b.branchId),
+  }));
+}
+
+export async function listPublicUniversities(db: Db) {
+  const [unis, counts] = await Promise.all([
+    db.select().from(universities).where(eq(universities.active, true)).orderBy(asc(universities.nameAr)),
+    db
+      .select({ universityId: courses.universityId, n: count() })
+      .from(courses)
+      .where(eq(courses.status, "published"))
+      .groupBy(courses.universityId),
+  ]);
+  return unis.map((u) => ({
+    id: u.id,
+    slug: u.slug,
+    nameAr: u.nameAr,
+    nameEn: u.nameEn,
+    courseCount: counts.find((c) => c.universityId === u.id)?.n ?? 0,
+  }));
+}
+
+export async function getUniversityCatalog(db: Db, slug: string) {
+  const [uni] = await db
+    .select()
+    .from(universities)
+    .where(and(eq(universities.slug, slug), eq(universities.active, true)));
+  if (!uni) return null;
+  const [brs, rows] = await Promise.all([
+    db
+      .select({ id: branches.id, slug: branches.slug, nameAr: branches.nameAr, nameEn: branches.nameEn })
+      .from(branches)
+      .where(and(eq(branches.universityId, uni.id), eq(branches.active, true)))
+      .orderBy(asc(branches.nameAr)),
+    db
+      .select(cardColumns)
+      .from(courses)
+      .where(and(eq(courses.universityId, uni.id), eq(courses.status, "published")))
+      .orderBy(asc(courses.titleAr)),
+  ]);
+  return {
+    university: { id: uni.id, slug: uni.slug, nameAr: uni.nameAr, nameEn: uni.nameEn },
+    branches: brs,
+    courses: await withCounts(db, rows),
+  };
+}
+
+export async function getTrackCatalog(db: Db, slug: string) {
+  const [track] = await db
+    .select()
+    .from(tracks)
+    .where(and(eq(tracks.slug, slug), eq(tracks.active, true)));
+  if (!track) return null;
+  const rows = await db
+    .select(cardColumns)
+    .from(courses)
+    .where(and(eq(courses.trackId, track.id), eq(courses.status, "published")))
+    .orderBy(asc(courses.titleAr));
+  return {
+    track: { id: track.id, slug: track.slug, nameAr: track.nameAr, nameEn: track.nameEn },
+    courses: await withCounts(db, rows),
+  };
+}
+
+export async function searchPublicCourses(db: Db, q: string) {
+  const term = q.trim().slice(0, 80);
+  if (term.length < 2) return [];
+  const like = `%${term.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+  const rows = await db
+    .select(cardColumns)
+    .from(courses)
+    .where(
+      and(
+        eq(courses.status, "published"),
+        or(ilike(courses.titleAr, like), ilike(courses.titleEn, like), ilike(courses.code, like)),
+      ),
+    )
+    .orderBy(asc(courses.titleAr))
+    .limit(30);
+  return withCounts(db, rows);
+}
+
+/** Course landing page: outline (titles only), teachers' names, free-preview flags. */
+export async function getPublicCourse(db: Db, slug: string) {
+  const [course] = await db
+    .select()
+    .from(courses)
+    .where(and(eq(courses.slug, slug), eq(courses.status, "published")));
+  if (!course) return null;
+  const [courseUnits, teachers, uni, track, branchRows] = await Promise.all([
+    db.select().from(units).where(eq(units.courseId, course.id)).orderBy(asc(units.position)),
+    db
+      .select({ id: users.id, name: users.name, image: users.image })
+      .from(courseStaff)
+      .innerJoin(users, eq(users.id, courseStaff.userId))
+      .where(and(eq(courseStaff.courseId, course.id), eq(courseStaff.role, "teacher"))),
+    course.universityId
+      ? db.select().from(universities).where(eq(universities.id, course.universityId))
+      : Promise.resolve([]),
+    course.trackId ? db.select().from(tracks).where(eq(tracks.id, course.trackId)) : Promise.resolve([]),
+    db
+      .select({ id: branches.id, nameAr: branches.nameAr, nameEn: branches.nameEn })
+      .from(courseBranches)
+      .innerJoin(branches, eq(branches.id, courseBranches.branchId))
+      .where(eq(courseBranches.courseId, course.id)),
+  ]);
+  const unitIds = courseUnits.map((u) => u.id);
+  const outline = unitIds.length
+    ? await db
+        .select({
+          id: lessons.id,
+          unitId: lessons.unitId,
+          slug: lessons.slug,
+          titleAr: lessons.titleAr,
+          titleEn: lessons.titleEn,
+          isFreePreview: lessons.isFreePreview,
+          estimatedMinutes: lessons.estimatedMinutes,
+        })
+        .from(lessons)
+        .where(inArray(lessons.unitId, unitIds))
+        .orderBy(asc(lessons.position))
+    : [];
+  return {
+    course: {
+      id: course.id,
+      slug: course.slug,
+      kind: course.kind,
+      titleAr: course.titleAr,
+      titleEn: course.titleEn,
+      summaryAr: course.summaryAr,
+      summaryEn: course.summaryEn,
+      code: course.code,
+      color: course.color,
+      termLabel: course.termLabel,
+      termEndsAt: course.termEndsAt,
+    },
+    university: uni[0] ? { slug: uni[0].slug, nameAr: uni[0].nameAr, nameEn: uni[0].nameEn } : null,
+    track: track[0] ? { slug: track[0].slug, nameAr: track[0].nameAr, nameEn: track[0].nameEn } : null,
+    branches: branchRows,
+    teachers,
+    units: courseUnits.map((u) => ({
+      id: u.id,
+      titleAr: u.titleAr,
+      titleEn: u.titleEn,
+      lessons: outline.filter((l) => l.unitId === u.id),
+    })),
+    totals: {
+      lessons: outline.length,
+      minutes: outline.reduce((sum, l) => sum + l.estimatedMinutes, 0),
+      freePreviews: outline.filter((l) => l.isFreePreview).length,
+    },
+  };
+}
