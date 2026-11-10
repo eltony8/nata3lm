@@ -1,0 +1,18 @@
+# Local development services. Production runs on Ghaymah (from S11).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: nata3lm
+      POSTGRES_PASSWORD: nata3lm
+      POSTGRES_DB: nata3lm
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nata3lm"]
+      interval: 3s
+      retries: 20
+volumes:
+  pgdata:

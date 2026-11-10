@@ -18,9 +18,10 @@ Each lesson combines **video** with an **interactive written explanation** (visu
 
 The platform is run by the owner (Super Admin) together with teachers and assistants he adds. Teachers earn a **revenue share**. Marketers earn a **commission** through their own codes. It is not an open marketplace.
 
-**Problem it solves.** Students need explanations of *their own* university lectures in plain Egyptian/Arabic. Exam-style English questions should come with Arabic explanations, and the practice should check itself. Generic course sites don't follow the university syllabus, and they don't combine video, interactive reading and auto-checked practice.
+**Problem it solves.** Students need explanations of _their own_ university lectures in plain Egyptian/Arabic. Exam-style English questions should come with Arabic explanations, and the practice should check itself. Generic course sites don't follow the university syllabus, and they don't combine video, interactive reading and auto-checked practice.
 
 **Differentiators**
+
 1. The content is mapped to the student's university, branch and term subject.
 2. Interactive written lessons (15 visualizations and coding labs, ported from the existing site) sit next to the video.
 3. Exam-style English questions with an Arabic meaning and Arabic explanation.
@@ -35,97 +36,104 @@ The platform is run by the owner (Super Admin) together with teachers and assist
 Legend: **R1** = first release (MVP), **P2** = Phase 2, **P3** = Phase 3.
 
 ### 2.1 Accounts and identity
-| Feature | Release |
-|---|---|
-| Sign up / sign in with email + password, email verification, password reset | R1 |
-| Google Sign-in | R1 |
-| Student profile: name, stage (university / high school); university, branch, major and level; or Qudurat/Tahsili track and grade | R1 |
-| Max **2 active devices** per student. A 3rd device is blocked with a clear message; admin can reset devices | R1 |
-| Language switch AR/EN (RTL/LTR), saved per user | R1 |
-| Phone/WhatsApp OTP login | P2 |
-| Two-factor auth for staff accounts | P2 |
+
+| Feature                                                                                                                          | Release |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Sign up / sign in with email + password, email verification, password reset                                                      | R1      |
+| Google Sign-in                                                                                                                   | R1      |
+| Student profile: name, stage (university / high school); university, branch, major and level; or Qudurat/Tahsili track and grade | R1      |
+| Max **2 active devices** per student. A 3rd device is blocked with a clear message; admin can reset devices                      | R1      |
+| Language switch AR/EN (RTL/LTR), saved per user                                                                                  | R1      |
+| Phone/WhatsApp OTP login                                                                                                         | P2      |
+| Two-factor auth for staff accounts                                                                                               | P2      |
 
 ### 2.2 Catalog and content
-| Feature | Release |
-|---|---|
-| Catalog: **University → Branch → Subject (course)**, and **Track (Qudurat / Tahsili) → Course** | R1 |
-| Course → Units → Lessons (ordered), lesson status (draft / published) | R1 |
-| Lesson video with a source per lesson: **YouTube**, **Google Drive**, or **hosted** (our storage, signed URLs) | R1 |
-| Interactive written body: **block editor** (text, headings, code, math, images, callout, tabs, steps, quiz/check, visualization, lab) | R1 |
-| **Import raw MDX/HTML** (AI-generated lessons) into a lesson | R1 |
-| Port the existing **15 visualizations** and the **lab workspaces** as editor blocks | R1 |
-| Attachments (PDF/PPT/images): the teacher picks **downloadable** or **view-only** per file; both are watermarked with the student's email | R1 |
-| Free preview lessons (open to everyone, used for marketing) | R1 |
-| Teacher workflow: **draft → submit for review → owner reviews, prices, publishes** | R1 |
-| Scheduled release of lessons (drip by date) | P2 |
-| DRM for hosted video | P3 |
+
+| Feature                                                                                                                                   | Release |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Catalog: **University → Branch → Subject (course)**, and **Track (Qudurat / Tahsili) → Course**                                           | R1      |
+| Course → Units → Lessons (ordered), lesson status (draft / published)                                                                     | R1      |
+| Lesson video with a source per lesson: **YouTube**, **Google Drive**, or **hosted** (our storage, signed URLs)                            | R1      |
+| Interactive written body: **block editor** (text, headings, code, math, images, callout, tabs, steps, quiz/check, visualization, lab)     | R1      |
+| **Import raw MDX/HTML** (AI-generated lessons) into a lesson                                                                              | R1      |
+| Port the existing **15 visualizations** and the **lab workspaces** as editor blocks                                                       | R1      |
+| Attachments (PDF/PPT/images): the teacher picks **downloadable** or **view-only** per file; both are watermarked with the student's email | R1      |
+| Free preview lessons (open to everyone, used for marketing)                                                                               | R1      |
+| Teacher workflow: **draft → submit for review → owner reviews, prices, publishes**                                                        | R1      |
+| Scheduled release of lessons (drip by date)                                                                                               | P2      |
+| DRM for hosted video                                                                                                                      | P3      |
 
 ### 2.3 Learning experience (student)
-| Feature | Release |
-|---|---|
-| Dashboard: my courses, continue where I left off, upcoming installments, exams due | R1 |
-| Lesson player: video + written body + attachments + Q&A + next/previous | R1 |
-| Progress per lesson and course (video watched %, sections read, checks passed) | R1 |
-| Watch history, favorites | R1 |
-| Q&A under each lesson (teachers/assistants answer) + optional course group link (WhatsApp/Telegram) | R1 |
-| Notifications: **in-app bell, email, PWA push** (new lesson, installment due, assignment graded, answer to my question, exam opens) | R1 |
-| PWA install (home-screen app) | R1 |
-| Certificates with a verification link | P2 |
-| Exam review mode (collect my wrong answers across a subject) | P2 |
-| Native mobile apps | P3 |
+
+| Feature                                                                                                                             | Release |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Dashboard: my courses, continue where I left off, upcoming installments, exams due                                                  | R1      |
+| Lesson player: video + written body + attachments + Q&A + next/previous                                                             | R1      |
+| Progress per lesson and course (video watched %, sections read, checks passed)                                                      | R1      |
+| Watch history, favorites                                                                                                            | R1      |
+| Q&A under each lesson (teachers/assistants answer) + optional course group link (WhatsApp/Telegram)                                 | R1      |
+| Notifications: **in-app bell, email, PWA push** (new lesson, installment due, assignment graded, answer to my question, exam opens) | R1      |
+| PWA install (home-screen app)                                                                                                       | R1      |
+| Certificates with a verification link                                                                                               | P2      |
+| Exam review mode (collect my wrong answers across a subject)                                                                        | P2      |
+| Native mobile apps                                                                                                                  | P3      |
 
 ### 2.4 Assessment
-| Feature | Release |
-|---|---|
-| Auto-graded quizzes (6 types: single, multiple, true/false, ordering, matching, fill-in), English prompt + Arabic meaning + Arabic explanation | R1 |
-| **Timed exams**: time limit, attempt limit, open/close window, graded **on the server**, answers are never sent to the browser before submission | R1 |
-| **File assignments**: student uploads (PDF/image/code), teacher grades with a score and feedback | R1 |
-| **Auto-checked coding labs** (Python/JS/SQL in Web Workers, circuit, data structures, trace) | R1 |
-| Question bank and random question selection per attempt | P2 |
-| Plagiarism checks on assignments | P3 |
+
+| Feature                                                                                                                                          | Release |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Auto-graded quizzes (6 types: single, multiple, true/false, ordering, matching, fill-in), English prompt + Arabic meaning + Arabic explanation   | R1      |
+| **Timed exams**: time limit, attempt limit, open/close window, graded **on the server**, answers are never sent to the browser before submission | R1      |
+| **File assignments**: student uploads (PDF/image/code), teacher grades with a score and feedback                                                 | R1      |
+| **Auto-checked coding labs** (Python/JS/SQL in Web Workers, circuit, data structures, trace)                                                     | R1      |
+| Question bank and random question selection per attempt                                                                                          | P2      |
+| Plagiarism checks on assignments                                                                                                                 | P3      |
 
 ### 2.5 Commerce
-| Feature | Release |
-|---|---|
-| Product types: **subject per term** (access until the term end date), **lifetime course**, **single lecture/part**, **bundle** | R1 |
-| **Installments**: e.g. 3 parts with due dates. A missed due date (after a grace period) **locks the whole subject**; paying reopens it, or the admin unlocks it manually. Reminders are sent before the due date | R1 |
-| Payment methods: **bank transfer + receipt upload** (admin approves), **activation codes**, **admin manual activation** | R1 |
-| Online gateway (Moyasar: mada, Apple Pay, STC Pay, cards) built behind a provider interface and tested in test mode. Goes **live once the legal entity exists** | R1 (code) / P2 (live) |
-| Coupons: % or fixed amount, validity dates, usage limits, per-product scope | R1 |
-| Bundles (several courses at one price) | R1 |
-| Referral codes (student invites a friend; both get a reward) | R1 |
-| **Marketer codes/links** with a commission % (and an optional student discount) | R1 |
-| Refunds: request within **7 days** if **< 20%** consumed (configurable); admin approves; ledger entries are reversed | R1 |
-| VAT invoices (ZATCA e-invoicing) | P2 (when there is a legal entity) |
-| Tabby / Tamara BNPL | P2 |
-| Monthly/annual all-access subscription | P3 |
+
+| Feature                                                                                                                                                                                                          | Release                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Product types: **subject per term** (access until the term end date), **lifetime course**, **single lecture/part**, **bundle**                                                                                   | R1                                |
+| **Installments**: e.g. 3 parts with due dates. A missed due date (after a grace period) **locks the whole subject**; paying reopens it, or the admin unlocks it manually. Reminders are sent before the due date | R1                                |
+| Payment methods: **bank transfer + receipt upload** (admin approves), **activation codes**, **admin manual activation**                                                                                          | R1                                |
+| Online gateway (Moyasar: mada, Apple Pay, STC Pay, cards) built behind a provider interface and tested in test mode. Goes **live once the legal entity exists**                                                  | R1 (code) / P2 (live)             |
+| Coupons: % or fixed amount, validity dates, usage limits, per-product scope                                                                                                                                      | R1                                |
+| Bundles (several courses at one price)                                                                                                                                                                           | R1                                |
+| Referral codes (student invites a friend; both get a reward)                                                                                                                                                     | R1                                |
+| **Marketer codes/links** with a commission % (and an optional student discount)                                                                                                                                  | R1                                |
+| Refunds: request within **7 days** if **< 20%** consumed (configurable); admin approves; ledger entries are reversed                                                                                             | R1                                |
+| VAT invoices (ZATCA e-invoicing)                                                                                                                                                                                 | P2 (when there is a legal entity) |
+| Tabby / Tamara BNPL                                                                                                                                                                                              | P2                                |
+| Monthly/annual all-access subscription                                                                                                                                                                           | P3                                |
 
 ### 2.6 Teachers and marketers
-| Feature | Release |
-|---|---|
-| Teacher dashboard: my courses (drafts, in review, published), editor, students, submissions to grade, Q&A inbox, earnings | R1 |
-| Revenue share per teacher per course (set by the owner) → earnings ledger | R1 |
-| Marketer dashboard: my code/link, clicks → sales, commission balance, payouts | R1 |
-| Payouts are **recorded manually** by the owner (amount, method, reference); the balance updates | R1 |
-| Teachers set their own prices (within owner limits) | P2 |
-| Automatic split payouts | P3 |
+
+| Feature                                                                                                                   | Release |
+| ------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Teacher dashboard: my courses (drafts, in review, published), editor, students, submissions to grade, Q&A inbox, earnings | R1      |
+| Revenue share per teacher per course (set by the owner) → earnings ledger                                                 | R1      |
+| Marketer dashboard: my code/link, clicks → sales, commission balance, payouts                                             | R1      |
+| Payouts are **recorded manually** by the owner (amount, method, reference); the balance updates                           | R1      |
+| Teachers set their own prices (within owner limits)                                                                       | P2      |
+| Automatic split payouts                                                                                                   | P3      |
 
 ### 2.7 Administration
-| Feature | Release |
-|---|---|
-| Users: search, view, suspend, change role, reset devices, grant/revoke access | R1 |
-| Catalog management: universities, branches, tracks, courses, review queue, publish | R1 |
-| Pricing and products, bundles, coupons, activation code batches (generate, export CSV, track) | R1 |
-| Payments inbox: approve or reject bank-transfer receipts | R1 |
-| Installments: overdue list, lock/unlock, extend a due date | R1 |
-| Refund requests, payouts, earnings | R1 |
-| Broadcast notification (all / per course / per university) | R1 |
-| **Reports**: revenue & sales (by course, period, method, coupon, marketer), teacher & marketer earnings, student progress, video views, **students per university / branch / subject**, overdue installments | R1 |
-| Settings: grace days, refund window and %, device limit, bank account details shown to students | R1 |
-| Audit log of every sensitive action (who, what, when) | R1 |
-| Cookieless web analytics (Umami) | R1 |
-| Ad pixels (Meta/TikTok/Snap) with cookie consent | P2 |
-| Email campaigns / segments | P2 |
+
+| Feature                                                                                                                                                                                                      | Release |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Users: search, view, suspend, change role, reset devices, grant/revoke access                                                                                                                                | R1      |
+| Catalog management: universities, branches, tracks, courses, review queue, publish                                                                                                                           | R1      |
+| Pricing and products, bundles, coupons, activation code batches (generate, export CSV, track)                                                                                                                | R1      |
+| Payments inbox: approve or reject bank-transfer receipts                                                                                                                                                     | R1      |
+| Installments: overdue list, lock/unlock, extend a due date                                                                                                                                                   | R1      |
+| Refund requests, payouts, earnings                                                                                                                                                                           | R1      |
+| Broadcast notification (all / per course / per university)                                                                                                                                                   | R1      |
+| **Reports**: revenue & sales (by course, period, method, coupon, marketer), teacher & marketer earnings, student progress, video views, **students per university / branch / subject**, overdue installments | R1      |
+| Settings: grace days, refund window and %, device limit, bank account details shown to students                                                                                                              | R1      |
+| Audit log of every sensitive action (who, what, when)                                                                                                                                                        | R1      |
+| Cookieless web analytics (Umami)                                                                                                                                                                             | R1      |
+| Ad pixels (Meta/TikTok/Snap) with cookie consent                                                                                                                                                             | P2      |
+| Email campaigns / segments                                                                                                                                                                                   | P2      |
 
 ---
 
@@ -133,21 +141,21 @@ Legend: **R1** = first release (MVP), **P2** = Phase 2, **P3** = Phase 3.
 
 Roles are additive (a user can be a Teacher and a Marketer at the same time). Permissions are checked on the server in every service function; the UI hides what you can't do but is never the only check.
 
-| Capability | Student | Teacher | Marketer | Assistant Admin | Super Admin |
-|---|---|---|---|---|---|
-| Browse catalog, free lessons | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Learn enrolled courses, take exams, submit assignments | ✓ | ✓ (own preview) | ✓ | ✓ | ✓ |
-| Create/edit own course drafts, submit for review | | ✓ | | ✓ | ✓ |
-| Edit **published** course content | | own, needs re-review | | ✓ | ✓ |
-| Grade submissions, answer Q&A | | own courses | | ✓ | ✓ |
-| See own students' progress | | own courses | | ✓ | ✓ |
-| See own earnings | | ✓ | ✓ | | ✓ |
-| Approve courses, set prices, publish | | | | ✓ | ✓ |
-| Approve bank transfers, manual activation, lock/unlock | | | | ✓ | ✓ |
-| Coupons, codes, bundles | | | | ✓ | ✓ |
-| Refunds, payouts, revenue-share % | | | | | ✓ |
-| Manage staff roles, settings, audit log | | | | | ✓ |
-| Revenue reports | | | | read-only | ✓ |
+| Capability                                             | Student | Teacher              | Marketer | Assistant Admin | Super Admin |
+| ------------------------------------------------------ | ------- | -------------------- | -------- | --------------- | ----------- |
+| Browse catalog, free lessons                           | ✓       | ✓                    | ✓        | ✓               | ✓           |
+| Learn enrolled courses, take exams, submit assignments | ✓       | ✓ (own preview)      | ✓        | ✓               | ✓           |
+| Create/edit own course drafts, submit for review       |         | ✓                    |          | ✓               | ✓           |
+| Edit **published** course content                      |         | own, needs re-review |          | ✓               | ✓           |
+| Grade submissions, answer Q&A                          |         | own courses          |          | ✓               | ✓           |
+| See own students' progress                             |         | own courses          |          | ✓               | ✓           |
+| See own earnings                                       |         | ✓                    | ✓        |                 | ✓           |
+| Approve courses, set prices, publish                   |         |                      |          | ✓               | ✓           |
+| Approve bank transfers, manual activation, lock/unlock |         |                      |          | ✓               | ✓           |
+| Coupons, codes, bundles                                |         |                      |          | ✓               | ✓           |
+| Refunds, payouts, revenue-share %                      |         |                      |          |                 | ✓           |
+| Manage staff roles, settings, audit log                |         |                      |          |                 | ✓           |
+| Revenue reports                                        |         |                      |          | read-only       | ✓           |
 
 Teacher assistants are teachers attached to a course with the **assistant** role: they can grade and answer Q&A for that course, but they can't edit content and don't see money.
 
@@ -241,6 +249,7 @@ A visitor opens `/r/AHMED10` → attribution is stored (30 days) → purchase �
 ---
 
 ## 6. Non-functional requirements
+
 - **Security**: server-side authorization on every action; passwords hashed (scrypt/argon2 via Better Auth); rate limits on auth and code redemption; signed URLs for files and video; CSRF protection; strict CSP; audit log; no secrets in the client; webhooks verified.
 - **Privacy (Saudi PDPL)**: collect only what is needed, privacy policy, delete-my-account request, no third-party trackers in R1.
 - **Performance**: Lighthouse mobile ≥ 90 on public pages; lesson page usable on 3G; images optimized.
@@ -252,21 +261,23 @@ A visitor opens `/r/AHMED10` → attribution is stored (30 days) → purchase �
 ---
 
 ## 7. Risks and mitigations
-| Risk | Impact | Mitigation |
-|---|---|---|
-| No Saudi legal entity → no online gateway | Fewer conversions | Launch with transfer/codes/manual; gateway code ready behind an interface; owner looks into a Saudi freelance license (وثيقة العمل الحر) |
-| Paid video leaks via YouTube/Drive links | Revenue loss | YouTube/Drive for free/demo lessons; paid lessons on hosted video with short-lived signed URLs + a visible watermark |
-| Account sharing | Revenue loss | 2-device limit, session list, admin reset, watermark |
-| Content production load (video + written, two audiences) | Slow catalog growth | Block editor + MDX import from the AI lecture prompt; start with a few flagship courses |
-| Scope too big for one owner | Never launches | Strict sprint gates; each sprint ships something usable on staging |
-| Installment lock disputes | Support load, trust | Clear terms at checkout, reminders, grace period, admin override, audit log |
-| Hosted video bandwidth cost | Budget overrun | Measure bucket egress pricing before choosing; Bunny Stream as a fallback (~$0.005–0.01/GB) |
-| Ghaymah is a young provider | Outage / lock-in | Standard Postgres + S3 APIs + Docker image → portable; off-site backups |
-| Timed exam cheating | Unfair grades | Server-side deadline and grading, answers never sent early, per-attempt shuffling |
+
+| Risk                                                     | Impact              | Mitigation                                                                                                                               |
+| -------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| No Saudi legal entity → no online gateway                | Fewer conversions   | Launch with transfer/codes/manual; gateway code ready behind an interface; owner looks into a Saudi freelance license (وثيقة العمل الحر) |
+| Paid video leaks via YouTube/Drive links                 | Revenue loss        | YouTube/Drive for free/demo lessons; paid lessons on hosted video with short-lived signed URLs + a visible watermark                     |
+| Account sharing                                          | Revenue loss        | 2-device limit, session list, admin reset, watermark                                                                                     |
+| Content production load (video + written, two audiences) | Slow catalog growth | Block editor + MDX import from the AI lecture prompt; start with a few flagship courses                                                  |
+| Scope too big for one owner                              | Never launches      | Strict sprint gates; each sprint ships something usable on staging                                                                       |
+| Installment lock disputes                                | Support load, trust | Clear terms at checkout, reminders, grace period, admin override, audit log                                                              |
+| Hosted video bandwidth cost                              | Budget overrun      | Measure bucket egress pricing before choosing; Bunny Stream as a fallback (~$0.005–0.01/GB)                                              |
+| Ghaymah is a young provider                              | Outage / lock-in    | Standard Postgres + S3 APIs + Docker image → portable; off-site backups                                                                  |
+| Timed exam cheating                                      | Unfair grades       | Server-side deadline and grading, answers never sent early, per-attempt shuffling                                                        |
 
 ---
 
 ## 8. Test and launch plan
+
 - **Unit tests** (Vitest) for every service: pricing, coupons, installments, lock/unlock, ledger, grading, permissions.
 - **Integration tests** against a real Postgres (Docker/Testcontainers or a Ghaymah test DB) for orders → enrollments → ledger.
 - **E2E** (Playwright, 375px + desktop, AR + EN): sign-up, buy by transfer + admin approval, redeem code, installment lock/unlock, watch lesson, timed exam, assignment grading, teacher publish flow.

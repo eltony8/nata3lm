@@ -1,0 +1,58 @@
+/* Bosla: blueprint and signal. Light is the default; dark via data-mode or system preference. */
+[data-theme="bosla"] {
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f7;
+  --color-ink: #101828;
+  --color-muted: #475467;
+  --color-line: #dce3ee;
+  --color-line-strong: #c7d0dd;
+  --color-primary: #4338ca;
+  --color-primary-ink: #ffffff;
+  --color-primary-soft: #eef0fd;
+  --color-signal: #22d3ee;
+  --color-signal-ink: #0e7490;
+  --color-signal-soft: #e6f8fc;
+  --color-grid: #eef2f8;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  color-scheme: light;
+}
+
+[data-theme="bosla"][data-mode="dark"] {
+  --color-bg: #0b1020;
+  --color-surface: #121a2e;
+  --color-surface-2: #18223a;
+  --color-ink: #e6eaf2;
+  --color-muted: #a3adc2;
+  --color-line: #243049;
+  --color-line-strong: #33415f;
+  --color-primary: #818cf8;
+  --color-primary-ink: #0b1020;
+  --color-primary-soft: #1e2350;
+  --color-signal: #22d3ee;
+  --color-signal-ink: #67e8f9;
+  --color-signal-soft: #0f2f3a;
+  --color-grid: #141d33;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="bosla"][data-mode="system"] {
+    --color-bg: #0b1020;
+    --color-surface: #121a2e;
+    --color-surface-2: #18223a;
+    --color-ink: #e6eaf2;
+    --color-muted: #a3adc2;
+    --color-line: #243049;
+    --color-line-strong: #33415f;
+    --color-primary: #818cf8;
+    --color-primary-ink: #0b1020;
+    --color-primary-soft: #1e2350;
+    --color-signal: #22d3ee;
+    --color-signal-ink: #67e8f9;
+    --color-signal-soft: #0f2f3a;
+    --color-grid: #141d33;
+    color-scheme: dark;
+  }
+}

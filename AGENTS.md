@@ -1,0 +1,66 @@
+# AGENTS.md: rules for any AI agent working on Nata3lm (نتعلم)
+
+> **للمالك:** الملف ده بيشرح لأي موديل (Claude أو Gemini أو Codex) المشروع ماشي إزاي، وإيه المسموح يعمله. حالة المشروع في `docs/PROJECT_STATUS.md`، وأي موديل يشتغل لازم يكتب اللي عمله في **Work log** هناك.
+
+Read this file, then `docs/PROJECT_STATUS.md`, before changing anything. Requirements: `docs/PROJECT_REQUIREMENTS.md`. Technical decisions: `docs/TECHNICAL_DECISIONS.md`. Themes: `docs/THEME_SYSTEM_PLAN.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## 1. Stack (fixed: don't change, upgrade majors or add frameworks without the owner)
+
+Next.js 16.4 (App Router, **Cache Components on**, `proxy.ts` instead of middleware) · React 19 · TypeScript · Tailwind CSS v4 · PostgreSQL 17 + Drizzle ORM · zod · Vitest · Playwright · **pnpm only**.
+
+## 2. Commands
+
+```bash
+pnpm db:up              # local Postgres in Docker (port 5433); needs Docker Desktop running
+pnpm db:migrate         # apply migrations; pnpm db:generate --name <x> after a schema change
+pnpm dev                # http://localhost:3000 (redirects to /ar or /en)
+pnpm lint && pnpm format:check && pnpm typecheck
+pnpm test               # unit (no DB)
+pnpm test:integration   # services against the real Postgres
+pnpm build && pnpm test:e2e   # Playwright at 375px and 1280px against the production build
+```
+
+Copy `.env.example` to `.env.local` first.
+
+**Definition of done for ANY change:** lint, format:check, typecheck, test, test:integration, build, test:e2e all pass. Write the result in the work log.
+
+## 3. Architecture rules (don't break)
+
+1. **Pages never touch the DB.** They call `src/server/services/*`.
+2. **Every service checks permissions itself** with `assertCan(actor, capability)` from `src/server/permissions.ts`.
+3. Money is integer halalas; percentages are basis points. No floats.
+4. Every change to settings/orders/enrollments/payments/ledger writes `audit_log` in the same transaction.
+5. **Themes change presentation only.** Pages get their components from `loadSlots(theme.id)` and pass the props typed in `src/themes/contracts.ts`. No data fetching or business logic inside `src/themes/**`.
+6. **No raw hex in components.** Use token utilities (`bg-surface`, `text-ink`, `bg-primary`, `text-signal-ink`, `rounded-[var(--radius-card)]` …). Tokens live in `src/app/globals.css` and each theme's `tokens.css`.
+7. All UI text comes from `src/i18n/dictionaries/{ar,en}.json` (same keys in both). Arabic is the default locale (RTL).
+8. Exam answers never reach the browser before submission (S7).
+9. **No Ghaymah (or any cloud) resources until launch (S11)**: owner's decision. Code on GitHub only.
+
+## 4. Themes
+
+- Add a theme: `src/themes/<id>/{manifest.ts,tokens.css,index.ts,components/*}`, one line in `src/themes/registry.ts`, `@import` its tokens in `globals.css`. Unit tests check every theme automatically.
+- A theme may implement only some slots; missing ones fall back to `bosla`.
+- Active theme + overrides live in the `settings` table (`theme.active`, `theme.overrides.<id>`), read through `getActiveTheme()` (cached, tag `theme`). Only `super_admin` may change them.
+
+## 5. RTL / i18n / a11y
+
+- Use logical properties (`ms-`, `me-`, `start-`, `end-`, `text-start`), never left/right.
+- Code, math, numbers tables → `dir="ltr"`; English inside Arabic text → `<bdi>`.
+- Touch targets ≥ 44px, visible focus, real `<a>`/`<button>`, `aria-label` on icon buttons. Test at 375px: no horizontal scroll.
+
+## 6. Workflow
+
+1. One focused task per branch: `sprint/<n>-<topic>` or `agent/<task>`. Commit messages in English, imperative, saying _why_.
+2. Don't push to `main`; open a PR. CI must be green.
+3. Update `docs/PROJECT_STATUS.md` (work log + sprint state).
+4. Unsure or blocked: stop and write it under _For Claude_ in the status file instead of guessing.

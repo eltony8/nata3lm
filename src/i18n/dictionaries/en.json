@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Nata3lm: your lectures explained, your exam practiced",
+    "description": "Video and interactive explanations for your university subjects, Qudurat and Tahsili, with exam-style questions that grade themselves."
+  },
+  "brand": "Nata3lm",
+  "nav": {
+    "main": "Main navigation",
+    "universities": "Universities",
+    "qudurat": "Qudurat",
+    "tahsili": "Tahsili",
+    "teachers": "Teachers",
+    "signIn": "Sign in",
+    "switchLanguage": "العربية",
+    "switchLanguageLabel": "التحويل للعربية",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content"
+  },
+  "hero": {
+    "title": "Know where you are in the subject,",
+    "titleAccent": "and what's left to learn",
+    "subtitle": "Every subject is a clear path. Watch, read, practice, and see your progress and weak spots before the exam.",
+    "primaryCta": "Choose your university",
+    "secondaryCta": "Try a free lesson",
+    "pathTitle": "Your path in a subject",
+    "pathExample": "Example subject path",
+    "steps": [
+      { "title": "Watch the explanation", "note": "A short video for each part" },
+      { "title": "Read and try it yourself", "note": "Moving diagrams and runnable code", "current": true },
+      { "title": "Test yourself", "note": "Exam-style questions, graded instantly" }
+    ],
+    "youAreHere": "You are here"
+  },
+  "tracks": {
+    "title": "Choose your track",
+    "items": [
+      { "id": "university", "title": "University", "text": "Your university → campus → subject" },
+      { "id": "qudurat", "title": "Qudurat", "text": "Quantitative and verbal · mock exams" },
+      { "id": "tahsili", "title": "Tahsili", "text": "Math, physics, chemistry and biology" }
+    ]
+  },
+  "footer": {
+    "tagline": "Clear explanations of your lectures, and practice for your exam.",
+    "rights": "All rights reserved",
+    "links": { "about": "About", "terms": "Terms", "privacy": "Privacy", "refund": "Refund policy" }
+  },
+  "notFound": { "title": "This page doesn't exist", "back": "Back to home" }
+}
