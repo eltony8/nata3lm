@@ -1,14 +1,20 @@
+import { roleValues } from "@/server/db/schema";
+
 /**
  * Role → capability map. Every service checks capabilities itself; the UI hiding a button
- * is never the only check. Users and sessions arrive in S2; until then services take an Actor.
+ * is never the only check. A user can hold several roles; capabilities are the union.
  */
-export const roles = ["student", "teacher", "marketer", "assistant_admin", "super_admin"] as const;
+export const roles = roleValues;
 export type Role = (typeof roles)[number];
 
 export type Actor = { id: string; roles: readonly Role[] };
 
 const capabilities = {
   "theme.manage": ["super_admin"],
+  "users.view": ["assistant_admin", "super_admin"],
+  "users.manage_devices": ["assistant_admin", "super_admin"],
+  "users.suspend": ["assistant_admin", "super_admin"],
+  "users.manage_roles": ["super_admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof capabilities;
@@ -20,7 +26,7 @@ export function can(actor: Actor | null | undefined, capability: Capability): bo
 }
 
 export class ForbiddenError extends Error {
-  constructor(public readonly capability: Capability) {
+  constructor(public readonly capability: Capability | "self") {
     super(`Missing capability: ${capability}`);
     this.name = "ForbiddenError";
   }
@@ -28,4 +34,15 @@ export class ForbiddenError extends Error {
 
 export function assertCan(actor: Actor | null | undefined, capability: Capability): asserts actor is Actor {
   if (!can(actor, capability)) throw new ForbiddenError(capability);
+}
+
+/** Staff can use more devices; the 2-device limit protects paid student content. */
+export const STAFF_ROLES: readonly Role[] = ["teacher", "marketer", "assistant_admin", "super_admin"];
+export function deviceLimitApplies(userRoles: readonly Role[]): boolean {
+  return !userRoles.some((r) => STAFF_ROLES.includes(r));
+}
+
+/** Area access for route guards (pages); services still check capabilities. */
+export function canEnterAdmin(actor: Actor | null | undefined) {
+  return can(actor, "users.view");
 }
