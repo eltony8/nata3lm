@@ -5,6 +5,7 @@
 **Owner of this file: Claude.** Antigravity reads it but never edits it (it reports progress in `docs/PROJECT_STATUS.md` and in PRs).
 
 ## How Antigravity uses this queue (the loop)
+
 1. Get the latest queue from GitHub (it changes while you work):
    ```bash
    git fetch origin
@@ -21,7 +22,7 @@ When you open a PR, write the task id in the PR title (`T-00X: …`). Claude upd
 
 ## Queue
 
-| # | Task | Brief | Start from | State |
-|---|---|---|---|---|
-| 1 | T-001 Info pages (about, FAQ, terms, privacy, refund) | `docs/tasks/T-001-info-pages.md` | `main` | in progress |
-| 2 | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md` | `sprint/s2-accounts` (until its PR is merged, then `main`) | ready |
+| #   | Task                                                                          | Brief                            | Start from                                                 | State       |
+| --- | ----------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------- | ----------- |
+| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md` | `main`                                                     | in progress |
+| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`    | `sprint/s2-accounts` (until its PR is merged, then `main`) | ready       |

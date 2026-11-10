@@ -64,10 +64,10 @@ See `TECHNICAL_DECISIONS.md` → Decision log. Product decisions are in `PROJECT
 
 Tasks written by Claude for other agents. Each brief in `docs/tasks/` lists exact files, rules, tests and the definition of done. Claude reviews every PR before merge.
 
-| Task                                                  | Agent              | Brief                                                       | State                                  |
-| ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | -------------------------------------- |
-| T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | 🟡 in progress |
-| T-002 Auth and account UI | Google Antigravity | [docs/tasks/T-002-auth-ui.md](tasks/T-002-auth-ui.md) | ⬜ ready (queued) |
+| Task                                                  | Agent              | Brief                                                       | State             |
+| ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | ----------------- |
+| T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | 🟡 in progress    |
+| T-002 Auth and account UI                             | Google Antigravity | [docs/tasks/T-002-auth-ui.md](tasks/T-002-auth-ui.md)       | ⬜ ready (queued) |
 
 Live order and states: [docs/tasks/QUEUE.md](tasks/QUEUE.md).
 
