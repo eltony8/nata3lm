@@ -18,7 +18,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:seed": "node scripts/seed.mts",
-    "user:grant": "node scripts/grant-role.mts"
+    "user:grant": "node scripts/grant-role.mts",
+    "load:fixtures": "node scripts/load-fixtures.mts",
+    "test:load:pages": "k6 run tests/load/public-pages.js",
+    "test:load:auth": "k6 run tests/load/auth.js",
+    "test:load:rate-limit": "k6 run tests/load/rate-limit.js"
   },
   "dependencies": {
     "better-auth": "^1.7.19",

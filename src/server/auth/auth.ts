@@ -27,6 +27,28 @@ const google =
 
 export const googleEnabled = Boolean(google);
 
+/**
+ * Production keeps Better Auth's limits: 30 requests/min per IP overall, and its stricter
+ * built-in rules for sign-in, sign-up and password reset (brute-force protection).
+ * AUTH_RATE_LIMIT_MAX raises every limit; it exists only for local load tests (tests/load).
+ */
+function rateLimitConfig() {
+  const override = Number(process.env.AUTH_RATE_LIMIT_MAX);
+  const base = { enabled: process.env.NODE_ENV === "production", window: 60, max: 30 };
+  if (!Number.isFinite(override) || override <= 0) return base;
+  const rule = { window: 60, max: override };
+  return {
+    ...base,
+    max: override,
+    customRules: {
+      "/sign-in/email": rule,
+      "/sign-up/email": rule,
+      "/request-password-reset": rule,
+      "/get-session": rule,
+    },
+  };
+}
+
 /** Exported for tests, which pass their own DB and no Next.js cookie plugin. */
 export function createAuth(database: Db, options: { nextJs?: boolean } = { nextJs: true }) {
   return betterAuth({
@@ -65,7 +87,7 @@ export function createAuth(database: Db, options: { nextJs?: boolean } = { nextJ
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,
     },
-    rateLimit: { enabled: process.env.NODE_ENV === "production", window: 60, max: 30 },
+    rateLimit: rateLimitConfig(),
     databaseHooks: {
       user: {
         create: {
