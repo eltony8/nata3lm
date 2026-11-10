@@ -1,0 +1,48 @@
+%% ERD: commerce, access and money owed (S5-S6). Scope: new tables only; identity and catalog tables are in the code (src/server/db/schema.ts). See DOMAIN_MODEL.md section 2.
+erDiagram
+  PRODUCT ||--o{ PRODUCT_ITEM : unlocks
+  PRODUCT ||--o{ INSTALLMENT_DATE : "fixed dates"
+  PRODUCT_ITEM }o--o| COURSE : course
+  PRODUCT_ITEM }o--o| LESSON : lesson
+  USER ||--o{ ORDER : places
+  ORDER }o--|| PRODUCT : for
+  ORDER ||--o{ INSTALLMENT_DUE : schedule
+  ORDER ||--o{ PAYMENT : "paid by"
+  PAYMENT }o--o| INSTALLMENT_DUE : settles
+  PAYMENT }o--o| FILE : receipt
+  ORDER }o--o| COUPON : uses
+  ORDER }o--o| REFERRAL_CODE : uses
+  ORDER }o--o| MARKETER_CODE : attributed
+  ACTIVATION_CODE }o--|| PRODUCT : unlocks
+  USER ||--o{ ENROLLMENT : has
+  ENROLLMENT }o--|| COURSE : grants
+  ENROLLMENT }o--o| ORDER : source
+  ORDER ||--o{ REFUND_REQUEST : has
+  USER ||--o{ LEDGER_ENTRY : beneficiary
+  LEDGER_ENTRY }o--o| PAYMENT : "from payment"
+  LEDGER_ENTRY }o--o| PAYOUT : settles
+  ORDER {
+    uuid id
+    int subtotal
+    int couponDiscount
+    int referralDiscount
+    int creditUsed
+    int total
+    text plan
+    text status
+  }
+  INSTALLMENT_DUE {
+    int seq
+    int amount
+    timestamp dueAt
+    text status
+  }
+  ENROLLMENT {
+    timestamp startsAt
+    timestamp endsAt
+    text status
+  }
+  LEDGER_ENTRY {
+    text kind
+    int amount
+  }

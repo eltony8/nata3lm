@@ -2,7 +2,7 @@
 
 > **للمالك:** الملف ده بيشرح لأي موديل (Claude أو Gemini أو Codex) المشروع ماشي إزاي، وإيه المسموح يعمله. حالة المشروع في `docs/PROJECT_STATUS.md`، وأي موديل يشتغل لازم يكتب اللي عمله في **Work log** هناك.
 
-Read this file, then `docs/PROJECT_STATUS.md`, before changing anything. Requirements: `docs/PROJECT_REQUIREMENTS.md`. Technical decisions: `docs/TECHNICAL_DECISIONS.md`. Themes: `docs/THEME_SYSTEM_PLAN.md`.
+Read this file, then `docs/PROJECT_STATUS.md`, before changing anything. Start at `docs/README.md`. Requirements (approved, with IDs): `docs/requirements/REQUIREMENTS.md`. Technical decisions: `docs/TECHNICAL_DECISIONS.md`. Themes: `docs/THEME_SYSTEM_PLAN.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -66,5 +66,5 @@ Copy `.env.example` to `.env.local` first.
 
 1. One focused task per branch: `sprint/<n>-<topic>` or `agent/<task>`. Commit messages in English, imperative, saying _why_.
 2. Don't push to `main`; open a PR. CI must be green. Exception: Claude pushes task-queue updates (`docs/tasks/**`) straight to `main` so other agents always read the latest queue.
-3. Update `docs/PROJECT_STATUS.md` (work log + sprint state).
+3. Write your work log as **a new file** `docs/log/YYYY-MM-DD-<agent>-<task>.md` (date, agent, what, files, checks, notes). Don't edit the Work log section of `docs/PROJECT_STATUS.md` (it caused merge conflicts).
 4. Unsure or blocked: stop and write it under _For Claude_ in the status file instead of guessing.

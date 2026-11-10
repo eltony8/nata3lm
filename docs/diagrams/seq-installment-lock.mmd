@@ -1,0 +1,14 @@
+%% Sequence: daily installment job (RULE-007). Idempotent: safe to run twice.
+sequenceDiagram
+  participant J as worker, pg-boss daily cron
+  participant DB as Postgres
+  actor S as Student
+  J->>DB: find dues 3 days or 1 day ahead that weren't reminded
+  J-->>S: reminder by email, push and bell
+  J->>DB: mark reminded
+  J->>DB: find unpaid dues older than the grace period
+  loop each overdue due
+    J->>DB: one transaction: due overdue, enrollment locked with reason, audit
+    J-->>S: subject locked, pay the installment to reopen
+  end
+  Note over J,DB: Unlock happens when the payment is approved or an admin unlocks.

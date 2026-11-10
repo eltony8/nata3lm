@@ -1,0 +1,13 @@
+%% State machine: InstallmentDue. Scope: RULE-005 to RULE-007. Reminders 3 days and 1 day before the due date.
+stateDiagram-v2
+  [*] --> upcoming: schedule created at checkout
+  upcoming --> due: due date reached
+  upcoming --> paid: paid early
+  due --> paid: payment approved
+  due --> overdue: 3 days after due date, enrollment locks
+  overdue --> paid: payment approved, enrollment unlocks
+  upcoming --> waived: admin waives
+  due --> waived: admin waives
+  overdue --> waived: admin waives
+  paid --> [*]
+  waived --> [*]

@@ -1,0 +1,13 @@
+%% State machine: Enrollment (access). Scope: RULE-004, RULE-007, RULE-011. See DOMAIN_MODEL.md section 3.
+stateDiagram-v2
+  [*] --> active: payment approved, code redeemed or manual activation
+  active --> locked: installment unpaid 3 days after its due date
+  locked --> active: overdue installment paid and approved, or admin unlock
+  active --> expired: endsAt passed (term end plus 14 days)
+  active --> refunded: refund approved
+  locked --> refunded: refund approved
+  active --> revoked: admin revokes
+  locked --> revoked: admin revokes
+  expired --> [*]
+  refunded --> [*]
+  revoked --> [*]

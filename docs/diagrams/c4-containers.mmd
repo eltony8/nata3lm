@@ -1,0 +1,25 @@
+%% C4 level 2: containers. Scope: deployable parts and data stores. See ARCHITECTURE.md section 2.
+flowchart TB
+  subgraph Browser["Browser or PWA"]
+    UI[Next.js pages and client islands]
+    WK[Web Workers: Pyodide, sql.js, JS]
+    SW[Service worker: push, offline shell]
+  end
+  subgraph Host["Ghaymah, from S11"]
+    WEB["web: Next.js server<br/>pages, server actions, route handlers,<br/>business services"]
+    JOB["worker: pg-boss jobs<br/>reminders, locks, expiry, email, push"]
+    DB[("PostgreSQL 17<br/>data and job queue")]
+    OBJ[("S3 bucket<br/>receipts, attachments, uploads")]
+    UM[Umami analytics]
+  end
+  UI --> WEB
+  UI -. signed URL .-> OBJ
+  UI -. signed HLS .-> BUN[Bunny Stream]
+  UI --> UM
+  WEB --> DB
+  WEB --> OBJ
+  WEB --> BUN
+  JOB --> DB
+  JOB --> RS[Resend]
+  JOB -. web push .-> SW
+  MOY[Moyasar] -- webhook --> WEB
