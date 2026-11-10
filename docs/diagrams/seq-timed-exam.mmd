@@ -1,0 +1,24 @@
+%% Sequence: timed exam (US-006, RULE-023). Answers never leave the server before submission.
+sequenceDiagram
+  actor S as Student
+  participant W as web assessment service
+  participant DB as Postgres
+  S->>W: start exam
+  W->>DB: check window, enrollment and attempts left
+  alt not allowed
+    W-->>S: closed or no attempts left
+  else allowed
+    W->>DB: create Attempt with deadlineAt and shuffled order
+    W-->>S: questions without answers, and the deadline
+    loop while answering
+      S->>W: autosave answers
+      W->>DB: save only if now is before deadlineAt
+    end
+    alt submitted before the deadline
+      S->>W: submit
+    else deadline passed
+      Note over W: the next request or a worker job auto-submits the saved answers
+    end
+    W->>DB: grade on the server and store the score
+    W-->>S: result, with explanations if the exam allows
+  end

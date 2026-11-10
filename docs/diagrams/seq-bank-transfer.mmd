@@ -1,0 +1,27 @@
+%% Sequence: buy by bank transfer (US-004, FR-062, FR-063), including the rejection path.
+sequenceDiagram
+  actor S as Student
+  participant W as web services
+  participant DB as Postgres
+  participant O as Object storage
+  actor A as Admin
+  participant J as worker
+  S->>W: checkout with product, plan and codes
+  W->>DB: create Order with amount snapshot and InstallmentDue rows
+  W-->>S: bank details and upload form
+  S->>W: upload receipt, type and size checked
+  W->>O: store file privately
+  W->>DB: Payment pending_review and audit
+  A->>W: open payments inbox
+  W->>O: signed URL, 10 minutes, for the receipt
+  alt approve
+    A->>W: approve payment
+    W->>DB: one transaction: payment approved, due paid, enrollment active, ledger entries, audit
+    W->>J: enqueue notification
+    J-->>S: email, push and bell: access granted
+  else reject
+    A->>W: reject payment with reason
+    W->>DB: Payment rejected and audit
+    W->>J: enqueue notification
+    J-->>S: rejected with reason, can upload again
+  end

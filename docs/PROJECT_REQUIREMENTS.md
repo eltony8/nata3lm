@@ -1,5 +1,7 @@
 # PROJECT_REQUIREMENTS
 
+> **Superseded (2026-11-10):** the approved requirements are in [`requirements/REQUIREMENTS.md`](requirements/REQUIREMENTS.md). This file is kept for history; don't update it.
+
 > **For the owner:** this file lists everything the platform has to do, which roles exist and what each one can do, the site map, and the flows a student, teacher or admin goes through. Any change to the requirements is written here first.
 > Platform name: **نتعلم — Nata3lm** (approved 2026-11-10). Repo folder: `edu-platform`.
 

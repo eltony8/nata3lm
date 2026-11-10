@@ -1,0 +1,21 @@
+%% C4 level 1: system context. Scope: who and what talks to Nata3lm. See ARCHITECTURE.md section 1.
+flowchart LR
+  subgraph People
+    V[Visitor]
+    S[Student]
+    T[Teacher or assistant]
+    M[Marketer]
+    A[Admin or super admin]
+  end
+  N((Nata3lm platform))
+  V -->|browse catalog, free previews| N
+  S -->|learn, pay, take exams| N
+  T -->|author courses, grade, answer| N
+  M -->|share code, see commission| N
+  A -->|review, approve payments, reports| N
+  N -->|OAuth sign-in| G[Google]
+  N -->|send email| R[Resend]
+  N -->|paid video upload and signed playback| B[Bunny Stream]
+  N -->|embed free videos| Y[YouTube or Google Drive]
+  N -->|card payments, live in P2| MY[Moyasar]
+  N -->|web push| WP[Browser push services]

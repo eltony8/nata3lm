@@ -1,0 +1,19 @@
+%% Sequence: teacher publishes a course (US-005, RULE-014). Built in S3.
+sequenceDiagram
+  actor T as Teacher
+  participant W as web courses service
+  participant DB as Postgres
+  actor A as Admin
+  T->>W: create draft, add units and lessons
+  T->>W: submit for review with a note
+  W->>DB: check one lesson exists, draft to in_review, review request, audit
+  A->>W: open review queue
+  alt approve
+    A->>W: approve
+    W->>DB: in_review to published, audit
+    W->>W: refresh the public catalog cache, tag catalog
+  else request changes
+    A->>W: request changes, note required
+    W->>DB: in_review to draft, decision note, audit
+    W-->>T: sees the note and edits again
+  end
