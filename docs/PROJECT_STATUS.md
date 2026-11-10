@@ -64,9 +64,9 @@ See `TECHNICAL_DECISIONS.md` → Decision log. Product decisions are in `PROJECT
 
 Tasks written by Claude for other agents. Each brief in `docs/tasks/` lists exact files, rules, tests and the definition of done. Claude reviews every PR before merge.
 
-| Task                                                  | Agent              | Brief                                                       | State                                  |
-| ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | -------------------------------------- |
-| T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | ⬜ ready (start after PR #1 is merged) |
+| Task                                                  | Agent              | Brief                                                       | State                                                        |
+| ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | 🟡 PR open ([#2](https://github.com/eltony8/nata3lm/pull/2)) |
 
 ## For Claude
 
@@ -82,6 +82,7 @@ Heavy or unclear items other agents ran into. Claude picks them up.
 
 Newest first. Format: `date · model · what · files · checks · notes`.
 
+- 2026-11-10 · Antigravity (Gemini) · T-001 info pages · files: src/themes/contracts.ts, src/themes/bosla/components/InfoPage.tsx, src/themes/bosla/index.ts, src/content/pages/_, src/app/[locale]/{about,faq,terms,privacy,refund-policy}/page.tsx, src/lib/site-links.ts, src/i18n/dictionaries/{ar,en}.json, tests/unit/info-pages.test.ts, tests/unit/themes.test.ts, tests/e2e/info-pages.spec.ts, docs/screenshots/_ · checks: lint ✓ format ✓ typecheck ✓ unit ✓ (14) integration ✓ (5) build ✓ e2e ✓ (34: 375px + 1280px) · notes: 5 info pages with Bosla design (desktop sticky TOC, mobile collapsible TOC, blueprint grid hero band, FAQ accordion), bilingual AR/EN with identical section IDs, 2 screenshots captured (/ar/terms mobile, /en/faq desktop)
 - 2026-11-10 · Claude (Opus 5.5) · S1 foundation: Next.js 16.4 + Tailwind v4, AR/EN routing (proxy + dictionaries), Drizzle + Postgres (`settings`, `audit_log`), theme architecture (contracts, registry, slots, overrides with CSS-injection-safe validation, Super-Admin-only service with audit) + Bosla theme home page, permissions map, GitHub CI · files: src/**, tests/**, .github/workflows/ci.yml, AGENTS.md, CLAUDE.md, README.md · checks: lint ✓ format ✓ typecheck ✓ unit ✓ (10) integration ✓ (5, real Postgres) build ✓ e2e ✓ (10: 375px + 1280px) · browser check at 375px and desktop, no console errors · notes: footer year is fixed at 2026 for now; theme fonts option only loads Alexandria/Tajawal until S9.5
 - 2026-11-10 · Claude (Opus 5.5) · S0 closed: name نتعلم, direction C, multi-theme system planned and approved (THEME_SYSTEM_PLAN.md), no Ghaymah until launch · files: docs/* · checks: n/a (docs only)
 - 2026-11-10 · Claude (Opus 5.5) · Discovery interview (9 rounds) + Sprint 0 docs: requirements, technical decisions (stack, architecture, ERD, folders, cost), status + name shortlist · files: docs/* · checks: n/a (docs only) · notes: Ghaymah pricing read from the owner's account (read-only); domain availability not checked

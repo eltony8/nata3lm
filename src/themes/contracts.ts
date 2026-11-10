@@ -26,11 +26,23 @@ export type TrackListProps = SlotBase & { title: string; items: TrackItem[] };
 
 export type FooterProps = SlotBase & { links: NavLink[]; year: number };
 
+export type InfoSection = { id: string; heading: string; paragraphs: string[]; bullets?: string[] };
+export type FaqItem = { id: string; question: string; answer: string };
+export type InfoPageProps = SlotBase & {
+  title: string;
+  intro: string;
+  /** Shown as "آخر تحديث" / "Last updated". Optional (About has none). */
+  updated?: string;
+  sections: InfoSection[];
+  faq?: FaqItem[];
+};
+
 export type ThemeSlots = {
   Header: ComponentType<HeaderProps>;
   Hero: ComponentType<HeroProps>;
   TrackList: ComponentType<TrackListProps>;
   Footer: ComponentType<FooterProps>;
+  InfoPage: ComponentType<InfoPageProps>;
 };
 
 export type ThemeManifest = {
