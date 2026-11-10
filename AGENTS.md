@@ -23,11 +23,15 @@ Next.js 16.4 (App Router, **Cache Components on**, `proxy.ts` instead of middlew
 ```bash
 pnpm db:up              # local Postgres in Docker (port 5433); needs Docker Desktop running
 pnpm db:migrate         # apply migrations; pnpm db:generate --name <x> after a schema change
+pnpm db:seed            # universities, branches, tracks (idempotent)
+pnpm user:grant <email> <role> [--revoke]   # e.g. make yourself super_admin after signing up
 pnpm dev                # http://localhost:3000 (redirects to /ar or /en)
 pnpm lint && pnpm format:check && pnpm typecheck
 pnpm test               # unit (no DB)
 pnpm test:integration   # services against the real Postgres
 pnpm build && pnpm test:e2e   # Playwright at 375px and 1280px against the production build
+# k6 (needs `pnpm start` running): test:load:pages, test:load:rate-limit,
+# test:load:auth (after `pnpm load:fixtures` and with AUTH_RATE_LIMIT_MAX=100000)
 ```
 
 Copy `.env.example` to `.env.local` first.
