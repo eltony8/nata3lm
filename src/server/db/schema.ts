@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => ts("created_at").notNull().defaultNow();
@@ -328,4 +329,105 @@ export const reviewRequests = pgTable(
     decisionNote: text("decision_note"),
   },
   (t) => [index("review_requests_course_idx").on(t.courseId, t.submittedAt)],
+);
+
+/* ───────────── Access (S4 minimal, extended by commerce in S5) ───────────── */
+
+export const enrollmentStatuses = ["active", "locked", "expired", "refunded", "revoked"] as const;
+
+/**
+ * The single source of truth for "may this student open this course's paid lessons".
+ * Orders, codes, manual activation and bundles (S5) all end in a row here.
+ */
+export const enrollments = pgTable(
+  "enrollments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "restrict" }),
+    source: text("source", { enum: ["order", "code", "manual", "bundle"] }).notNull(),
+    /** FK to orders arrives with the orders table in S5. */
+    orderId: uuid("order_id"),
+    status: text("status", { enum: enrollmentStatuses }).notNull().default("active"),
+    lockReason: text("lock_reason"),
+    startsAt: ts("starts_at").notNull().defaultNow(),
+    endsAt: ts("ends_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("enrollments_user_idx").on(t.userId),
+    index("enrollments_course_idx").on(t.courseId),
+    // INV-7: one active enrollment per (user, course).
+    uniqueIndex("enrollments_one_active_idx")
+      .on(t.userId, t.courseId)
+      .where(sql`status = 'active'`),
+  ],
+);
+
+/* ───────────── Content files (S4) ───────────── */
+
+export const filePurposes = ["attachment", "image", "receipt", "submission"] as const;
+
+/** Private objects in the bucket. Never served directly: a service checks access and signs a short URL. */
+export const files = pgTable(
+  "files",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bucketKey: text("bucket_key").notNull().unique(),
+    originalName: text("original_name").notNull(),
+    mime: text("mime").notNull(),
+    size: integer("size").notNull(),
+    purpose: text("purpose", { enum: filePurposes }).notNull(),
+    ownerId: text("owner_id").notNull(),
+    /** False until the upload is confirmed present in the bucket. */
+    uploaded: boolean("uploaded").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("files_owner_idx").on(t.ownerId)],
+);
+
+export const attachments = pgTable(
+  "attachments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    lessonId: uuid("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    fileId: uuid("file_id")
+      .notNull()
+      .references(() => files.id, { onDelete: "restrict" }),
+    titleAr: text("title_ar").notNull(),
+    titleEn: text("title_en").notNull(),
+    downloadable: boolean("downloadable").notNull().default(false),
+    position: integer("position").notNull().default(0),
+  },
+  (t) => [index("attachments_lesson_idx").on(t.lessonId, t.position)],
+);
+
+/** Proposed edits to a published lesson (FR-045). Approval copies body/video into the lesson. */
+export const lessonRevisions = pgTable(
+  "lesson_revisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    lessonId: uuid("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    authorId: text("author_id").notNull(),
+    body: jsonb("body"),
+    video: jsonb("video"),
+    status: text("status", { enum: ["in_review", "approved", "rejected"] })
+      .notNull()
+      .default("in_review"),
+    note: text("note"),
+    decidedBy: text("decided_by"),
+    decisionNote: text("decision_note"),
+    createdAt: createdAt(),
+    decidedAt: ts("decided_at"),
+  },
+  (t) => [index("lesson_revisions_lesson_idx").on(t.lessonId, t.status)],
 );

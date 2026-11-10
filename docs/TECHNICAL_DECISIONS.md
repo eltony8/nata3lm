@@ -259,4 +259,5 @@ One-off or later: Moyasar fees per transaction (~2.75% + 1 SAR on cards, lower o
 - 2026-11-10 · S2: Better Auth 1.7 with plural Drizzle tables; device limit enforced in `databaseHooks.session.create.before` (students only); emails go through `email_outbox` (dev mailbox, Resend in production).
 - 2026-11-10 · **k6** for load and security checks (owner's request): `tests/load/*.js`; CI runs the public-pages load and the sign-in rate-limit check on every PR. `AUTH_RATE_LIMIT_MAX` raises auth limits for local load tests only.
 - 2026-11-10 · S3: course status machine `draft → in_review → published → archived (→ draft)`; a teacher edits only drafts, admins anytime; units/lessons can't be deleted from a published course. Public catalog reads use `use cache` + tag `catalog`, refreshed by every catalog action.
-- Open: hosted video backend (bucket HLS vs Bunny Stream): decided in S4 after measuring bucket egress pricing.
+- 2026-11-10 · S4: local and CI object storage is **SeaweedFS** (S3 API); MinIO stopped publishing public images. Production stays the Ghaymah bucket. Video ids only (never URLs) are stored; Bunny URLs are token-signed for 10 minutes.
+- Resolved: hosted video backend → Bunny Stream (ADR-009) (bucket HLS vs Bunny Stream): decided in S4 after measuring bucket egress pricing.

@@ -2,6 +2,7 @@ import { ZodError } from "zod";
 import { ForbiddenError } from "@/server/permissions";
 import { InvalidReferenceError } from "@/server/services/profiles";
 import { CourseRuleError } from "@/server/services/courses";
+import { UploadRejectedError } from "@/server/services/files";
 
 /**
  * Every server action returns this shape. The UI maps `error` to a message from the
@@ -16,12 +17,15 @@ export type ActionError =
   | "invalid"
   | "not_found"
   | "server"
+  /** Upload rejected: wrong type, too big, missing or size mismatch */
+  | `upload.${UploadRejectedError["code"]}`
   /** Course rules: see CourseRuleError codes */
   | `course.${CourseRuleError["code"]}`;
 
 export function toActionError(error: unknown): { ok: false; error: ActionError; fields?: Record<string, string> } {
   if (error instanceof ForbiddenError) return { ok: false, error: "forbidden" };
   if (error instanceof CourseRuleError) return { ok: false, error: `course.${error.code}` };
+  if (error instanceof UploadRejectedError) return { ok: false, error: `upload.${error.code}` };
   if (error instanceof InvalidReferenceError)
     return { ok: false, error: "invalid", fields: { [error.field]: "invalid" } };
   if (error instanceof ZodError) {
