@@ -22,7 +22,9 @@ When you open a PR, write the task id in the PR title (`T-00X: …`). Claude upd
 
 ## Queue
 
-| #   | Task                                                                          | Brief                            | Start from                                                | State                   |
-| --- | ----------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------- | ----------------------- |
-| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md` | `main`                                                    | PR open (#2), in review |
-| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`    | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | in progress             |
+| #   | Task                                                                          | Brief                                      | Start from                                                | State                                 |
+| --- | ----------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | ------------------------------------- |
+| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md`           | `main`                                                    | PR open (#2), in review               |
+| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`              | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | in progress                           |
+| 3   | T-003 Public catalog pages (universities, tracks, course landing, search)     | `docs/tasks/T-003-public-catalog.md`       | `sprint/s3-catalog` (until PR #4 is merged, then `main`)  | ready                                 |
+| 4   | T-004 Teacher and admin course management UI                                  | `docs/tasks/T-004-course-management-ui.md` | `main`                                                    | blocked: needs T-002 and PR #4 merged |
