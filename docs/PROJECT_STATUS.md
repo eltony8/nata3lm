@@ -60,6 +60,20 @@ Recommendation: **Nibras** (distinct, fits the visual identity, neutral across t
 
 See `TECHNICAL_DECISIONS.md` → Decision log. Product decisions are in `PROJECT_REQUIREMENTS.md`.
 
+## Delegated tasks
+
+Tasks written by Claude for other agents. Each brief in `docs/tasks/` lists exact files, rules, tests and the definition of done. Claude reviews every PR before merge.
+
+| Task                                                  | Agent              | Brief                                                       | State                                  |
+| ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | -------------------------------------- |
+| T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | ⬜ ready (start after PR #1 is merged) |
+
+## For Claude
+
+Heavy or unclear items other agents ran into. Claude picks them up.
+
+- _(empty)_
+
 ## Known issues
 
 - None yet (no code).
