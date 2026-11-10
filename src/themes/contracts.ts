@@ -1,0 +1,47 @@
+import type { ComponentType } from "react";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { ThemeOptions } from "./options";
+
+/**
+ * Slot contracts: every theme renders the same props. Pages fetch data and pass these props;
+ * a theme only decides how they look. Add a slot here first, then implement it in every theme
+ * (or let it fall back to the default theme's component).
+ */
+export type SlotBase = { locale: Locale; dict: Dictionary; options: ThemeOptions };
+
+export type NavLink = { href: string; label: string; current?: boolean };
+
+export type HeaderProps = SlotBase & {
+  links: NavLink[];
+  /** Same page in the other language. */
+  alternateHref: string;
+  signInHref: string;
+};
+
+export type HeroProps = SlotBase & { primaryHref: string; secondaryHref: string };
+
+export type TrackItem = { id: string; title: string; text: string; href: string };
+export type TrackListProps = SlotBase & { title: string; items: TrackItem[] };
+
+export type FooterProps = SlotBase & { links: NavLink[]; year: number };
+
+export type ThemeSlots = {
+  Header: ComponentType<HeaderProps>;
+  Hero: ComponentType<HeroProps>;
+  TrackList: ComponentType<TrackListProps>;
+  Footer: ComponentType<FooterProps>;
+};
+
+export type ThemeManifest = {
+  id: string;
+  name: { ar: string; en: string };
+  description: { ar: string; en: string };
+  /** Theme defaults; the admin's overrides are merged on top. */
+  defaults: ThemeOptions;
+  headerStyles: string[];
+  footerStyles: string[];
+  cardStyles: string[];
+};
+
+export type ThemeModule = { manifest: ThemeManifest; slots: Partial<ThemeSlots> };

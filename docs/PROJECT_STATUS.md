@@ -4,64 +4,84 @@
 
 _Last updated: 2026-11-10 by Claude (Opus 5.5)._
 
-## Overall progress: **7%** (Sprint 0 done; Sprint 1 next)
+## Overall progress: **12%** (Sprint 1 in review: PR open)
 
-| Sprint | Goal | State |
-|---|---|---|
-| S0 | Requirements, technical decisions, name, visual direction (**approval gate**) | ✅ done: name **نتعلم**, direction **C (Bosla)**, theme system plan approved |
-| S1 | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI | ⬜ next |
-| S2 | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit | ⬜ |
-| S3 | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme | ⬜ |
-| S4 | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | ⬜ |
-| S5 | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals | ⬜ |
-| S6 | Commerce II: installments + lock/unlock, coupons, referrals, marketer codes, refunds, ledger + payouts, Moyasar (test) | ⬜ |
-| S7 | Assessment I: 6 question types, server grading, timed exams | ⬜ |
-| S8 | Assessment II: file assignments + grading, coding labs | ⬜ |
-| S9 | Engagement: progress, watch tracking, notifications (bell/email/push), Q&A, favorites/history | ⬜ |
-| S9.5 | **Theme Studio**: 7 more themes (10 total), gallery, preview, customize, activate (see THEME_SYSTEM_PLAN.md) | ⬜ |
-| S10 | Analytics: admin reports, teacher/marketer dashboards, Umami | ⬜ |
-| S11 | Hardening & launch: security review, backups, a11y/perf, full E2E, **first Ghaymah deploy**, production + domain | ⬜ |
+| Sprint | Goal                                                                                                                                     | State                                                                        |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| S0     | Requirements, technical decisions, name, visual direction (**approval gate**)                                                            | ✅ done: name **نتعلم**, direction **C (Bosla)**, theme system plan approved |
+| S1     | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI                  | 🟡 in review (PR)                                                            |
+| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | ⬜                                                                           |
+| S3     | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme                          | ⬜                                                                           |
+| S4     | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | ⬜                                                                           |
+| S5     | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals                                          | ⬜                                                                           |
+| S6     | Commerce II: installments + lock/unlock, coupons, referrals, marketer codes, refunds, ledger + payouts, Moyasar (test)                   | ⬜                                                                           |
+| S7     | Assessment I: 6 question types, server grading, timed exams                                                                              | ⬜                                                                           |
+| S8     | Assessment II: file assignments + grading, coding labs                                                                                   | ⬜                                                                           |
+| S9     | Engagement: progress, watch tracking, notifications (bell/email/push), Q&A, favorites/history                                            | ⬜                                                                           |
+| S9.5   | **Theme Studio**: 7 more themes (10 total), gallery, preview, customize, activate (see THEME_SYSTEM_PLAN.md)                             | ⬜                                                                           |
+| S10    | Analytics: admin reports, teacher/marketer dashboards, Umami                                                                             | ⬜                                                                           |
+| S11    | Hardening & launch: security review, backups, a11y/perf, full E2E, **first Ghaymah deploy**, production + domain                         | ⬜                                                                           |
 
 Each sprint ends with: lint ✓ typecheck ✓ tests ✓ E2E ✓ build ✓ → GitHub CI green (no Ghaymah until launch) → checked in the browser at 375px and desktop, AR and EN → this file updated.
 
 ## Waiting for the owner
+
 1. ~~Pick a name~~ → **نتعلم (Nata3lm)**, chosen 2026-11-10.
 2. ~~Pick a visual direction~~ → **C**, chosen 2026-11-10. Canvas: canvas with 3 directions (home page + mobile lesson page each):
    https://claude.ai/artifact/H2w9NbdmftabmHEjej2nM6
    - A · نبراس: dark, warm lantern glow (amber on navy), IBM Plex Sans Arabic + Reem Kufi
    - B · ذاكِر: paper and ink, editorial (Amiri headings, highlighter marks, teal action)
    - C · بوصلة: blueprint and signal, progress-path focused (indigo + cyan, Alexandria + Tajawal)
-   Each name is paired with one look only for the demo; any name can take any direction.
+     Each name is paired with one look only for the demo; any name can take any direction.
 3. Later (not blocking): Saudi freelance license → needed to switch the online gateway on.
 
 ## Name shortlist
+
 Domain availability **not checked yet**: will check once 2–3 names are shortlisted.
 
-| # | Name | Meaning / angle | Notes |
-|---|---|---|---|
-| 1 | **نِبْراس — Nibras** | "lantern": lights up the hard parts | Fits the glowing "signal" idea; works for university and Qudurat |
-| 2 | **ذاكِر — Thaker** | "study!": a direct, student-to-student tone | Short, memorable, an imperative verb like the CTA |
-| 3 | **بوصلة — Bosla** | "compass": shows you the way to the exam | Friendly, visual logo (a needle) |
-| 4 | **فَهْم — Fahm** | "understanding" | Very clear promise; may be taken |
-| 5 | **سُلَّم — Sullam** | "ladder": step-by-step progress | Good for a progress-path design |
-| 6 | **دَرْبي — Darbi** | "my path" | Personal, Gulf-friendly |
-| 7 | **مَنْهَج — Manhaj** | "syllabus": we follow your course | Strong for university, weaker for Qudurat |
-| 8 | **شارِح — Sharih** | "the explainer" | Says exactly what we do |
-| 9 | **Eltony Academy — أكاديمية التوني** | Keeps the personal brand | Carries the existing audience; less neutral once there are other teachers |
-| 10 | **قِمَّة — Qimma** | "peak": top grades | Motivational; common word, harder to own |
+| #   | Name                                 | Meaning / angle                             | Notes                                                                     |
+| --- | ------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | **نِبْراس — Nibras**                 | "lantern": lights up the hard parts         | Fits the glowing "signal" idea; works for university and Qudurat          |
+| 2   | **ذاكِر — Thaker**                   | "study!": a direct, student-to-student tone | Short, memorable, an imperative verb like the CTA                         |
+| 3   | **بوصلة — Bosla**                    | "compass": shows you the way to the exam    | Friendly, visual logo (a needle)                                          |
+| 4   | **فَهْم — Fahm**                     | "understanding"                             | Very clear promise; may be taken                                          |
+| 5   | **سُلَّم — Sullam**                  | "ladder": step-by-step progress             | Good for a progress-path design                                           |
+| 6   | **دَرْبي — Darbi**                   | "my path"                                   | Personal, Gulf-friendly                                                   |
+| 7   | **مَنْهَج — Manhaj**                 | "syllabus": we follow your course           | Strong for university, weaker for Qudurat                                 |
+| 8   | **شارِح — Sharih**                   | "the explainer"                             | Says exactly what we do                                                   |
+| 9   | **Eltony Academy — أكاديمية التوني** | Keeps the personal brand                    | Carries the existing audience; less neutral once there are other teachers |
+| 10  | **قِمَّة — Qimma**                   | "peak": top grades                          | Motivational; common word, harder to own                                  |
 
 Recommendation: **Nibras** (distinct, fits the visual identity, neutral across teachers), then **Thaker**.
 
 ## Decisions
+
 - 2026-11-10 · Visual direction **C (blueprint and signal)** approved by the owner: light cool ground `#F5F7FB`, ink `#101828`, primary indigo `#4338CA`, signal cyan `#22D3EE` (text cyan `#0E7490`), Alexandria headings + Tajawal body, blueprint grid in the hero, a progress-path (route) as the signature element.
 
 See `TECHNICAL_DECISIONS.md` → Decision log. Product decisions are in `PROJECT_REQUIREMENTS.md`.
 
+## Delegated tasks
+
+Tasks written by Claude for other agents. Each brief in `docs/tasks/` lists exact files, rules, tests and the definition of done. Claude reviews every PR before merge.
+
+| Task                                                  | Agent              | Brief                                                       | State                                  |
+| ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | -------------------------------------- |
+| T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | ⬜ ready (start after PR #1 is merged) |
+
+## For Claude
+
+Heavy or unclear items other agents ran into. Claude picks them up.
+
+- _(empty)_
+
 ## Known issues
+
 - None yet (no code).
 
 ## Work log
+
 Newest first. Format: `date · model · what · files · checks · notes`.
 
+- 2026-11-10 · Claude (Opus 5.5) · S1 foundation: Next.js 16.4 + Tailwind v4, AR/EN routing (proxy + dictionaries), Drizzle + Postgres (`settings`, `audit_log`), theme architecture (contracts, registry, slots, overrides with CSS-injection-safe validation, Super-Admin-only service with audit) + Bosla theme home page, permissions map, GitHub CI · files: src/**, tests/**, .github/workflows/ci.yml, AGENTS.md, CLAUDE.md, README.md · checks: lint ✓ format ✓ typecheck ✓ unit ✓ (10) integration ✓ (5, real Postgres) build ✓ e2e ✓ (10: 375px + 1280px) · browser check at 375px and desktop, no console errors · notes: footer year is fixed at 2026 for now; theme fonts option only loads Alexandria/Tajawal until S9.5
 - 2026-11-10 · Claude (Opus 5.5) · S0 closed: name نتعلم, direction C, multi-theme system planned and approved (THEME_SYSTEM_PLAN.md), no Ghaymah until launch · files: docs/* · checks: n/a (docs only)
 - 2026-11-10 · Claude (Opus 5.5) · Discovery interview (9 rounds) + Sprint 0 docs: requirements, technical decisions (stack, architecture, ERD, folders, cost), status + name shortlist · files: docs/* · checks: n/a (docs only) · notes: Ghaymah pricing read from the owner's account (read-only); domain availability not checked
