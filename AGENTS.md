@@ -61,6 +61,6 @@ Copy `.env.example` to `.env.local` first.
 ## 6. Workflow
 
 1. One focused task per branch: `sprint/<n>-<topic>` or `agent/<task>`. Commit messages in English, imperative, saying _why_.
-2. Don't push to `main`; open a PR. CI must be green.
+2. Don't push to `main`; open a PR. CI must be green. Exception: Claude pushes task-queue updates (`docs/tasks/**`) straight to `main` so other agents always read the latest queue.
 3. Update `docs/PROJECT_STATUS.md` (work log + sprint state).
 4. Unsure or blocked: stop and write it under _For Claude_ in the status file instead of guessing.
