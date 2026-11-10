@@ -20,6 +20,12 @@ States: `ready` (take it) · `in progress` / `PR open` (taken) · `blocked` (don
 
 When you open a PR, write the task id in the PR title (`T-00X: …`). Claude updates the state here.
 
+## Rules added 2026-11-10 (apply now)
+
+- **Open the PR yourself** with `gh pr create` and confirm it with `gh pr list`. (T-002 was pushed without a PR.)
+- **Don't edit `docs/PROJECT_STATUS.md`.** Write your log as a new file `docs/log/YYYY-MM-DD-antigravity-<task>.md` (date, task, files, checks with results, notes). This stops merge conflicts.
+- Requirements now have IDs: `docs/requirements/REQUIREMENTS.md` (on branch `docs/requirements-package` until PR #6 merges). Mention the FR/AC IDs your task covers in the PR description.
+
 ## Queue
 
 | #   | Task                                                                          | Brief                                      | Start from                                                | State                                 |
