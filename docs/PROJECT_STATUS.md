@@ -4,13 +4,13 @@
 
 _Last updated: 2026-11-10 by Claude (Opus 5.5)._
 
-## Overall progress: **12%** (Sprint 1 in review: PR open)
+## Overall progress: **18%** (S1 merged; S2 backend in review; S2 UI = T-002 with Antigravity)
 
 | Sprint | Goal                                                                                                                                     | State                                                                        |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | S0     | Requirements, technical decisions, name, visual direction (**approval gate**)                                                            | ✅ done: name **نتعلم**, direction **C (Bosla)**, theme system plan approved |
-| S1     | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI                  | 🟡 in review (PR)                                                            |
-| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | ⬜                                                                           |
+| S1     | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI                  | ✅ merged (PR #1)                                                            |
+| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | 🟡 backend in review (PR); UI = T-002                                        |
 | S3     | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme                          | ⬜                                                                           |
 | S4     | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | ⬜                                                                           |
 | S5     | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals                                          | ⬜                                                                           |
@@ -85,6 +85,7 @@ Heavy or unclear items other agents ran into. Claude picks them up.
 
 Newest first. Format: `date · model · what · files · checks · notes`.
 
+- 2026-11-10 · Claude (Opus 5.5) · S2 backend: Better Auth (email+password, verification, reset, optional Google), users/sessions/accounts/verifications, roles (initial student, SUPER_ADMIN_EMAILS bootstrap, `pnpm user:grant`), 2-device limit for students at session creation, suspension, student profiles + seeded universities/branches/tracks, email outbox (Resend when configured), server actions + loaders for T-002, k6 load tests (pages, sign-in, rate limit) · checks: lint ✓ format ✓ typecheck ✓ unit ✓ (16) integration ✓ (19) build ✓ e2e ✓ (10) k6 pages ✓ (50 VUs, p95 47ms, 0% errors) k6 auth ✓ (20 VUs, sign-in p95 861ms, 0% errors) k6 rate-limit ✓ · notes: Google sign-in untested (needs owner's OAuth client); emails stay in `email_outbox` until RESEND_API_KEY is set
 - 2026-11-10 · Claude (Opus 5.5) · S1 foundation: Next.js 16.4 + Tailwind v4, AR/EN routing (proxy + dictionaries), Drizzle + Postgres (`settings`, `audit_log`), theme architecture (contracts, registry, slots, overrides with CSS-injection-safe validation, Super-Admin-only service with audit) + Bosla theme home page, permissions map, GitHub CI · files: src/**, tests/**, .github/workflows/ci.yml, AGENTS.md, CLAUDE.md, README.md · checks: lint ✓ format ✓ typecheck ✓ unit ✓ (10) integration ✓ (5, real Postgres) build ✓ e2e ✓ (10: 375px + 1280px) · browser check at 375px and desktop, no console errors · notes: footer year is fixed at 2026 for now; theme fonts option only loads Alexandria/Tajawal until S9.5
 - 2026-11-10 · Claude (Opus 5.5) · S0 closed: name نتعلم, direction C, multi-theme system planned and approved (THEME_SYSTEM_PLAN.md), no Ghaymah until launch · files: docs/* · checks: n/a (docs only)
 - 2026-11-10 · Claude (Opus 5.5) · Discovery interview (9 rounds) + Sprint 0 docs: requirements, technical decisions (stack, architecture, ERD, folders, cost), status + name shortlist · files: docs/* · checks: n/a (docs only) · notes: Ghaymah pricing read from the owner's account (read-only); domain availability not checked
