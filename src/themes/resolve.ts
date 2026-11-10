@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
 import { getActiveThemeState, type ActiveThemeState } from "@/server/services/themes";
-import { DEFAULT_THEME, loadTheme } from "./registry";
+import { DEFAULT_THEME, isThemeId, loadTheme } from "./registry";
 import { mergeOptions, overridesToCssVars } from "./options";
 
 export const THEME_CACHE_TAG = "theme";
@@ -22,8 +22,17 @@ async function cachedThemeState(): Promise<ActiveThemeState> {
   }
 }
 
+/**
+ * FORCE_THEME=<id> renders every page with that theme and no overrides. For local previews,
+ * screenshots and E2E of a theme before the Theme Studio exists. Never set it in production.
+ */
+function forcedTheme(): ActiveThemeState | null {
+  const id = process.env.FORCE_THEME;
+  return id && isThemeId(id) ? { id, overrides: null } : null;
+}
+
 export async function getActiveTheme() {
-  const state = await cachedThemeState();
+  const state = forcedTheme() ?? (await cachedThemeState());
   const theme = await loadTheme(state.id);
   return {
     id: state.id,
