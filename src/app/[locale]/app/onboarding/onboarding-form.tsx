@@ -86,7 +86,7 @@ export function OnboardingForm({
     try {
       const res = await saveMyProfile(payload);
       if (!res.ok) {
-        const errorDict = dict.errors as Record<string, string>;
+        const errorDict = dict.errors as unknown as Record<string, string>;
         setError(errorDict[res.error] ?? errorDict.server);
         if (res.fields) {
           setFieldErrors(res.fields);
@@ -96,7 +96,7 @@ export function OnboardingForm({
         router.refresh();
       }
     } catch {
-      const errorDict = dict.errors as Record<string, string>;
+      const errorDict = dict.errors as unknown as Record<string, string>;
       setError(errorDict.server);
     } finally {
       setSaving(false);
