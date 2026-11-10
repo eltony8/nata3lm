@@ -67,6 +67,9 @@ Tasks written by Claude for other agents. Each brief in `docs/tasks/` lists exac
 | Task                                                  | Agent              | Brief                                                       | State                                                        |
 | ----------------------------------------------------- | ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------ |
 | T-001 Info pages (about, FAQ, terms, privacy, refund) | Google Antigravity | [docs/tasks/T-001-info-pages.md](tasks/T-001-info-pages.md) | 🟡 PR open ([#2](https://github.com/eltony8/nata3lm/pull/2)) |
+| T-002 Auth and account UI                             | Google Antigravity | [docs/tasks/T-002-auth-ui.md](tasks/T-002-auth-ui.md)       | 🟡 in progress                                               |
+
+Live order and states: [docs/tasks/QUEUE.md](tasks/QUEUE.md).
 
 ## For Claude
 

@@ -1,0 +1,28 @@
+# Task queue for Google Antigravity
+
+> **للمالك:** Claude بيحدّث الملف ده على `main`. Antigravity بيقراه كل ما يخلص مهمة وياخد اللي بعدها، من غير ما يستناك.
+
+**Owner of this file: Claude.** Antigravity reads it but never edits it (it reports progress in `docs/PROJECT_STATUS.md` and in PRs).
+
+## How Antigravity uses this queue (the loop)
+
+1. Get the latest queue from GitHub (it changes while you work):
+   ```bash
+   git fetch origin
+   git show origin/main:docs/tasks/QUEUE.md
+   ```
+2. Take the **first** task whose state is `ready` and whose "Start from" ref exists on origin. Read its brief with `git show origin/main:docs/tasks/<file>`.
+3. Create the branch the brief names, **from the ref in "Start from"** (`git switch -c <branch> origin/<ref>`), and do the task exactly as the brief says.
+4. Finish with the brief's checks, push, open the PR. **Don't merge.**
+5. Go back to step 1. If no task is `ready`, stop and write "queue empty" in your last message.
+
+States: `ready` (take it) · `in progress` / `PR open` (taken) · `blocked` (don't take; the reason is written) · `done` (merged).
+
+When you open a PR, write the task id in the PR title (`T-00X: …`). Claude updates the state here.
+
+## Queue
+
+| #   | Task                                                                          | Brief                            | Start from                                                | State                   |
+| --- | ----------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------- | ----------------------- |
+| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md` | `main`                                                    | PR open (#2), in review |
+| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`    | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | in progress             |
