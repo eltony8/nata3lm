@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { HeaderProps } from "../../contracts";
 import { Logo } from "./Logo";
 
-export function Header({ dict, links, alternateHref, signInHref, locale }: HeaderProps) {
+export function Header({ dict, links, alternateHref, signInHref, locale, userSlot }: HeaderProps) {
   return (
     <header className="border-line bg-surface border-b">
       <a
@@ -42,12 +42,14 @@ export function Header({ dict, links, alternateHref, signInHref, locale }: Heade
           >
             {dict.nav.switchLanguage}
           </Link>
-          <Link
-            href={signInHref}
-            className="bg-primary text-primary-ink inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-4 font-bold no-underline"
-          >
-            {dict.nav.signIn}
-          </Link>
+          {userSlot ?? (
+            <Link
+              href={signInHref}
+              className="bg-primary text-primary-ink inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-4 font-bold no-underline"
+            >
+              {dict.nav.signIn}
+            </Link>
+          )}
           <details className="group relative md:hidden">
             <summary
               aria-label={dict.nav.openMenu}

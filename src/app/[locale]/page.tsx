@@ -1,9 +1,12 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { siteLinks } from "@/lib/site-links";
+import { HeaderUser } from "./header-user";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -20,6 +23,20 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         links={links.nav}
         alternateHref={links.alternate(locale === "ar" ? "en" : "ar", "")}
         signInHref={links.signIn}
+        userSlot={
+          <Suspense
+            fallback={
+              <Link
+                href={links.signIn}
+                className="bg-primary text-primary-ink inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-4 font-bold no-underline"
+              >
+                {dict.nav.signIn}
+              </Link>
+            }
+          >
+            <HeaderUser locale={locale} signInHref={links.signIn} signInLabel={dict.nav.signIn} />
+          </Suspense>
+        }
       />
       <main id="main" className="flex-1">
         <Hero {...base} primaryHref={links.universities} secondaryHref={links.freeLesson} />
