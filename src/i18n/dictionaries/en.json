@@ -50,5 +50,165 @@
     "updated": "Last updated",
     "faqTitle": "Frequently asked questions"
   },
+  "auth": {
+    "signIn": {
+      "title": "Sign In",
+      "subtitle": "Sign in to access your subjects and course paths",
+      "email": "Email address",
+      "password": "Password",
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account?",
+      "signUpLink": "Create an account",
+      "googleButton": "Sign in with Google",
+      "orDivider": "or"
+    },
+    "signUp": {
+      "title": "Create Account",
+      "subtitle": "Start learning and track your course progress step by step",
+      "name": "Full name",
+      "email": "Email address",
+      "password": "Password",
+      "passwordHint": "8 or more characters",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "signInLink": "Sign in",
+      "googleButton": "Sign up with Google",
+      "orDivider": "or"
+    },
+    "checkEmail": {
+      "title": "Check Your Email",
+      "description": "We sent a verification link to {email}. Click the link in the message to activate your account and start studying.",
+      "resend": "Resend verification link",
+      "resendCooldown": "You can resend in {seconds}s",
+      "resendSuccess": "A new verification link has been sent to your email.",
+      "backToSignIn": "Back to sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot Password?",
+      "subtitle": "Enter your email address and we'll send a link to reset your password.",
+      "email": "Email address",
+      "submit": "Send reset link",
+      "submitting": "Sending link...",
+      "successNotice": "If an account exists for this email, a password reset link has been sent to your inbox.",
+      "backToSignIn": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Set New Password",
+      "subtitle": "Choose a strong password that you can remember",
+      "password": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Save password",
+      "submitting": "Saving...",
+      "invalidToken": "The link is invalid or has expired. Please request a new reset link.",
+      "tryAgain": "Request a new link",
+      "passwordMismatch": "Passwords do not match",
+      "successNotice": "Password updated successfully. Please sign in."
+    },
+    "errors": {
+      "INVALID_EMAIL_OR_PASSWORD": "Invalid email or password.",
+      "EMAIL_NOT_VERIFIED": "Your email address is not verified yet.",
+      "USER_ALREADY_EXISTS": "An account with this email already exists. Try signing in.",
+      "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "This email is already in use by another account.",
+      "PASSWORD_TOO_SHORT": "Password must be at least 8 characters.",
+      "INVALID_EMAIL": "Invalid email address format.",
+      "INVALID_TOKEN": "Invalid or expired token.",
+      "DEVICE_LIMIT": "You have reached the maximum allowed devices (2). Sign out from one of your active devices to sign in.",
+      "ACCOUNT_SUSPENDED": "This account has been suspended. Please contact support.",
+      "UNKNOWN": "An unexpected error occurred. Please try again."
+    }
+  },
+  "app": {
+    "welcome": "Welcome, {name}",
+    "signOut": "Sign out",
+    "nav": {
+      "home": "Home",
+      "onboarding": "Academic profile",
+      "devices": "My devices"
+    },
+    "home": {
+      "completeProfileTitle": "Complete your academic profile",
+      "completeProfileDesc": "Select your university or track so we can show you the right courses and learning tracks.",
+      "completeProfileCta": "Complete profile",
+      "coursesPlaceholderTitle": "Your courses",
+      "coursesPlaceholderDesc": "Your enrolled courses will appear here soon."
+    },
+    "onboarding": {
+      "title": "Academic Profile",
+      "subtitle": "Your academic details to configure your courses and progress tracks",
+      "stage": "Study stage",
+      "universityStage": "University",
+      "highSchoolStage": "High School (Qudurat & Tahsili)",
+      "university": "University",
+      "selectUniversity": "Select university",
+      "branch": "Branch / Campus",
+      "selectBranch": "Select branch",
+      "major": "Major / College",
+      "majorPlaceholder": "e.g. Software Engineering",
+      "level": "Academic level",
+      "levelOption": "Level {level}",
+      "track": "Track",
+      "selectTrack": "Select track",
+      "grade": "Grade",
+      "gradeOption": "Grade {grade}",
+      "submit": "Save profile",
+      "saving": "Saving...",
+      "saved": "Profile saved successfully!"
+    },
+    "devices": {
+      "title": "Authorized Devices",
+      "subtitle": "Your account can be active on up to 2 devices simultaneously",
+      "currentDevice": "This device",
+      "firstSeen": "First seen",
+      "lastSeen": "Last active",
+      "ip": "IP Address",
+      "signOutDevice": "Sign out device",
+      "signingOut": "Signing out...",
+      "limitNoticeTitle": "Why the 2-device limit?",
+      "limitNoticeDesc": "To safeguard your account and protect copyrighted course content, we permit access from up to 2 devices simultaneously (such as a laptop and phone). To use a new device, sign out from an older device first."
+    }
+  },
+  "admin": {
+    "title": "Admin Dashboard",
+    "users": "Users",
+    "searchPlaceholder": "Search by name or email...",
+    "search": "Search",
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "verified": "Verified",
+      "roles": "Roles",
+      "status": "Status",
+      "activeDevices": "Active devices",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "statusActive": "Active",
+    "statusSuspended": "Suspended",
+    "verifiedYes": "Verified",
+    "verifiedNo": "Unverified",
+    "resetDevices": "Reset devices",
+    "resetDevicesConfirm": "Are you sure you want to reset devices for this user? All sessions will be signed out.",
+    "suspend": "Suspend",
+    "activate": "Activate",
+    "editRoles": "Edit roles",
+    "saveRoles": "Save roles",
+    "cancel": "Cancel",
+    "noUsersFound": "No users match your search.",
+    "prev": "Previous",
+    "next": "Next",
+    "pageInfo": "Page {page} of {total}"
+  },
+  "errors": {
+    "unauthenticated": "You must be signed in to perform this action.",
+    "forbidden": "You do not have permission for this action.",
+    "invalid": "The provided data is invalid. Please review the fields.",
+    "not_found": "The requested item was not found.",
+    "server": "A server error occurred. Please try again later."
+  },
   "notFound": { "title": "This page doesn't exist", "back": "Back to home" }
 }

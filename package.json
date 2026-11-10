@@ -16,9 +16,17 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:seed": "node scripts/seed.mts",
+    "user:grant": "node scripts/grant-role.mts",
+    "load:fixtures": "node scripts/load-fixtures.mts",
+    "test:load:pages": "k6 run tests/load/public-pages.js",
+    "test:load:auth": "k6 run tests/load/auth.js",
+    "test:load:rate-limit": "k6 run tests/load/rate-limit.js",
+    "db:seed:demo": "node scripts/seed-demo.mts"
   },
   "dependencies": {
+    "better-auth": "^1.7.19",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "postgres": "^4.1.0",

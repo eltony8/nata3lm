@@ -1,4 +1,26 @@
-import { bigserial, index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  bigserial,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const ts = (name: string) => timestamp(name, { withTimezone: true });
+const createdAt = () => ts("created_at").notNull().defaultNow();
+const updatedAt = () =>
+  ts("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+/* ───────────── Settings & audit ───────────── */
 
 /**
  * Central key/value settings (active theme, theme overrides, grace days, …).
@@ -7,8 +29,8 @@ import { bigserial, index, jsonb, pgTable, text, timestamp } from "drizzle-orm/p
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  // Becomes a FK to users.id once the users table exists (S2).
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+  // Actor id (a user id, or "system"); no FK so history survives user deletion.
   updatedBy: text("updated_by"),
 });
 
@@ -23,7 +45,287 @@ export const auditLog = pgTable(
     entityId: text("entity_id"),
     before: jsonb("before"),
     after: jsonb("after"),
-    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    at: ts("at").notNull().defaultNow(),
   },
   (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)],
+);
+
+/* ───────────── Auth (Better Auth core tables, plural names) ───────────── */
+
+export const users = pgTable("users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  locale: text("locale").notNull().default("ar"),
+  status: text("status", { enum: ["active", "suspended"] })
+    .notNull()
+    .default("active"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: ts("expires_at").notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: ts("access_token_expires_at"),
+    refreshTokenExpiresAt: ts("refresh_token_expires_at"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("accounts_user_idx").on(t.userId)],
+);
+
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verifications_identifier_idx").on(t.identifier)],
+);
+
+/* ───────────── Roles & profiles ───────────── */
+
+export const roleValues = ["student", "teacher", "marketer", "assistant_admin", "super_admin"] as const;
+
+export const userRoles = pgTable(
+  "user_roles",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role", { enum: roleValues }).notNull(),
+    grantedBy: text("granted_by"),
+    grantedAt: ts("granted_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.role] })],
+);
+
+export const universities = pgTable("universities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const branches = pgTable(
+  "branches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    universityId: uuid("university_id")
+      .notNull()
+      .references(() => universities.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull(),
+    nameAr: text("name_ar").notNull(),
+    nameEn: text("name_en").notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [uniqueIndex("branches_university_slug_idx").on(t.universityId, t.slug)],
+);
+
+/** High-school tracks (Qudurat, Tahsili, …). */
+export const tracks = pgTable("tracks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  active: boolean("active").notNull().default(true),
+});
+
+export const studentProfiles = pgTable(
+  "student_profiles",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    stage: text("stage", { enum: ["university", "high_school"] }).notNull(),
+    universityId: uuid("university_id").references(() => universities.id, { onDelete: "set null" }),
+    branchId: uuid("branch_id").references(() => branches.id, { onDelete: "set null" }),
+    major: text("major"),
+    level: integer("level"),
+    trackId: uuid("track_id").references(() => tracks.id, { onDelete: "set null" }),
+    grade: integer("grade"),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("student_profiles_university_idx").on(t.universityId, t.branchId)],
+);
+
+/* ───────────── Email ───────────── */
+
+/**
+ * Every email the platform sends is recorded here first, then delivered by the provider
+ * (Resend) when configured. In development (no provider) this table is the mailbox.
+ */
+export const emailOutbox = pgTable(
+  "email_outbox",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    to: text("to").notNull(),
+    kind: text("kind").notNull(),
+    subject: text("subject").notNull(),
+    text: text("text").notNull(),
+    html: text("html").notNull(),
+    provider: text("provider"),
+    sentAt: ts("sent_at"),
+    error: text("error"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("email_outbox_to_idx").on(t.to, t.createdAt)],
+);
+
+/* ───────────── Catalog (S3) ───────────── */
+
+export const courseKinds = ["university_subject", "track_course", "general"] as const;
+export const courseStatuses = ["draft", "in_review", "published", "archived"] as const;
+
+export const courses = pgTable(
+  "courses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    kind: text("kind", { enum: courseKinds }).notNull(),
+    universityId: uuid("university_id").references(() => universities.id, { onDelete: "restrict" }),
+    trackId: uuid("track_id").references(() => tracks.id, { onDelete: "restrict" }),
+    titleAr: text("title_ar").notNull(),
+    titleEn: text("title_en").notNull(),
+    summaryAr: text("summary_ar").notNull().default(""),
+    summaryEn: text("summary_en").notNull().default(""),
+    /** Course code as the university writes it, e.g. "CS 214". */
+    code: text("code"),
+    color: text("color").notNull().default("#4338CA"),
+    termLabel: text("term_label"),
+    termEndsAt: ts("term_ends_at"),
+    groupLink: text("group_link"),
+    status: text("status", { enum: courseStatuses }).notNull().default("draft"),
+    createdBy: text("created_by").notNull(),
+    publishedAt: ts("published_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("courses_status_idx").on(t.status),
+    index("courses_university_idx").on(t.universityId),
+    index("courses_track_idx").on(t.trackId),
+  ],
+);
+
+/** A university subject can be offered at some branches only; no rows = all branches. */
+export const courseBranches = pgTable(
+  "course_branches",
+  {
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    branchId: uuid("branch_id")
+      .notNull()
+      .references(() => branches.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.courseId, t.branchId] })],
+);
+
+export const courseStaff = pgTable(
+  "course_staff",
+  {
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["teacher", "assistant"] }).notNull(),
+    /** Revenue share in basis points (4000 = 40%). Only teachers earn. */
+    revenueShareBps: integer("revenue_share_bps").notNull().default(0),
+    addedAt: ts("added_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.courseId, t.userId] }), index("course_staff_user_idx").on(t.userId)],
+);
+
+export const units = pgTable(
+  "units",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    titleAr: text("title_ar").notNull(),
+    titleEn: text("title_en").notNull(),
+  },
+  (t) => [index("units_course_idx").on(t.courseId, t.position)],
+);
+
+export const lessons = pgTable(
+  "lessons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    unitId: uuid("unit_id")
+      .notNull()
+      .references(() => units.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    slug: text("slug").notNull(),
+    titleAr: text("title_ar").notNull(),
+    titleEn: text("title_en").notNull(),
+    isFreePreview: boolean("is_free_preview").notNull().default(false),
+    estimatedMinutes: integer("estimated_minutes").notNull().default(10),
+    /** Video source and body arrive in S4 (lesson experience). */
+    video: jsonb("video"),
+    body: jsonb("body"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("lessons_unit_idx").on(t.unitId, t.position)],
+);
+
+export const reviewRequests = pgTable(
+  "review_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    submittedBy: text("submitted_by").notNull(),
+    submittedAt: ts("submitted_at").notNull().defaultNow(),
+    note: text("note"),
+    decidedBy: text("decided_by"),
+    decidedAt: ts("decided_at"),
+    decision: text("decision", { enum: ["approved", "changes_requested"] }),
+    decisionNote: text("decision_note"),
+  },
+  (t) => [index("review_requests_course_idx").on(t.courseId, t.submittedAt)],
 );

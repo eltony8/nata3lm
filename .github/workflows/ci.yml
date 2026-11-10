@@ -25,6 +25,8 @@ jobs:
           --health-cmd "pg_isready -U nata3lm" --health-interval 3s --health-retries 20
     env:
       DATABASE_URL: postgres://nata3lm:nata3lm@localhost:5432/nata3lm
+      BETTER_AUTH_URL: http://localhost:3100
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-123456
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -39,10 +41,20 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm db:migrate
+      - run: pnpm db:seed
       - run: pnpm test:integration
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - uses: grafana/setup-k6-action@v1
+      - name: Load and rate-limit checks (k6)
+        run: |
+          pnpm start --port 3000 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/ar && break; sleep 1; done
+          BASE_URL=http://localhost:3000 pnpm test:load:rate-limit
+          BASE_URL=http://localhost:3000 pnpm test:load:pages
+        env:
+          BETTER_AUTH_URL: http://localhost:3000
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
