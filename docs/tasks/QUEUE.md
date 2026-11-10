@@ -30,11 +30,13 @@ When you open a PR, write the task id in the PR title (`T-00X: …`). Claude upd
 
 ## Queue
 
-| #   | Task                                                                          | Brief                                      | Start from                                                | State                |
-| --- | ----------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | -------------------- |
-| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md`           | `main`                                                    | done (PR #2 merged)  |
-| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`              | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | done (PR #5 merged)  |
-| 3   | T-003 Public catalog pages (universities, tracks, course landing, search)     | `docs/tasks/T-003-public-catalog.md`       | `sprint/s3-catalog` (until PR #4 is merged, then `main`)  | done (PR #7 merged)  |
-| 4   | T-004 Teacher and admin course management UI                                  | `docs/tasks/T-004-course-management-ui.md` | `main`                                                    | ready                |
-| 5   | T-005 Theme "Market" (dense marketplace)                                      | `docs/tasks/T-005-theme-market.md`         | `main` (after PR #8 merges)                               | ready                |
-| 6   | T-006 Theme "Console" (app-like, side navigation)                             | `docs/tasks/T-006-theme-console.md`        | `main` (after T-005 merges)                               | blocked: after T-005 |
+| #   | Task                                                                          | Brief                                      | Start from                                                | State                                 |
+| --- | ----------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | ------------------------------------- |
+| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md`           | `main`                                                    | done (PR #2 merged)                   |
+| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`              | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | done (PR #5 merged)                   |
+| 3   | T-003 Public catalog pages (universities, tracks, course landing, search)     | `docs/tasks/T-003-public-catalog.md`       | `sprint/s3-catalog` (until PR #4 is merged, then `main`)  | done (PR #7 merged)                   |
+| 4   | T-004 Teacher and admin course management UI                                  | `docs/tasks/T-004-course-management-ui.md` | `main`                                                    | in progress                           |
+| 5   | T-005 Theme "Market" (dense marketplace)                                      | `docs/tasks/T-005-theme-market.md`         | `main`                                                    | ready                                 |
+| 6   | T-006 Theme "Console" (app-like, side navigation)                             | `docs/tasks/T-006-theme-console.md`        | `main` (after T-005 merges)                               | blocked: after T-005                  |
+| 7   | T-007 Lesson player UI                                                        | `docs/tasks/T-007-lesson-player.md`        | `main`                                                    | blocked: needs PR #9 merged           |
+| 8   | T-008 Lesson editor UI                                                        | `docs/tasks/T-008-lesson-editor.md`        | `main`                                                    | blocked: needs T-004 and T-007 merged |
