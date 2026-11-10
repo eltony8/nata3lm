@@ -15,7 +15,8 @@
     "switchLanguageLabel": "التحويل للعربية",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "search": "Search"
   },
   "hero": {
     "title": "Know where you are in the subject,",
@@ -209,6 +210,35 @@
     "invalid": "The provided data is invalid. Please review the fields.",
     "not_found": "The requested item was not found.",
     "server": "A server error occurred. Please try again later."
+  },
+  "catalog": {
+    "universities": "Universities",
+    "universitiesDescription": "Choose your university to browse courses and lectures tailored for your campus and major.",
+    "subject": "subject",
+    "subjects": "subjects",
+    "allBranches": "All campuses",
+    "filterByBranch": "Filter by campus",
+    "noCourses": "No published courses yet.",
+    "noSearchResults": "No courses found matching your search.",
+    "searchTitle": "Search courses",
+    "searchDescription": "Search for any course by its title or university course code.",
+    "searchPlaceholder": "Search by course title or code...",
+    "searchButton": "Search",
+    "searchResults": "Search results",
+    "searchPrompt": "Type a course title or code (e.g. CS 214) to search.",
+    "lesson": "lesson",
+    "lessons": "lessons",
+    "hour": "hour",
+    "hours": "hours",
+    "minute": "min",
+    "freePreviewBadge": "Free preview",
+    "courseOutline": "Course outline",
+    "teachers": "Teachers",
+    "enrollmentTitle": "Enrollment",
+    "enrollmentPlaceholder": "Subscription and pricing will appear here soon",
+    "enrollmentComingSoon": "Coming soon",
+    "breadcrumbsLabel": "Breadcrumbs",
+    "home": "Home"
   },
   "notFound": { "title": "This page doesn't exist", "back": "Back to home" }
 }
