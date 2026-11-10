@@ -15,7 +15,8 @@
     "switchLanguageLabel": "Switch to English",
     "openMenu": "افتح القائمة",
     "closeMenu": "اقفل القائمة",
-    "skipToContent": "اتخطى للمحتوى"
+    "skipToContent": "اتخطى للمحتوى",
+    "search": "بحث"
   },
   "hero": {
     "title": "اعرف إنت فين في المادة،",
@@ -215,6 +216,35 @@
     "invalid": "البيانات المدخلة غير صالحة. يرجى مراجعة الحقول.",
     "not_found": "العنصر المطلوب غير موجود.",
     "server": "حدث خطأ في الخادم. حاول مرة أخرى لاحقًا."
+  },
+  "catalog": {
+    "universities": "الجامعات",
+    "universitiesDescription": "اختر جامعتك لتصفح المواد والمحاضرات المقررة لفرعك وتخصصك.",
+    "subject": "مادة",
+    "subjects": "مواد",
+    "allBranches": "كل الفروع",
+    "filterByBranch": "تصفية حسب الفرع",
+    "noCourses": "لا توجد مواد منشورة حاليًا.",
+    "noSearchResults": "لم يتم العثور على أي مواد مطابقة للبحث.",
+    "searchTitle": "البحث في المواد",
+    "searchDescription": "ابحث عن أي مادة باسمها أو رمزها المقرر في جامعتك.",
+    "searchPlaceholder": "ابحث عن اسم المادة أو الرمز...",
+    "searchButton": "بحث",
+    "searchResults": "نتائج البحث",
+    "searchPrompt": "اكتب اسم المادة أو رمزها (مثال: CS 214) للبحث.",
+    "lesson": "درس",
+    "lessons": "دروس",
+    "hour": "ساعة",
+    "hours": "ساعات",
+    "minute": "دقيقة",
+    "freePreviewBadge": "مجاني",
+    "courseOutline": "محتوى المادة",
+    "teachers": "المدرسين",
+    "enrollmentTitle": "الاشتراك في المادة",
+    "enrollmentPlaceholder": "الاشتراك والأسعار هتظهر هنا قريبًا",
+    "enrollmentComingSoon": "قريبًا",
+    "breadcrumbsLabel": "مسار التنقل",
+    "home": "الرئيسية"
   },
   "notFound": { "title": "الصفحة دي مش موجودة", "back": "ارجع للرئيسية" }
 }

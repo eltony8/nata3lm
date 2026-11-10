@@ -12,6 +12,28 @@ export type SlotBase = { locale: Locale; dict: Dictionary; options: ThemeOptions
 
 export type NavLink = { href: string; label: string; current?: boolean };
 
+export type FilterChip = {
+  label: string;
+  href: string;
+  active?: boolean;
+};
+
+export type CourseCardData = {
+  id: string;
+  slug: string;
+  kind: "university_subject" | "track_course" | "general" | string;
+  titleAr: string;
+  titleEn: string;
+  summaryAr: string;
+  summaryEn: string;
+  code?: string | null;
+  color: string;
+  termLabel?: string | null;
+  lessonCount: number;
+  hasFreePreview: boolean;
+  branchIds: string[];
+};
+
 export type HeaderProps = SlotBase & {
   links: NavLink[];
   /** Same page in the other language. */
@@ -51,6 +73,30 @@ export type AppShellProps = SlotBase & {
   children: ReactNode;
 };
 
+export type CourseCardProps = SlotBase & {
+  course: CourseCardData;
+  href?: string;
+};
+
+export type CourseGridProps = SlotBase & {
+  courses: CourseCardData[];
+  emptyMessage?: string;
+};
+
+export type CatalogHeaderProps = SlotBase & {
+  title: string;
+  subtitle?: string;
+  breadcrumbs?: NavLink[];
+  filterChips?: FilterChip[];
+};
+
+export type CourseLandingProps = SlotBase & {
+  header: ReactNode;
+  outline: ReactNode;
+  cta: ReactNode;
+  children?: ReactNode;
+};
+
 export type ThemeSlots = {
   Header: ComponentType<HeaderProps>;
   Hero: ComponentType<HeroProps>;
@@ -59,6 +105,10 @@ export type ThemeSlots = {
   InfoPage: ComponentType<InfoPageProps>;
   AuthLayout: ComponentType<AuthLayoutProps>;
   AppShell: ComponentType<AppShellProps>;
+  CourseCard: ComponentType<CourseCardProps>;
+  CourseGrid: ComponentType<CourseGridProps>;
+  CatalogHeader: ComponentType<CatalogHeaderProps>;
+  CourseLanding: ComponentType<CourseLandingProps>;
 };
 
 export type ThemeManifest = {

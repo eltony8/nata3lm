@@ -35,6 +35,26 @@ export function Header({ dict, links, alternateHref, signInHref, locale, userSlo
 
         <div className="flex items-center gap-2">
           <Link
+            href={`/${locale}/search`}
+            aria-label={dict.nav.search}
+            className="border-line text-muted hover:text-ink hover:bg-surface-2 flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border no-underline"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </Link>
+          <Link
             href={alternateHref}
             hrefLang={locale === "ar" ? "en" : "ar"}
             aria-label={dict.nav.switchLanguageLabel}
@@ -74,6 +94,14 @@ export function Header({ dict, links, alternateHref, signInHref, locale, userSlo
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href={`/${locale}/search`}
+                    className="text-ink hover:bg-surface-2 flex min-h-11 items-center rounded-[var(--radius-control)] px-3 no-underline"
+                  >
+                    {dict.nav.search}
+                  </Link>
+                </li>
                 <li className="border-line mt-1 border-t pt-1">
                   <Link
                     href={alternateHref}
