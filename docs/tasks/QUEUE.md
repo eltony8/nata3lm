@@ -22,7 +22,7 @@ When you open a PR, write the task id in the PR title (`T-00X: …`). Claude upd
 
 ## Queue
 
-| #   | Task                                                                          | Brief                            | Start from                                                 | State       |
-| --- | ----------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------- | ----------- |
-| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md` | `main`                                                     | in progress |
-| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`    | `sprint/s2-accounts` (until its PR is merged, then `main`) | ready       |
+| #   | Task                                                                          | Brief                            | Start from                                                | State                   |
+| --- | ----------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------- | ----------------------- |
+| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                         | `docs/tasks/T-001-info-pages.md` | `main`                                                    | PR open (#2), in review |
+| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users) | `docs/tasks/T-002-auth-ui.md`    | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | in progress             |
