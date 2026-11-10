@@ -29,7 +29,7 @@ export const refund: InfoContent = {
       id: "admin-review",
       heading: "Administrative Review",
       paragraphs: [
-        "Upon submission, platform administrators review your request, verifying content consumption and eligibility within 2 to 3 business days.",
+        "After you submit it, an admin reviews how much of the content you used and the purchase date, and tells you the decision by email and in your notifications.",
         "Once verified and approved, course access is revoked immediately and the refund is queued for manual processing.",
       ],
     },
@@ -38,7 +38,7 @@ export const refund: InfoContent = {
       heading: "Payout Method and Timelines",
       paragraphs: [
         "Refunds are processed manually using the original payment method (bank transfer to the originating account).",
-        "Depending on your financial institution's processing times, the refunded amount typically appears in your account within 3 to 7 business days.",
+        "How long the transfer takes to arrive depends on your bank.",
       ],
     },
     {
