@@ -7,6 +7,7 @@
 - **Target base**: `main`
 
 ## Requirements Covered
+
 - **FR-001**: Sign up with email/password + verification flow.
 - **FR-002**: Password reset via email link.
 - **FR-003**: Safe sign-in redirect with `next` query param.
@@ -17,6 +18,7 @@
 - **FR-120**: `AuthLayout` and `AppShell` theme slots in Bosla theme.
 
 ## Deliverables
+
 - **Theme Slots**: `AuthLayout` and `AppShell` in `src/themes/contracts.ts` and `src/themes/bosla/`.
 - **Public Auth Routes**:
   - `/[locale]/auth/sign-in`
@@ -33,6 +35,7 @@
 - **E2E Tests**: Comprehensive scenarios in `tests/e2e/auth.spec.ts`.
 
 ## Checks
+
 - `pnpm lint`: ✓
 - `pnpm format:check`: ✓
 - `pnpm typecheck`: ✓

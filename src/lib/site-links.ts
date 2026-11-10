@@ -26,6 +26,7 @@ export function siteLinks(locale: Locale, dict: Dictionary) {
     tracks: dict.tracks.items.map((t) => ({ ...t, href: trackHref[t.id] ?? p("/") })),
     footer: [
       { href: p("/about"), label: dict.footer.links.about },
+      { href: p("/faq"), label: dict.footer.links.faq },
       { href: p("/terms"), label: dict.footer.links.terms },
       { href: p("/privacy"), label: dict.footer.links.privacy },
       { href: p("/refund-policy"), label: dict.footer.links.refund },

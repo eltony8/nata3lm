@@ -47,7 +47,7 @@ describe("theme registry", () => {
   it("every theme resolves to a full set of slots", async () => {
     for (const id of themeIds) {
       const slots = await loadSlots(id);
-      for (const name of ["Header", "Hero", "TrackList", "Footer", "AuthLayout", "AppShell"] as const) {
+      for (const name of ["Header", "Hero", "TrackList", "Footer", "InfoPage", "AuthLayout", "AppShell"] as const) {
         expect(typeof slots[name], `${id}.${name}`).toBe("function");
       }
     }
