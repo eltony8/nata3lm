@@ -14,5 +14,15 @@ services:
       test: ["CMD-SHELL", "pg_isready -U nata3lm"]
       interval: 3s
       retries: 20
+  # S3-compatible storage for development (MinIO no longer publishes public images).
+  # No auth locally: any credentials are accepted. Production uses the Ghaymah bucket.
+  s3:
+    image: chrislusf/seaweedfs:3.80
+    command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=256
+    ports:
+      - "8333:8333"
+    volumes:
+      - s3data:/data
 volumes:
   pgdata:
+  s3data:
