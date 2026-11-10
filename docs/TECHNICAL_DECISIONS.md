@@ -258,4 +258,5 @@ One-off or later: Moyasar fees per transaction (~2.75% + 1 SAR on cards, lower o
 - 2026-11-10 · S1: Next.js **16.4** with **Cache Components** (`use cache` + `cacheTag`); `proxy.ts` replaces middleware; i18n uses the built-in pattern instead of next-intl. Local Postgres via Docker on port 5433.
 - 2026-11-10 · S2: Better Auth 1.7 with plural Drizzle tables; device limit enforced in `databaseHooks.session.create.before` (students only); emails go through `email_outbox` (dev mailbox, Resend in production).
 - 2026-11-10 · **k6** for load and security checks (owner's request): `tests/load/*.js`; CI runs the public-pages load and the sign-in rate-limit check on every PR. `AUTH_RATE_LIMIT_MAX` raises auth limits for local load tests only.
+- 2026-11-10 · S3: course status machine `draft → in_review → published → archived (→ draft)`; a teacher edits only drafts, admins anytime; units/lessons can't be deleted from a published course. Public catalog reads use `use cache` + tag `catalog`, refreshed by every catalog action.
 - Open: hosted video backend (bucket HLS vs Bunny Stream): decided in S4 after measuring bucket egress pricing.

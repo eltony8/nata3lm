@@ -15,6 +15,14 @@ const capabilities = {
   "users.manage_devices": ["assistant_admin", "super_admin"],
   "users.suspend": ["assistant_admin", "super_admin"],
   "users.manage_roles": ["super_admin"],
+  /** Universities, branches, tracks. */
+  "catalog.manage": ["assistant_admin", "super_admin"],
+  /** Start a new course draft (the creator becomes its teacher). */
+  "courses.create": ["teacher", "assistant_admin", "super_admin"],
+  /** Edit any course, approve/reject reviews, publish, archive, manage course staff. */
+  "courses.manage_any": ["assistant_admin", "super_admin"],
+  /** Set teacher revenue share. Money: super admin only. */
+  "courses.set_revenue_share": ["super_admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof capabilities;
