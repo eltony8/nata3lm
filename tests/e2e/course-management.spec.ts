@@ -252,7 +252,7 @@ test.describe("Course Management & Admin E2E", () => {
     await page.getByRole("button", { name: "إرسال للمراجعة" }).click();
 
     // Editor turns read-only
-    await expect(page.getByText("المادة قيد المراجعة حاليًا من قبل الإدارة ولا يمكن تعديلها")).toBeVisible();
+    await expect(page.getByText("المادة قيد المراجعة حاليًا من قبل الإدارة ولا يمكن تعديلها").first()).toBeVisible();
 
     // 3. Admin logs in and opens /ar/admin/reviews
     await signOut(page);
@@ -288,7 +288,7 @@ test.describe("Course Management & Admin E2E", () => {
     // Resubmit
     await page.locator('textarea[id="review-note"]').fill("تمت مراجعة المطلوب وإرساله");
     await page.getByRole("button", { name: "إرسال للمراجعة" }).click();
-    await expect(page.getByText("المادة قيد المراجعة حاليًا من قبل الإدارة ولا يمكن تعديلها")).toBeVisible();
+    await expect(page.getByText("المادة قيد المراجعة حاليًا من قبل الإدارة ولا يمكن تعديلها").first()).toBeVisible();
 
     // 5. Admin logs in and approves
     await signOut(page);
