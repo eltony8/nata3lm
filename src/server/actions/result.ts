@@ -3,6 +3,7 @@ import { ForbiddenError } from "@/server/permissions";
 import { InvalidReferenceError } from "@/server/services/profiles";
 import { CourseRuleError } from "@/server/services/courses";
 import { UploadRejectedError } from "@/server/services/files";
+import { CommerceError } from "@/server/services/commerce-errors";
 
 /**
  * Every server action returns this shape. The UI maps `error` to a message from the
@@ -19,6 +20,8 @@ export type ActionError =
   | "server"
   /** Upload rejected: wrong type, too big, missing or size mismatch */
   | `upload.${UploadRejectedError["code"]}`
+  /** Commerce rules: see CommerceError codes */
+  | `commerce.${CommerceError["code"]}`
   /** Course rules: see CourseRuleError codes */
   | `course.${CourseRuleError["code"]}`;
 
@@ -26,6 +29,7 @@ export function toActionError(error: unknown): { ok: false; error: ActionError; 
   if (error instanceof ForbiddenError) return { ok: false, error: "forbidden" };
   if (error instanceof CourseRuleError) return { ok: false, error: `course.${error.code}` };
   if (error instanceof UploadRejectedError) return { ok: false, error: `upload.${error.code}` };
+  if (error instanceof CommerceError) return { ok: false, error: `commerce.${error.code}` };
   if (error instanceof InvalidReferenceError)
     return { ok: false, error: "invalid", fields: { [error.field]: "invalid" } };
   if (error instanceof ZodError) {
