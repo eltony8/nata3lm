@@ -10,3 +10,5 @@ export const loadAttemptResult = (user: CurrentUser, attemptId: string) => svc.g
 export const loadAssessmentEditor = (user: CurrentUser, assessmentId: string) =>
   svc.getAssessmentForEditor(db(), user, assessmentId);
 export const loadGradingQueue = (user: CurrentUser) => svc.listSubmissionsToGrade(db(), user);
+export const loadSubmissionFileUrl = (user: CurrentUser, submissionId: string) =>
+  svc.getSubmissionFileUrl(db(), user, submissionId);

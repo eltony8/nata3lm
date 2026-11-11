@@ -549,3 +549,20 @@ export async function listSubmissionsToGrade(db: Db, actor: Actor | null) {
     .orderBy(asc(submissions.submittedAt))
     .limit(200);
 }
+
+/** Signed (10 min) URL of a submission's file: the student who submitted it, or the course's staff/admins. Audited. */
+export async function getSubmissionFileUrl(db: Db, actor: Actor | null, submissionId: string) {
+  if (!actor) throw new ForbiddenError("self");
+  const [s] = await db.select().from(submissions).where(eq(submissions.id, submissionId));
+  if (!s?.fileId) throw new CourseRuleError("not_found");
+  if (s.userId !== actor.id) {
+    const a = await loadAssessment(db, s.assessmentId);
+    await assertCanGrade(db, actor, a.courseId);
+  }
+  const [file] = await db.select().from(files).where(eq(files.id, s.fileId));
+  await db
+    .insert(auditLog)
+    .values({ actorId: actor.id, action: "submission.file_view", entity: "submissions", entityId: submissionId });
+  const { signDownload } = await import("@/server/integrations/storage");
+  return signDownload(file.bucketKey, { filename: file.originalName, inline: true });
+}

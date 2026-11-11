@@ -24,7 +24,7 @@
 - **Results:** score, pass/fail, each question with the student's answer, correct/incorrect, and the explanation + correct answer **only when the server returns them**.
 - **Assignment page:** instructions, deadline, upload (PDF/image/zip/txt ≤ 20 MB) and/or text, resubmit until graded, then score + feedback.
 - **Teacher authoring** (`/teach/courses/[id]` → new tab "الاختبارات"): list + form (kind, titles, instructions, time limit (minutes), attempts, open/close, pass %, show answers, published, lesson link); questions editor for all 6 types with validation messages from `fields`.
-- **Grading queue** `/teach/grading` (teachers and course assistants): ungraded submissions, open file (signed URL from the existing receipt-style flow is not needed: use `getAttachmentUrl`? No — submissions need their own viewer: **write it under "For Claude"** and I'll add a signed URL loader), score (≤ max) + feedback.
+- **Grading queue** `/teach/grading` (teachers and course assistants): ungraded submissions, open the file with `loadSubmissionFileUrl(user, submissionId)` (signed, 10 min), score (≤ max) + feedback.
 
 ## Tests (E2E `tests/e2e/assessments.spec.ts`)
 
