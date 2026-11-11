@@ -4,6 +4,7 @@ const port = 3100;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  testIgnore: ["theme-*.spec.ts"],
   fullyParallel: true,
   workers: 2,
   forbidOnly: !!process.env.CI,

@@ -1,0 +1,63 @@
+/* Market Theme: dense educational marketplace.
+   Primary: deep emerald green (#047857)
+   Accent/Signal: warm orange (#ea580c / #f97316)
+   Radii: compact and crisp (8px cards, 6px controls)
+*/
+
+[data-theme="market"] {
+  --color-bg: #f4f6f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9ede7;
+  --color-ink: #0f1b15;
+  --color-muted: #4a5a51;
+  --color-line: #d3ded7;
+  --color-line-strong: #b7c7be;
+  --color-primary: #047857;
+  --color-primary-ink: #ffffff;
+  --color-primary-soft: #e6f4ee;
+  --color-signal: #ea580c;
+  --color-signal-ink: #9a3412;
+  --color-signal-soft: #ffedd5;
+  --color-grid: #e1e9e3;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  color-scheme: light;
+}
+
+[data-theme="market"][data-mode="dark"] {
+  --color-bg: #0a120e;
+  --color-surface: #111c16;
+  --color-surface-2: #182720;
+  --color-ink: #e4ede7;
+  --color-muted: #93a79c;
+  --color-line: #22362b;
+  --color-line-strong: #2f493b;
+  --color-primary: #10b981;
+  --color-primary-ink: #06281b;
+  --color-primary-soft: #143d2b;
+  --color-signal: #fb923c;
+  --color-signal-ink: #ffedd5;
+  --color-signal-soft: #3f210e;
+  --color-grid: #15221b;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="market"][data-mode="system"] {
+    --color-bg: #0a120e;
+    --color-surface: #111c16;
+    --color-surface-2: #182720;
+    --color-ink: #e4ede7;
+    --color-muted: #93a79c;
+    --color-line: #22362b;
+    --color-line-strong: #2f493b;
+    --color-primary: #10b981;
+    --color-primary-ink: #06281b;
+    --color-primary-soft: #143d2b;
+    --color-signal: #fb923c;
+    --color-signal-ink: #ffedd5;
+    --color-signal-soft: #3f210e;
+    --color-grid: #15221b;
+    color-scheme: dark;
+  }
+}
