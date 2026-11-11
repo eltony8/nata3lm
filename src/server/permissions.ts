@@ -23,6 +23,13 @@ const capabilities = {
   "courses.manage_any": ["assistant_admin", "super_admin"],
   /** Set teacher revenue share. Money: super admin only. */
   "courses.set_revenue_share": ["super_admin"],
+  /** Products, coupons, activation codes, payment approvals, installments, manual activation. */
+  "commerce.manage": ["assistant_admin", "super_admin"],
+  /** Refund decisions, payouts, ledger adjustments, revenue reports (RULE-015). */
+  "money.manage": ["super_admin"],
+  "reports.view": ["assistant_admin", "super_admin"],
+  "notifications.broadcast": ["assistant_admin", "super_admin"],
+  "settings.manage": ["super_admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof capabilities;
