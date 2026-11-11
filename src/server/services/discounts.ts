@@ -73,15 +73,13 @@ export async function saveCoupon(db: Db, actor: Actor | null, input: unknown, co
     const [row] = couponId
       ? await tx.update(coupons).set(values).where(eq(coupons.id, couponId)).returning()
       : await tx.insert(coupons).values(values).returning();
-    await tx
-      .insert(auditLog)
-      .values({
-        actorId: actor.id,
-        action: couponId ? "coupon.update" : "coupon.create",
-        entity: "coupons",
-        entityId: row.id,
-        after: values,
-      });
+    await tx.insert(auditLog).values({
+      actorId: actor.id,
+      action: couponId ? "coupon.update" : "coupon.create",
+      entity: "coupons",
+      entityId: row.id,
+      after: values,
+    });
     return row;
   });
 }
@@ -196,15 +194,13 @@ export async function saveMarketerCode(db: Db, actor: Actor | null, input: unkno
     const [row] = id
       ? await tx.update(marketerCodes).set(values).where(eq(marketerCodes.id, id)).returning()
       : await tx.insert(marketerCodes).values(values).returning();
-    await tx
-      .insert(auditLog)
-      .values({
-        actorId: actor.id,
-        action: id ? "marketer.update" : "marketer.create",
-        entity: "marketer_codes",
-        entityId: row.id,
-        after: values,
-      });
+    await tx.insert(auditLog).values({
+      actorId: actor.id,
+      action: id ? "marketer.update" : "marketer.create",
+      entity: "marketer_codes",
+      entityId: row.id,
+      after: values,
+    });
     return row;
   });
 }

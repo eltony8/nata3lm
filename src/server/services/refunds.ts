@@ -107,15 +107,13 @@ export async function requestRefund(db: Db, actor: Actor | null, orderId: string
       .insert(refundRequests)
       .values({ orderId, userId: actor.id, reason: text, consumptionBps: elig.consumptionBps })
       .returning({ id: refundRequests.id });
-    await tx
-      .insert(auditLog)
-      .values({
-        actorId: actor.id,
-        action: "refund.request",
-        entity: "refund_requests",
-        entityId: row.id,
-        after: { orderId, consumptionBps: elig.consumptionBps },
-      });
+    await tx.insert(auditLog).values({
+      actorId: actor.id,
+      action: "refund.request",
+      entity: "refund_requests",
+      entityId: row.id,
+      after: { orderId, consumptionBps: elig.consumptionBps },
+    });
     return { refundId: row.id };
   });
 }
