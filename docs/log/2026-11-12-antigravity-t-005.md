@@ -10,6 +10,7 @@
 ## 1. Overview & Strategy
 
 Implemented the full "Market" theme (`market`), inspired by dense marketplace layouts:
+
 - Denser course cards with top color strip, university/code badge, lesson counts, free preview badge, and price placeholder area.
 - 4-column course grid on desktop, 2 on tablet, 1 on mobile.
 - Category track list with icon badges and category counts.
@@ -24,6 +25,7 @@ Implemented the full "Market" theme (`market`), inspired by dense marketplace la
 ## 2. Files Created & Modified
 
 ### Created
+
 - `src/themes/market/tokens.css`: Token definitions for light, dark, and system modes.
 - `src/themes/market/manifest.ts`: Manifest for id `market`, names ("ماركت" / "Market"), descriptions, and defaults.
 - `src/themes/market/index.ts`: Theme module re-exporting all slots.
@@ -46,6 +48,7 @@ Implemented the full "Market" theme (`market`), inspired by dense marketplace la
 - `docs/screenshots/market-course-landing-mobile.png`: Course landing screenshot on mobile with Market theme.
 
 ### Modified
+
 - `src/themes/registry.ts`: Added dynamic import for `market`.
 - `src/app/globals.css`: Added `@import "../themes/market/tokens.css";`.
 - `package.json`: Added script `"test:e2e:market": "playwright test --config=playwright.market.config.ts"`.

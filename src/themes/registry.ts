@@ -7,6 +7,7 @@ import type { ThemeModule, ThemeSlots } from "./contracts";
 const themes = {
   bosla: () => import("./bosla"),
   market: () => import("./market"),
+  console: () => import("./console"),
 } satisfies Record<string, () => Promise<{ default: ThemeModule }>>;
 
 export type ThemeId = keyof typeof themes;

@@ -57,6 +57,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - run: pnpm test:e2e:market
+      - run: pnpm test:e2e:console
       - uses: grafana/setup-k6-action@v1
       - name: Load and rate-limit checks (k6)
         run: |

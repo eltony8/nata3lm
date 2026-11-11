@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../themes/bosla/tokens.css";
 @import "../themes/market/tokens.css";
+@import "../themes/console/tokens.css";
 
 /*
  * Design tokens. These are fallbacks; each theme's tokens.css sets them under

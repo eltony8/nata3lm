@@ -1,0 +1,67 @@
+/**
+ * Theme "Console" (App-like, dashboard-first, inspired by LearnX / LMS dashboard).
+ * Features rich royal purple sidebar, pill controls, clean elevated cards,
+ * and high-contrast accessible tokens (>= 4.5:1).
+ */
+
+[data-theme="console"] {
+  --color-primary: #70007c;
+  --color-primary-hover: #580062;
+  --color-primary-soft: #fdf4ff;
+  --color-primary-ink: #ffffff;
+
+  --color-signal: #e11d48;
+  --color-signal-hover: #be123c;
+  --color-signal-soft: #ffe4e6;
+  --color-signal-ink: #ffffff;
+
+  --color-surface: #ffffff;
+  --color-surface-2: #f8f6fb;
+  --color-surface-3: #f0ecf5;
+  --color-surface-sidebar: #581c87;
+  --color-surface-sidebar-hover: #701a75;
+  --color-surface-sidebar-active: #7e22ce;
+
+  --color-line: #e9e4f0;
+  --color-line-strong: #d4cce2;
+
+  --color-ink: #1e1b2e;
+  --color-muted: #6b7280;
+
+  --radius-card: 16px;
+  --radius-control: 9999px;
+
+  --shadow-card: 0 4px 20px -2px rgba(112, 0, 124, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  --shadow-dropdown: 0 10px 30px -5px rgba(112, 0, 124, 0.15);
+}
+
+[data-theme="console"][data-mode="dark"],
+[data-theme="console"]:not([data-mode="light"]):not([data-mode="dark"]) {
+  @media (prefers-color-scheme: dark) {
+    --color-primary: #a855f7;
+    --color-primary-hover: #c084fc;
+    --color-primary-soft: rgba(168, 85, 247, 0.15);
+    --color-primary-ink: #0f0a17;
+
+    --color-signal: #fb7185;
+    --color-signal-hover: #fda4af;
+    --color-signal-soft: rgba(251, 113, 133, 0.15);
+    --color-signal-ink: #0f0a17;
+
+    --color-surface: #13101c;
+    --color-surface-2: #1b1627;
+    --color-surface-3: #241e33;
+    --color-surface-sidebar: #1e1135;
+    --color-surface-sidebar-hover: #2e1a50;
+    --color-surface-sidebar-active: #701a75;
+
+    --color-line: #2e2640;
+    --color-line-strong: #3f3456;
+
+    --color-ink: #f8fafc;
+    --color-muted: #94a3b8;
+
+    --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+    --shadow-dropdown: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+  }
+}
