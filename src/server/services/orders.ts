@@ -1,12 +1,25 @@
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import { auditLog, files, installmentDues, orders, payments, products, users } from "@/server/db/schema";
+import {
+  auditLog,
+  files,
+  installmentDues,
+  ledgerEntries,
+  marketerCodes,
+  orders,
+  payments,
+  products,
+  users,
+} from "@/server/db/schema";
 import { assertCan, ForbiddenError, type Actor } from "@/server/permissions";
 import { installmentSchedule, priceBreakdown } from "@/lib/money";
 import { CommerceError } from "./commerce-errors";
+import { consumeCoupon, resolveCoupon, resolveMarketer, resolveReferral } from "./discounts";
 import { alreadyOwns, grantProductAccess, unlockOrderEnrollments } from "./enrollments";
+import { creditBalance, recordPaymentEntries } from "./ledger";
 import { loadProduct } from "./products";
+import { getSetting } from "./settings";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -22,19 +35,50 @@ export type Quote = {
   total: number;
   schedule: { seq: number; amount: number; dueAt: Date }[];
   installmentsAvailable: boolean;
+  couponId: string | null;
+  referrerUserId: string | null;
+  marketerCodeId: string | null;
+};
+
+export type QuoteOptions = {
+  userId?: string;
+  couponCode?: string | null;
+  referralCode?: string | null;
+  marketerCode?: string | null;
+  useCredit?: boolean;
+  /** Inside the checkout transaction: lock the coupon row (INV-6). */
+  lock?: boolean;
 };
 
 /**
- * Server-side price and schedule (never trust a client total). Coupons, referral and credit
- * plug in here in S6; in S5 the breakdown is the product price.
+ * Server-side price and schedule; the browser's numbers are never trusted. Order of discounts:
+ * coupon, then the larger of referral (first purchase) and marketer discount, then platform credit.
  */
-export async function quote(db: Db | Tx, productId: string, plan: "full" | "installments", now = new Date()) {
+export async function quote(
+  db: Db | Tx,
+  productId: string,
+  plan: "full" | "installments",
+  opts: QuoteOptions = {},
+  now = new Date(),
+) {
   const product = await loadProduct(db as Db, productId);
   if (!product) throw new CommerceError("not_found");
   if (!product.active) throw new CommerceError("inactive");
-  const b = priceBreakdown({ price: product.priceHalalas });
+  const userId = opts.userId;
+  const coupon =
+    opts.couponCode && userId ? await resolveCoupon(db, opts.couponCode, userId, productId, now, opts.lock) : null;
+  const referral = opts.referralCode && userId ? await resolveReferral(db, opts.referralCode, userId) : null;
+  const marketer = userId ? await resolveMarketer(db, userId, opts.marketerCode, now) : null;
+  const credit = opts.useCredit && userId ? await creditBalance(db, userId) : 0;
+  const b = priceBreakdown({
+    price: product.priceHalalas,
+    coupon: coupon?.discount ?? null,
+    referralBps: referral?.discountBps ?? null,
+    marketerBps: marketer?.studentDiscountBps ?? null,
+    creditAvailable: credit,
+  });
   const schedule = product.installmentsAllowed ? installmentSchedule(b.total, product.installmentDates, now) : null;
-  if (plan === "installments" && !schedule) {
+  if (plan === "installments" && (!schedule || b.total === 0)) {
     throw new CommerceError(product.installmentsAllowed ? "no_installments_left" : "invalid_plan");
   }
   const result: Quote = {
@@ -43,6 +87,9 @@ export async function quote(db: Db | Tx, productId: string, plan: "full" | "inst
     ...b,
     schedule: plan === "installments" ? schedule! : [{ seq: 1, amount: b.total, dueAt: now }],
     installmentsAvailable: Boolean(schedule && schedule.length > 1),
+    couponId: coupon?.coupon.id ?? null,
+    referrerUserId: referral?.referrerUserId ?? null,
+    marketerCodeId: marketer?.id ?? null,
   };
   return { product, quote: result };
 }
@@ -52,31 +99,49 @@ export async function quote(db: Db | Tx, productId: string, plan: "full" | "inst
 const checkoutInput = z.object({
   productId: z.string().uuid(),
   plan: z.enum(["full", "installments"]),
+  couponCode: z.string().trim().max(30).nullish(),
+  referralCode: z.string().trim().max(30).nullish(),
+  marketerCode: z.string().trim().max(30).nullish(),
+  useCredit: z.boolean().default(false),
 });
 
 /**
- * Creates the order and its due schedule (one row for full payment). Idempotent per product:
- * an existing unpaid order for the same product and plan is returned instead of a duplicate.
+ * Creates the order and its due schedule (one row for full payment). An unpaid order for the same
+ * product is cancelled and replaced (codes may have changed). A zero total (full coupon or credit)
+ * is paid at once.
  */
 export async function createOrder(db: Db, actor: Actor | null, input: unknown, now = new Date()) {
   if (!actor) throw new ForbiddenError("self");
   const data = checkoutInput.parse(input);
   return db.transaction(async (tx) => {
-    const { product, quote: q } = await quote(tx, data.productId, data.plan, now);
+    const { product, quote: q } = await quote(
+      tx,
+      data.productId,
+      data.plan,
+      {
+        userId: actor.id,
+        couponCode: data.couponCode,
+        referralCode: data.referralCode,
+        marketerCode: data.marketerCode,
+        useCredit: data.useCredit,
+        lock: true,
+      },
+      now,
+    );
     if (await alreadyOwns(tx, actor.id, product, now)) throw new CommerceError("already_enrolled");
-    const [open] = await tx
+    const open = await tx
       .select()
       .from(orders)
-      .where(
-        and(
-          eq(orders.userId, actor.id),
-          eq(orders.productId, product.id),
-          eq(orders.plan, data.plan),
-          eq(orders.status, "pending_payment"),
-        ),
-      )
-      .limit(1);
-    if (open) return { orderId: open.id, reused: true };
+      .where(and(eq(orders.userId, actor.id), eq(orders.productId, product.id), eq(orders.status, "pending_payment")));
+    for (const o of open) {
+      const [pending] = await tx
+        .select({ id: payments.id })
+        .from(payments)
+        .where(and(eq(payments.orderId, o.id), eq(payments.status, "pending_review")));
+      if (pending) throw new CommerceError("wrong_status");
+      await cancelOrderTx(tx, o.id, actor.id, "replaced by a new checkout");
+    }
+
     const [order] = await tx
       .insert(orders)
       .values({
@@ -88,25 +153,88 @@ export async function createOrder(db: Db, actor: Actor | null, input: unknown, n
         referralDiscount: q.referralDiscount,
         creditUsed: q.creditUsed,
         total: q.total,
+        couponId: q.couponId,
+        referralCodeUserId: q.referrerUserId,
+        marketerCodeId: q.marketerCodeId,
       })
       .returning({ id: orders.id });
-    await tx.insert(installmentDues).values(
-      q.schedule.map((s) => ({
+    const dues = await tx
+      .insert(installmentDues)
+      .values(
+        q.schedule.map((s) => ({
+          orderId: order.id,
+          seq: s.seq,
+          amount: s.amount,
+          dueAt: s.dueAt,
+          status: s.dueAt.getTime() <= now.getTime() ? ("due" as const) : ("upcoming" as const),
+        })),
+      )
+      .returning({ id: installmentDues.id });
+    if (q.couponId) await consumeCoupon(tx, q.couponId, actor.id, order.id);
+    if (q.creditUsed > 0)
+      await tx.insert(ledgerEntries).values({
+        beneficiaryId: actor.id,
+        kind: "credit_spent",
+        amount: -q.creditUsed,
         orderId: order.id,
-        seq: s.seq,
-        amount: s.amount,
-        dueAt: s.dueAt,
-        status: s.dueAt.getTime() <= now.getTime() ? ("due" as const) : ("upcoming" as const),
-      })),
-    );
-    await tx.insert(auditLog).values({
-      actorId: actor.id,
-      action: "order.create",
-      entity: "orders",
-      entityId: order.id,
-      after: q,
+        createdBy: actor.id,
+      });
+    await tx
+      .insert(auditLog)
+      .values({ actorId: actor.id, action: "order.create", entity: "orders", entityId: order.id, after: q });
+
+    if (q.total === 0) {
+      const [payment] = await tx
+        .insert(payments)
+        .values({
+          orderId: order.id,
+          installmentDueId: dues[0].id,
+          provider: "manual",
+          amount: 0,
+          status: "approved",
+          reviewedAt: now,
+        })
+        .returning({ id: payments.id });
+      await applyApprovedPayment(tx, payment.id, actor.id, now);
+    }
+    return { orderId: order.id, total: q.total, paid: q.total === 0 };
+  });
+}
+
+/** Cancels an unpaid order: dues waived, the coupon use stays consumed, spent credit is returned. */
+async function cancelOrderTx(tx: Tx, orderId: string, actorId: string, reason: string) {
+  await tx.update(orders).set({ status: "cancelled" }).where(eq(orders.id, orderId));
+  await tx.update(installmentDues).set({ status: "waived" }).where(eq(installmentDues.orderId, orderId));
+  const spent = await tx
+    .select()
+    .from(ledgerEntries)
+    .where(and(eq(ledgerEntries.orderId, orderId), eq(ledgerEntries.kind, "credit_spent")));
+  for (const e of spent)
+    await tx.insert(ledgerEntries).values({
+      beneficiaryId: e.beneficiaryId,
+      kind: "referral_credit",
+      amount: -e.amount,
+      orderId,
+      note: "credit returned: order cancelled",
+      createdBy: actorId,
     });
-    return { orderId: order.id, reused: false };
+  await tx
+    .insert(auditLog)
+    .values({ actorId, action: "order.cancel", entity: "orders", entityId: orderId, after: { reason } });
+}
+
+export async function cancelOrder(db: Db, actor: Actor | null, orderId: string) {
+  if (!actor) throw new ForbiddenError("self");
+  await db.transaction(async (tx) => {
+    const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
+    if (!order || order.userId !== actor.id) throw new CommerceError("not_found");
+    if (order.status !== "pending_payment") throw new CommerceError("wrong_status");
+    const [pending] = await tx
+      .select({ id: payments.id })
+      .from(payments)
+      .where(and(eq(payments.orderId, orderId), eq(payments.status, "pending_review")));
+    if (pending) throw new CommerceError("wrong_status");
+    await cancelOrderTx(tx, orderId, actor.id, "cancelled by the student");
   });
 }
 
@@ -186,6 +314,21 @@ export async function applyApprovedPayment(tx: Tx, paymentId: string, actorId: s
   const newStatus = remaining ? "partially_paid" : "paid";
   const firstPayment = order.status === "pending_payment";
   await tx.update(orders).set({ status: newStatus }).where(eq(orders.id, order.id));
+  // Money owed (RULE-008/009/010): teacher shares, marketer commission, referral credit.
+  const marketer = order.marketerCodeId
+    ? (await tx.select().from(marketerCodes).where(eq(marketerCodes.id, order.marketerCodeId)))[0]
+    : null;
+  await recordPaymentEntries(tx, {
+    paymentId: payment.id,
+    orderId: order.id,
+    productId: order.productId,
+    paid: payment.amount,
+    fee: payment.feeHalalas,
+    marketer: marketer ? { userId: marketer.userId, commissionBps: marketer.commissionBps } : null,
+    referrerUserId: order.referralCodeUserId,
+    referralRewardBps: order.referralCodeUserId ? await getSetting(tx as unknown as Db, "referral_reward_bps") : 0,
+    actorId,
+  });
   if (firstPayment) {
     const product = await loadProduct(tx as unknown as Db, order.productId);
     await grantProductAccess(tx, {
