@@ -43,6 +43,13 @@
       "when": 1794432752482,
       "tag": "0005_commerce_ii",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794437856986,
+      "tag": "0006_assessment",
+      "breakpoints": true
     }
   ]
 }

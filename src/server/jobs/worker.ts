@@ -6,6 +6,7 @@
 import PgBoss from "pg-boss";
 import { createDb } from "@/server/db/client";
 import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job";
+import { autoSubmitExpired } from "@/server/services/assessments";
 
 try {
   process.loadEnvFile(".env.local");
@@ -19,6 +20,7 @@ if (!url) throw new Error("DATABASE_URL is not set");
 export const JOBS = {
   installments: "installments.daily",
   expire: "enrollments.expire",
+  autosubmit: "exams.autosubmit",
 } as const;
 
 const TZ = "Asia/Riyadh";
@@ -32,6 +34,7 @@ async function main() {
   for (const name of Object.values(JOBS)) await boss.createQueue(name);
   await boss.schedule(JOBS.installments, "0 6 * * *", {}, { tz: TZ });
   await boss.schedule(JOBS.expire, "15 0 * * *", {}, { tz: TZ });
+  await boss.schedule(JOBS.autosubmit, "* * * * *", {}, { tz: TZ });
 
   await boss.work(JOBS.installments, async () => {
     const result = await runInstallmentsJob(db);
@@ -40,6 +43,11 @@ async function main() {
   await boss.work(JOBS.expire, async () => {
     const expired = await expireEnrollments(db);
     console.info("[worker] expired enrollments", expired);
+  });
+
+  await boss.work(JOBS.autosubmit, async () => {
+    const n = await autoSubmitExpired(db);
+    if (n) console.info("[worker] auto-submitted attempts", n);
   });
 
   console.info("[worker] started");
