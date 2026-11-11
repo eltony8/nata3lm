@@ -1,0 +1,59 @@
+/**
+ * Background worker (ADR-010): a second process of the same codebase, run with `pnpm worker`.
+ * Schedules are stored in Postgres by pg-boss, so restarts and multiple instances don't double-run.
+ * Every handler is idempotent (safe to retry).
+ */
+import PgBoss from "pg-boss";
+import { createDb } from "@/server/db/client";
+import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job";
+
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // Production sets env vars directly.
+}
+
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error("DATABASE_URL is not set");
+
+export const JOBS = {
+  installments: "installments.daily",
+  expire: "enrollments.expire",
+} as const;
+
+const TZ = "Asia/Riyadh";
+
+async function main() {
+  const db = createDb(url!);
+  const boss = new PgBoss({ connectionString: url, schema: "pgboss" });
+  boss.on("error", (error) => console.error("[worker] pg-boss error", error));
+  await boss.start();
+
+  for (const name of Object.values(JOBS)) await boss.createQueue(name);
+  await boss.schedule(JOBS.installments, "0 6 * * *", {}, { tz: TZ });
+  await boss.schedule(JOBS.expire, "15 0 * * *", {}, { tz: TZ });
+
+  await boss.work(JOBS.installments, async () => {
+    const result = await runInstallmentsJob(db);
+    console.info("[worker] installments", result);
+  });
+  await boss.work(JOBS.expire, async () => {
+    const expired = await expireEnrollments(db);
+    console.info("[worker] expired enrollments", expired);
+  });
+
+  console.info("[worker] started");
+  const stop = async () => {
+    console.info("[worker] stopping");
+    await boss.stop({ graceful: true, timeout: 30_000 });
+    await db.$client.end();
+    process.exit(0);
+  };
+  process.on("SIGTERM", stop);
+  process.on("SIGINT", stop);
+}
+
+main().catch((error) => {
+  console.error("[worker] fatal", error);
+  process.exit(1);
+});

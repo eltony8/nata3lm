@@ -24,7 +24,8 @@
     "test:load:pages": "k6 run tests/load/public-pages.js",
     "test:load:auth": "k6 run tests/load/auth.js",
     "test:load:rate-limit": "k6 run tests/load/rate-limit.js",
-    "db:seed:demo": "node scripts/seed-demo.mts"
+    "db:seed:demo": "node scripts/seed-demo.mts",
+    "worker": "tsx --conditions=react-server --tsconfig tsconfig.json src/server/jobs/worker.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1166.0",

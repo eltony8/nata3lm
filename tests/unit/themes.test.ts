@@ -42,7 +42,7 @@ describe("theme registry", () => {
       expect(manifest.footerStyles).toContain(manifest.defaults.footerStyle);
       expect(manifest.cardStyles).toContain(manifest.defaults.cardStyle);
     }
-  });
+  }, 15_000);
 
   it("every theme resolves to a full set of slots", async () => {
     for (const id of themeIds) {

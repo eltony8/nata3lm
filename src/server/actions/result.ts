@@ -4,6 +4,8 @@ import { InvalidReferenceError } from "@/server/services/profiles";
 import { CourseRuleError } from "@/server/services/courses";
 import { UploadRejectedError } from "@/server/services/files";
 import { CommerceError } from "@/server/services/commerce-errors";
+import { DiscountError } from "@/server/services/discounts";
+import { RefundError } from "@/server/services/refunds";
 
 /**
  * Every server action returns this shape. The UI maps `error` to a message from the
@@ -20,6 +22,10 @@ export type ActionError =
   | "server"
   /** Upload rejected: wrong type, too big, missing or size mismatch */
   | `upload.${UploadRejectedError["code"]}`
+  /** Discount codes: see DiscountError */
+  | `discount.${DiscountError["code"]}`
+  /** Refund eligibility: see RefundError */
+  | `refund.${RefundError["code"]}`
   /** Commerce rules: see CommerceError codes */
   | `commerce.${CommerceError["code"]}`
   /** Course rules: see CourseRuleError codes */
@@ -30,6 +36,8 @@ export function toActionError(error: unknown): { ok: false; error: ActionError; 
   if (error instanceof CourseRuleError) return { ok: false, error: `course.${error.code}` };
   if (error instanceof UploadRejectedError) return { ok: false, error: `upload.${error.code}` };
   if (error instanceof CommerceError) return { ok: false, error: `commerce.${error.code}` };
+  if (error instanceof DiscountError) return { ok: false, error: `discount.${error.code}` };
+  if (error instanceof RefundError) return { ok: false, error: `refund.${error.code}` };
   if (error instanceof InvalidReferenceError)
     return { ok: false, error: "invalid", fields: { [error.field]: "invalid" } };
   if (error instanceof ZodError) {

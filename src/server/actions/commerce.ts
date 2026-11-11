@@ -1,17 +1,25 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { db } from "@/server/db/client";
 import { getCurrentUser, type CurrentUser } from "@/server/auth/session";
 import { CATALOG_TAG } from "@/server/loaders/catalog";
 import { generateBatch, redeemCode } from "@/server/services/activation-codes";
 import {
   approvePayment,
+  cancelOrder,
   createOrder,
   manualActivate,
+  quote,
   rejectPayment,
   submitBankTransfer,
 } from "@/server/services/orders";
+import { getOrCreateReferralCode, saveCoupon, saveMarketerCode } from "@/server/services/discounts";
+import { recordPayout } from "@/server/services/ledger";
+import { decideRefund, requestRefund } from "@/server/services/refunds";
+import { adminUnlockOrder, extendDue, waiveDue } from "@/server/services/installments-admin";
+import { REF_COOKIE } from "@/server/services/referral-cookie";
 import { saveProduct } from "@/server/services/products";
 import { setSetting, type SettingKey } from "@/server/services/settings";
 import { toActionError, type ActionResult } from "./result";
@@ -30,8 +38,29 @@ async function run<T>(fn: (actor: CurrentUser) => Promise<T>, refreshCatalog = f
 }
 
 /* Student */
-export const startCheckout = async (productId: string, plan: "full" | "installments") =>
-  run((a) => createOrder(db(), a, { productId, plan }));
+export type CheckoutCodes = { couponCode?: string; referralCode?: string; marketerCode?: string; useCredit?: boolean };
+
+/** Codes typed at checkout win; otherwise the code saved by an /r/<code> link (cookie) is used. */
+async function withLinkCode(codes: CheckoutCodes): Promise<CheckoutCodes> {
+  if (codes.referralCode || codes.marketerCode) return codes;
+  const saved = (await cookies()).get(REF_COOKIE)?.value;
+  if (!saved) return codes;
+  const [kind, code] = saved.split(":");
+  return kind === "m" ? { ...codes, marketerCode: code } : kind === "r" ? { ...codes, referralCode: code } : codes;
+}
+
+/** Live price for the checkout screen (server-authoritative). */
+export const previewCheckout = async (productId: string, plan: "full" | "installments", codes: CheckoutCodes = {}) =>
+  run(async (a) => {
+    const c = await withLinkCode(codes);
+    return (await quote(db(), productId, plan, { userId: a.id, ...c })).quote;
+  });
+export const startCheckout = async (productId: string, plan: "full" | "installments", codes: CheckoutCodes = {}) =>
+  run(async (a) => createOrder(db(), a, { productId, plan, ...(await withLinkCode(codes)) }));
+export const cancelMyOrder = async (orderId: string) => run((a) => cancelOrder(db(), a, String(orderId)));
+export const myReferralCode = async () => run((a) => getOrCreateReferralCode(db(), a));
+export const requestRefundAction = async (orderId: string, reason: string) =>
+  run((a) => requestRefund(db(), a, String(orderId), reason));
 export const payByBankTransfer = async (orderId: string, receiptFileId: string) =>
   run((a) => submitBankTransfer(db(), a, { orderId, receiptFileId }));
 export const redeemActivationCode = async (code: string) => run((a) => redeemCode(db(), a, code));
@@ -45,3 +74,18 @@ export const rejectPaymentAction = async (paymentId: string, reason: string) =>
 export const manualActivateAction = async (input: unknown) => run((a) => manualActivate(db(), a, input));
 export const generateCodesAction = async (input: unknown) => run((a) => generateBatch(db(), a, input));
 export const saveSettingAction = async (key: SettingKey, value: unknown) => run((a) => setSetting(db(), a, key, value));
+
+/* Admin: discounts, installments, refunds, payouts */
+export const saveCouponAction = async (input: unknown, couponId?: string) =>
+  run((a) => saveCoupon(db(), a, input, couponId));
+export const saveMarketerCodeAction = async (input: unknown, id?: string) =>
+  run((a) => saveMarketerCode(db(), a, input, id));
+export const unlockOrderAction = async (orderId: string, reason: string) =>
+  run((a) => adminUnlockOrder(db(), a, String(orderId), reason));
+export const extendDueAction = async (dueId: string, date: string, reason: string) =>
+  run((a) => extendDue(db(), a, String(dueId), date, reason));
+export const waiveDueAction = async (dueId: string, reason: string) =>
+  run((a) => waiveDue(db(), a, String(dueId), reason));
+export const decideRefundAction = async (refundId: string, input: unknown) =>
+  run((a) => decideRefund(db(), a, String(refundId), input));
+export const recordPayoutAction = async (input: unknown) => run((a) => recordPayout(db(), a, input));
