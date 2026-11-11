@@ -15,6 +15,7 @@ import {
   userRoles,
 } from "@/server/db/schema";
 import { assertCan, can, ForbiddenError, type Actor } from "@/server/permissions";
+import { onLessonAdded } from "./notify-events";
 import { slugSchema } from "./catalog-admin";
 
 /* ───────────── Errors ───────────── */
@@ -339,6 +340,7 @@ export async function addLesson(db: Db, actor: Actor | null, unitId: string, inp
       .values({ unitId, position: (last ?? -1) + 1, ...data })
       .returning();
     await audit(tx, editor, "course.lesson.add", course.id, null, lesson);
+    await onLessonAdded(tx, course, lesson);
     return lesson;
   });
 }

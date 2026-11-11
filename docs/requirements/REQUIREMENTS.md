@@ -137,27 +137,27 @@ Status: **Approved** by the owner on 2026-11-10 (Phases 1–4 approved explicitl
 
 | ID     | Requirement                                                                                                                                                                                                           | Pri | Status     |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------- |
-| FR-090 | Progress per lesson and course (video %, read %, checks) and "continue where you left off".                                                                                                                           | M   | ⬜         |
-| FR-091 | Watch history and favorites.                                                                                                                                                                                          | M   | ⬜         |
-| FR-092 | Lesson Q&A per RULE-013; teachers/assistants answer; unanswered questions appear in their inbox.                                                                                                                      | M   | ⬜         |
-| FR-093 | Notifications in-app, by email and by PWA push for: new lesson, installment due/overdue, lock/unlock, receipt decision, assignment graded, answer to my question, exam opens. Users can turn email/push off per type. | M   | ⬜         |
+| FR-090 | Progress per lesson and course (video %, read %, checks) and "continue where you left off".                                                                                                                           | M   | 🔵 backend |
+| FR-091 | Watch history and favorites.                                                                                                                                                                                          | M   | 🔵 backend |
+| FR-092 | Lesson Q&A per RULE-013; teachers/assistants answer; unanswered questions appear in their inbox.                                                                                                                      | M   | 🔵 backend |
+| FR-093 | Notifications in-app, by email and by PWA push for: new lesson, installment due/overdue, lock/unlock, receipt decision, assignment graded, answer to my question, exam opens. Users can turn email/push off per type. | M   | 🔵 backend |
 | FR-094 | Course group link shown to enrolled students.                                                                                                                                                                         | M   | 🔵 (field) |
 | FR-095 | Certificates with verification link.                                                                                                                                                                                  | P2  | ⏸          |
 
 ### 3.7 Administration and analytics (S10)
 
-| ID     | Requirement                                                                                           | Pri | Status |
-| ------ | ----------------------------------------------------------------------------------------------------- | --- | ------ |
-| FR-100 | Revenue and sales report by course, period, method, coupon, marketer.                                 | M   | ⬜     |
-| FR-101 | Teacher and marketer earnings and payout reports.                                                     | M   | ⬜     |
-| FR-102 | Student progress report per course (completion, average scores, most-missed questions).               | M   | ⬜     |
-| FR-103 | Video views report (most watched, drop-off points).                                                   | M   | ⬜     |
-| FR-104 | Students by university / branch / subject report.                                                     | M   | ⬜     |
-| FR-105 | Overdue installments list with lock/unlock.                                                           | M   | ⬜     |
-| FR-106 | Broadcast notification to all, a course, or a university.                                             | M   | ⬜     |
-| FR-107 | Settings screen: grace days, term grace, refund window and %, device limit, referral %, bank details. | M   | ⬜     |
-| FR-108 | Audit log viewer (filter by actor, entity, action).                                                   | S   | ⬜     |
-| FR-109 | Cookieless web analytics (Umami).                                                                     | M   | ⬜     |
+| ID     | Requirement                                                                                           | Pri | Status     |
+| ------ | ----------------------------------------------------------------------------------------------------- | --- | ---------- |
+| FR-100 | Revenue and sales report by course, period, method, coupon, marketer.                                 | M   | ⬜         |
+| FR-101 | Teacher and marketer earnings and payout reports.                                                     | M   | ⬜         |
+| FR-102 | Student progress report per course (completion, average scores, most-missed questions).               | M   | ⬜         |
+| FR-103 | Video views report (most watched, drop-off points).                                                   | M   | ⬜         |
+| FR-104 | Students by university / branch / subject report.                                                     | M   | ⬜         |
+| FR-105 | Overdue installments list with lock/unlock.                                                           | M   | ⬜         |
+| FR-106 | Broadcast notification to all, a course, or a university.                                             | M   | 🔵 backend |
+| FR-107 | Settings screen: grace days, term grace, refund window and %, device limit, referral %, bank details. | M   | ⬜         |
+| FR-108 | Audit log viewer (filter by actor, entity, action).                                                   | S   | ⬜         |
+| FR-109 | Cookieless web analytics (Umami).                                                                     | M   | ⬜         |
 
 ### 3.8 Themes (S1, S9.5)
 

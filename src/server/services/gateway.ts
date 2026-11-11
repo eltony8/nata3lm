@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { auditLog, installmentDues, orders, payments } from "@/server/db/schema";
 import { moyasarWebhookSchema, verifyMoyasarSecret } from "@/server/integrations/payments/moyasar";
+import { onPaymentApproved } from "./notify-events";
 import { applyApprovedPayment } from "./orders";
 
 export type WebhookOutcome =
@@ -61,7 +62,8 @@ export async function handleMoyasarWebhook(db: Db, body: unknown): Promise<Webho
       after: { providerRef: event.data.id, amount: event.data.amount, currency: event.data.currency },
     });
     if (!valid) return { status: 200, body: "rejected" } as const;
-    await applyApprovedPayment(tx, payment.id, "moyasar");
+    const result = await applyApprovedPayment(tx, payment.id, "moyasar");
+    await onPaymentApproved(tx, result.orderId, result.firstPayment);
     return { status: 200, body: "applied" } as const;
   });
 }

@@ -2,24 +2,24 @@
 
 > **للمالك:** هنا المشروع واقف فين، والـ Sprint الحالي، والقرارات اللي مستنياك. لما ترجع تشتغل قول: "اقرا docs/PROJECT_STATUS.md وكمّل".
 
-_Last updated: 2026-11-10 by Claude (Opus 5.5)._
+_Last updated: 2026-11-12 by Claude (Opus 5.5)._
 
-## Overall progress: **18%** (S1 merged; S2 backend in review; S2 UI = T-002 with Antigravity)
+## Overall progress: **~70%** (backend S1–S9 done; UI tasks T-007…T-013 with Antigravity; S10 reports and S11 hardening left)
 
 | Sprint | Goal                                                                                                                                     | State                                                                        |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | S0     | Requirements, technical decisions, name, visual direction (**approval gate**)                                                            | ✅ done: name **نتعلم**, direction **C (Bosla)**, theme system plan approved |
 | S1     | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI                  | ✅ merged (PR #1)                                                            |
-| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | 🟡 backend in review (PR); UI = T-002                                        |
-| S3     | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme                          | ⬜                                                                           |
-| S4     | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | ⬜                                                                           |
-| S5     | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals                                          | ⬜                                                                           |
-| S6     | Commerce II: installments + lock/unlock, coupons, referrals, marketer codes, refunds, ledger + payouts, Moyasar (test)                   | ⬜                                                                           |
-| S7     | Assessment I: 6 question types, server grading, timed exams                                                                              | ⬜                                                                           |
-| S8     | Assessment II: file assignments + grading, coding labs                                                                                   | ⬜                                                                           |
-| S9     | Engagement: progress, watch tracking, notifications (bell/email/push), Q&A, favorites/history                                            | ⬜                                                                           |
-| S9.5   | **Theme Studio**: 7 more themes (10 total), gallery, preview, customize, activate (see THEME_SYSTEM_PLAN.md)                             | ⬜                                                                           |
-| S10    | Analytics: admin reports, teacher/marketer dashboards, Umami                                                                             | ⬜                                                                           |
+| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | ✅ backend + UI (T-002)                                                      |
+| S3     | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme                          | ✅ backend + UI (T-003, T-004)                                               |
+| S4     | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | 🔵 backend ✅; UI: T-007 player, T-008 editor, T-011 widgets                 |
+| S5     | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals                                          | 🔵 backend ✅; UI: T-009                                                     |
+| S6     | Commerce II: installments + lock/unlock, coupons, referrals, marketer codes, refunds, ledger + payouts, Moyasar (test)                   | 🔵 backend ✅; UI: T-009                                                     |
+| S7     | Assessment I: 6 question types, server grading, timed exams                                                                              | 🔵 backend ✅; UI: T-010                                                     |
+| S8     | Assessment II: file assignments + grading, coding labs                                                                                   | 🔵 backend ✅ (assignments); labs run in the browser: T-011                  |
+| S9     | Engagement: progress, watch tracking, notifications (bell/email/push), Q&A, favorites/history                                            | 🔵 backend ✅ (2026-11-12); UI: T-013                                        |
+| S9.5   | **Theme Studio**: 7 more themes (10 total), gallery, preview, customize, activate (see THEME_SYSTEM_PLAN.md)                             | 🔵 3 themes (Bosla, Market, **Console = main**); studio backend in S10       |
+| S10    | Analytics: admin reports, teacher/marketer dashboards, Umami                                                                             | ⬜ next (backend)                                                            |
 | S11    | Hardening & launch: security review, backups, a11y/perf, full E2E, **first Ghaymah deploy**, production + domain                         | ⬜                                                                           |
 
 Each sprint ends with: lint ✓ typecheck ✓ tests ✓ E2E ✓ build ✓ → GitHub CI green (no Ghaymah until launch) → checked in the browser at 375px and desktop, AR and EN → this file updated.

@@ -14,6 +14,7 @@ import {
 } from "@/server/db/schema";
 import { assertCan, ForbiddenError, type Actor } from "@/server/permissions";
 import { installmentSchedule, priceBreakdown } from "@/lib/money";
+import { onPaymentApproved, onPaymentRejected } from "./notify-events";
 import { CommerceError } from "./commerce-errors";
 import { consumeCoupon, resolveCoupon, resolveMarketer, resolveReferral } from "./discounts";
 import { alreadyOwns, grantProductAccess, unlockOrderEnrollments } from "./enrollments";
@@ -355,6 +356,7 @@ export async function approvePayment(db: Db, actor: Actor | null, paymentId: str
       .set({ status: "approved", reviewedBy: actor.id, reviewedAt: new Date() })
       .where(eq(payments.id, paymentId));
     const result = await applyApprovedPayment(tx, paymentId, actor.id);
+    await onPaymentApproved(tx, result.orderId, result.firstPayment);
     await tx.insert(auditLog).values({
       actorId: actor.id,
       action: "payment.approve",
@@ -378,6 +380,7 @@ export async function rejectPayment(db: Db, actor: Actor | null, paymentId: stri
       .update(payments)
       .set({ status: "rejected", reviewedBy: actor.id, reviewedAt: new Date(), rejectReason: text })
       .where(eq(payments.id, paymentId));
+    await onPaymentRejected(tx, payment.orderId, text);
     await tx.insert(auditLog).values({
       actorId: actor.id,
       action: "payment.reject",
@@ -439,6 +442,7 @@ export async function manualActivate(db: Db, actor: Actor | null, input: unknown
       entityId: data.userId,
       after: { productId: product.id, orderId: order.id, reason: data.reason },
     });
+    await onPaymentApproved(tx, order.id, true);
     return { orderId: order.id };
   });
 }

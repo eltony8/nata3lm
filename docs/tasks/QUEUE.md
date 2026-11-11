@@ -65,6 +65,7 @@ From then on, take tasks from this queue and commit them on `develop`. "Start fr
 | 10  | T-010 Assessment UI (quizzes, timed exams, assignments, grading, authoring)                    | `docs/tasks/T-010-assessment-ui.md`        | `develop`                                                 | ready                                 |
 | 11  | T-011 Port the 15 visualizations and labs into lesson blocks                                   | `docs/tasks/T-011-widgets-port.md`         | `develop`                                                 | ready (after T-007)                   |
 | 12  | T-012 Console becomes the default theme (owner decision 2026-11-12)                            | see note below                             | `develop`                                                 | ready, do first                       |
+| 13  | T-013 Engagement UI (progress, my learning, favorites, history, Q&A, bell, push, broadcast)    | `docs/tasks/T-013-engagement-ui.md`        | `develop`                                                 | ready (after T-007)                   |
 
 ### T-012 note (small, do before T-007)
 

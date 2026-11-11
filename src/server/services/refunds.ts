@@ -16,6 +16,7 @@ import {
 import { assertCan, ForbiddenError, type Actor } from "@/server/permissions";
 import { CommerceError } from "./commerce-errors";
 import { reverseOrderEntries } from "./ledger";
+import { onRefundDecided } from "./notify-events";
 import { getSetting } from "./settings";
 
 /** Refunds (FR-071, RULE-011). */
@@ -175,6 +176,7 @@ export async function decideRefund(db: Db, actor: Actor | null, refundId: string
         );
       reversed = await reverseOrderEntries(tx, req.orderId, actor.id, `refund ${refundId}`);
     }
+    await onRefundDecided(tx, req.orderId, data.decision === "approved");
     await tx.insert(auditLog).values({
       actorId: actor.id,
       action: `refund.${data.decision}`,

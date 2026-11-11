@@ -14,6 +14,7 @@ import {
 import { can, ForbiddenError, type Actor } from "@/server/permissions";
 import { gradeAttempt, seededShuffle, validateQuestion, type QuestionType } from "@/lib/quiz";
 import { CourseRuleError } from "./courses";
+import { onAssessmentPublished, onSubmissionGraded } from "./notify-events";
 import { hasActiveEnrollment } from "./lessons";
 
 /** Quizzes, timed exams and file assignments (FR-080–FR-082, RULE-023). */
@@ -127,9 +128,11 @@ export async function saveAssessment(db: Db, actor: Actor | null, input: unknown
       maxScore: data.maxScore ?? null,
     };
     let row;
+    let wasPublished = false;
     if (id) {
       const before = await loadAssessment(tx, id);
       if (before.courseId !== data.courseId) throw new CourseRuleError("invalid_reference");
+      wasPublished = before.published;
       [row] = await tx.update(assessments).set(values).where(eq(assessments.id, id)).returning();
     } else {
       [row] = await tx
@@ -144,6 +147,7 @@ export async function saveAssessment(db: Db, actor: Actor | null, input: unknown
       entityId: row.id,
       after: values,
     });
+    if (row.published && !wasPublished) await onAssessmentPublished(tx, row.id);
     return row;
   });
 }
@@ -519,6 +523,7 @@ export async function gradeSubmission(db: Db, actor: Actor | null, submissionId:
       entityId: submissionId,
       after: data,
     });
+    await onSubmissionGraded(tx, s.userId, s.assessmentId, data.score);
     return { userId: s.userId };
   });
 }

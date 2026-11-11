@@ -7,6 +7,7 @@ import { CommerceError } from "@/server/services/commerce-errors";
 import { DiscountError } from "@/server/services/discounts";
 import { RefundError } from "@/server/services/refunds";
 import { AssessmentError } from "@/server/services/assessments";
+import { QaError } from "@/server/services/qa";
 
 /**
  * Every server action returns this shape. The UI maps `error` to a message from the
@@ -27,6 +28,8 @@ export type ActionError =
   | `discount.${DiscountError["code"]}`
   /** Assessments: see AssessmentError */
   | `assessment.${AssessmentError["code"]}`
+  /** Lesson Q&A: see QaError */
+  | `qa.${QaError["code"]}`
   /** Refund eligibility: see RefundError */
   | `refund.${RefundError["code"]}`
   /** Commerce rules: see CommerceError codes */
@@ -42,6 +45,7 @@ export function toActionError(error: unknown): { ok: false; error: ActionError; 
   if (error instanceof DiscountError) return { ok: false, error: `discount.${error.code}` };
   if (error instanceof RefundError) return { ok: false, error: `refund.${error.code}` };
   if (error instanceof AssessmentError) return { ok: false, error: `assessment.${error.code}` };
+  if (error instanceof QaError) return { ok: false, error: `qa.${error.code}` };
   if (error instanceof InvalidReferenceError)
     return { ok: false, error: "invalid", fields: { [error.field]: "invalid" } };
   if (error instanceof ZodError) {

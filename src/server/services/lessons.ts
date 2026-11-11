@@ -23,7 +23,7 @@ import { signedFileUrl } from "./files";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-async function lessonContext(db: Db | Tx, lessonId: string) {
+export async function lessonContext(db: Db | Tx, lessonId: string) {
   const [row] = await db
     .select({ lesson: lessons, course: courses })
     .from(lessons)
@@ -34,7 +34,7 @@ async function lessonContext(db: Db | Tx, lessonId: string) {
   return row;
 }
 
-async function staffRole(db: Db | Tx, courseId: string, userId: string) {
+export async function staffRole(db: Db | Tx, courseId: string, userId: string) {
   const [row] = await db
     .select({ role: courseStaff.role })
     .from(courseStaff)

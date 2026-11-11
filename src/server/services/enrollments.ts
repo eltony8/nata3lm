@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { auditLog, courses, enrollments } from "@/server/db/schema";
 import type { ProductWithItems } from "./products";
+import { onEnrollmentUnlocked } from "./notify-events";
 import { getSetting } from "./settings";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -90,6 +91,7 @@ export async function unlockOrderEnrollments(tx: Tx, orderId: string, actorId: s
       entityId: orderId,
       after: { enrollments: rows.map((r) => r.id), reason },
     });
+  if (rows.length) await onEnrollmentUnlocked(tx, orderId);
   return rows.length;
 }
 

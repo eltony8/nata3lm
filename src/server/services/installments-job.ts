@@ -1,16 +1,14 @@
 import { and, eq, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { auditLog, enrollments, installmentDues, orders, products, users } from "@/server/db/schema";
-import { isLocale } from "@/i18n/config";
-import { sendEmail } from "@/server/integrations/email";
-import { formatSar } from "@/lib/money";
 import { getSetting } from "./settings";
+import { onEnrollmentLocked, onInstallmentReminder } from "./notify-events";
 
 /**
  * Daily installment job (RULE-007), idempotent: running it twice on the same day changes nothing
  * the second time. Reminders 3 days and 1 day before the due date; dues become `due` on their date
  * and `overdue` after the grace period, which locks the order's enrollments.
- * In-app and push notifications are added by the notifications service (S9).
+ * Students get in-app, email and push notifications through the notifications service (FR-093).
  */
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -25,7 +23,7 @@ export async function runInstallmentsJob(db: Db, now = new Date()): Promise<Inst
     [1, installmentDues.reminded1dAt, "reminded1d"],
   ] as const) {
     const rows = await db
-      .select({ due: installmentDues, order: orders, user: users, product: products })
+      .select({ due: installmentDues, user: users, product: products })
       .from(installmentDues)
       .innerJoin(orders, eq(orders.id, installmentDues.orderId))
       .innerJoin(users, eq(users.id, orders.userId))
@@ -46,21 +44,7 @@ export async function runInstallmentsJob(db: Db, now = new Date()): Promise<Inst
         .where(and(eq(installmentDues.id, due.id), isNull(column)))
         .returning({ id: installmentDues.id });
       if (!claimed.length) continue;
-      const locale = isLocale(user.locale) ? user.locale : "ar";
-      const title = locale === "ar" ? product.titleAr : product.titleEn;
-      const amount = formatSar(due.amount, locale);
-      const date = due.dueAt.toISOString().slice(0, 10);
-      await sendEmail(db, {
-        to: user.email,
-        kind: "installment_reminder",
-        subject:
-          locale === "ar" ? `تذكير: القسط ${due.seq} من ${title}` : `Reminder: installment ${due.seq} of ${title}`,
-        text:
-          locale === "ar"
-            ? `القسط رقم ${due.seq} (${amount}) معاده ${date}. ادفعه من صفحة مدفوعاتي عشان المادة ماتتقفلش.`
-            : `Installment ${due.seq} (${amount}) is due on ${date}. Pay it from My payments so the subject stays open.`,
-        html: `<p dir="${locale === "ar" ? "rtl" : "ltr"}">${locale === "ar" ? `القسط رقم ${due.seq} (${amount}) معاده ${date}.` : `Installment ${due.seq} (${amount}) is due on ${date}.`}</p>`,
-      });
+      await onInstallmentReminder(db, { userId: user.id, product, seq: due.seq, amount: due.amount, dueAt: due.dueAt });
       result[key]++;
     }
   }
@@ -106,6 +90,7 @@ export async function runInstallmentsJob(db: Db, now = new Date()): Promise<Inst
         entityId: due.orderId,
         after: { dueId: due.id, seq: due.seq, lockedEnrollments: locked.map((l) => l.id) },
       });
+      if (locked.length) await onEnrollmentLocked(tx, due.orderId, due.seq);
       result.locked += locked.length;
     });
   }

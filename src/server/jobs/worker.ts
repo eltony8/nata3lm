@@ -7,6 +7,7 @@ import PgBoss from "pg-boss";
 import { createDb } from "@/server/db/client";
 import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job";
 import { autoSubmitExpired } from "@/server/services/assessments";
+import { deliverPending } from "@/server/services/notifications";
 
 try {
   process.loadEnvFile(".env.local");
@@ -21,6 +22,7 @@ export const JOBS = {
   installments: "installments.daily",
   expire: "enrollments.expire",
   autosubmit: "exams.autosubmit",
+  deliver: "notifications.deliver",
 } as const;
 
 const TZ = "Asia/Riyadh";
@@ -35,6 +37,7 @@ async function main() {
   await boss.schedule(JOBS.installments, "0 6 * * *", {}, { tz: TZ });
   await boss.schedule(JOBS.expire, "15 0 * * *", {}, { tz: TZ });
   await boss.schedule(JOBS.autosubmit, "* * * * *", {}, { tz: TZ });
+  await boss.schedule(JOBS.deliver, "* * * * *", {}, { tz: TZ });
 
   await boss.work(JOBS.installments, async () => {
     const result = await runInstallmentsJob(db);
@@ -48,6 +51,15 @@ async function main() {
   await boss.work(JOBS.autosubmit, async () => {
     const n = await autoSubmitExpired(db);
     if (n) console.info("[worker] auto-submitted attempts", n);
+  });
+
+  // Email + push for new notifications. Loops while full batches come back, so a broadcast drains in one run.
+  await boss.work(JOBS.deliver, async () => {
+    for (let i = 0; i < 50; i++) {
+      const r = await deliverPending(db, { limit: 200 });
+      if (r.emails || r.pushes || r.failed) console.info("[worker] notifications", r);
+      if (r.emails + r.pushes + r.skipped + r.failed < 200) break;
+    }
   });
 
   console.info("[worker] started");
