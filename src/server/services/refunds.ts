@@ -54,10 +54,19 @@ export async function consumptionBps(db: DbOrTx, userId: string, orderId: string
 
 export type RefundEligibility =
   | { eligible: true; consumptionBps: number; daysLeft: number; refundable: number }
-  | { eligible: false; reason: "not_paid" | "window_passed" | "consumed_too_much" | "already_requested"; consumptionBps: number };
+  | {
+      eligible: false;
+      reason: "not_paid" | "window_passed" | "consumed_too_much" | "already_requested";
+      consumptionBps: number;
+    };
 
 /** Eligibility shown to the student before requesting (AC-017). */
-export async function refundEligibility(db: Db, userId: string, orderId: string, now = new Date()): Promise<RefundEligibility> {
+export async function refundEligibility(
+  db: Db,
+  userId: string,
+  orderId: string,
+  now = new Date(),
+): Promise<RefundEligibility> {
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
   if (!order || order.userId !== userId) throw new CommerceError("not_found");
   const consumption = await consumptionBps(db, userId, orderId);
@@ -80,7 +89,12 @@ export async function refundEligibility(db: Db, userId: string, orderId: string,
   if (daysSince > windowDays) return { eligible: false, reason: "window_passed", consumptionBps: consumption };
   if (consumption >= (await getSetting(db, "refund_max_consumption_bps")))
     return { eligible: false, reason: "consumed_too_much", consumptionBps: consumption };
-  return { eligible: true, consumptionBps: consumption, daysLeft: Math.max(0, Math.floor(windowDays - daysSince)), refundable: paidTotal };
+  return {
+    eligible: true,
+    consumptionBps: consumption,
+    daysLeft: Math.max(0, Math.floor(windowDays - daysSince)),
+    refundable: paidTotal,
+  };
 }
 
 export async function requestRefund(db: Db, actor: Actor | null, orderId: string, reason: unknown) {
@@ -93,7 +107,15 @@ export async function requestRefund(db: Db, actor: Actor | null, orderId: string
       .insert(refundRequests)
       .values({ orderId, userId: actor.id, reason: text, consumptionBps: elig.consumptionBps })
       .returning({ id: refundRequests.id });
-    await tx.insert(auditLog).values({ actorId: actor.id, action: "refund.request", entity: "refund_requests", entityId: row.id, after: { orderId, consumptionBps: elig.consumptionBps } });
+    await tx
+      .insert(auditLog)
+      .values({
+        actorId: actor.id,
+        action: "refund.request",
+        entity: "refund_requests",
+        entityId: row.id,
+        after: { orderId, consumptionBps: elig.consumptionBps },
+      });
     return { refundId: row.id };
   });
 }
@@ -125,11 +147,20 @@ export async function decideRefund(db: Db, actor: Actor | null, refundId: string
     if (req.status !== "pending") throw new CommerceError("wrong_status");
     await tx
       .update(refundRequests)
-      .set({ status: data.decision, decidedBy: actor.id, decidedAt: new Date(), note: data.note, payoutReference: data.payoutReference ?? null })
+      .set({
+        status: data.decision,
+        decidedBy: actor.id,
+        decidedAt: new Date(),
+        note: data.note,
+        payoutReference: data.payoutReference ?? null,
+      })
       .where(eq(refundRequests.id, refundId));
     let reversed = 0;
     if (data.decision === "approved") {
-      await tx.update(payments).set({ status: "refunded" }).where(and(eq(payments.orderId, req.orderId), eq(payments.status, "approved")));
+      await tx
+        .update(payments)
+        .set({ status: "refunded" })
+        .where(and(eq(payments.orderId, req.orderId), eq(payments.status, "approved")));
       await tx.update(orders).set({ status: "refunded" }).where(eq(orders.id, req.orderId));
       await tx
         .update(enrollments)
@@ -138,7 +169,12 @@ export async function decideRefund(db: Db, actor: Actor | null, refundId: string
       await tx
         .update(installmentDues)
         .set({ status: "waived" })
-        .where(and(eq(installmentDues.orderId, req.orderId), inArray(installmentDues.status, ["upcoming", "due", "overdue"])));
+        .where(
+          and(
+            eq(installmentDues.orderId, req.orderId),
+            inArray(installmentDues.status, ["upcoming", "due", "overdue"]),
+          ),
+        );
       reversed = await reverseOrderEntries(tx, req.orderId, actor.id, `refund ${refundId}`);
     }
     await tx.insert(auditLog).values({
@@ -152,7 +188,15 @@ export async function decideRefund(db: Db, actor: Actor | null, refundId: string
   });
 }
 
-export async function listRefundRequests(db: Db, actor: Actor | null, status: "pending" | "approved" | "rejected" = "pending") {
+export async function listRefundRequests(
+  db: Db,
+  actor: Actor | null,
+  status: "pending" | "approved" | "rejected" = "pending",
+) {
   assertCan(actor, "money.manage");
-  return db.select().from(refundRequests).where(eq(refundRequests.status, status)).orderBy(asc(refundRequests.createdAt));
+  return db
+    .select()
+    .from(refundRequests)
+    .where(eq(refundRequests.status, status))
+    .orderBy(asc(refundRequests.createdAt));
 }

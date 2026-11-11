@@ -2,7 +2,16 @@ import { randomInt } from "node:crypto";
 import { and, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import { attributions, auditLog, couponRedemptions, coupons, marketerCodes, orders, referralCodes, userRoles } from "@/server/db/schema";
+import {
+  attributions,
+  auditLog,
+  couponRedemptions,
+  coupons,
+  marketerCodes,
+  orders,
+  referralCodes,
+  userRoles,
+} from "@/server/db/schema";
 import { assertCan, ForbiddenError, type Actor } from "@/server/permissions";
 import type { Discount } from "@/lib/money";
 import { getSetting } from "./settings";
@@ -13,7 +22,15 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 type DbOrTx = Db | Tx;
 
 export class DiscountError extends Error {
-  constructor(public readonly code: "coupon_invalid" | "coupon_expired" | "coupon_used_up" | "coupon_not_applicable" | "referral_invalid" | "marketer_invalid") {
+  constructor(
+    public readonly code:
+      | "coupon_invalid"
+      | "coupon_expired"
+      | "coupon_used_up"
+      | "coupon_not_applicable"
+      | "referral_invalid"
+      | "marketer_invalid",
+  ) {
     super(code);
     this.name = "DiscountError";
   }
@@ -25,7 +42,12 @@ const normalize = (code: string) => code.trim().toUpperCase().replace(/\s+/g, ""
 
 const couponInput = z
   .object({
-    code: z.string().trim().min(3).max(30).regex(/^[A-Za-z0-9_-]+$/),
+    code: z
+      .string()
+      .trim()
+      .min(3)
+      .max(30)
+      .regex(/^[A-Za-z0-9_-]+$/),
     kind: z.enum(["percent", "fixed"]),
     value: z.coerce.number().int().positive(),
     startsAt: z.coerce.date().nullish(),
@@ -40,12 +62,26 @@ const couponInput = z
 export async function saveCoupon(db: Db, actor: Actor | null, input: unknown, couponId?: string) {
   assertCan(actor, "commerce.manage");
   const data = couponInput.parse(input);
-  const values = { ...data, code: normalize(data.code), startsAt: data.startsAt ?? null, endsAt: data.endsAt ?? null, maxUses: data.maxUses ?? null };
+  const values = {
+    ...data,
+    code: normalize(data.code),
+    startsAt: data.startsAt ?? null,
+    endsAt: data.endsAt ?? null,
+    maxUses: data.maxUses ?? null,
+  };
   return db.transaction(async (tx) => {
     const [row] = couponId
       ? await tx.update(coupons).set(values).where(eq(coupons.id, couponId)).returning()
       : await tx.insert(coupons).values(values).returning();
-    await tx.insert(auditLog).values({ actorId: actor.id, action: couponId ? "coupon.update" : "coupon.create", entity: "coupons", entityId: row.id, after: values });
+    await tx
+      .insert(auditLog)
+      .values({
+        actorId: actor.id,
+        action: couponId ? "coupon.update" : "coupon.create",
+        entity: "coupons",
+        entityId: row.id,
+        after: values,
+      });
     return row;
   });
 }
@@ -56,20 +92,30 @@ export async function listCoupons(db: Db, actor: Actor | null) {
 }
 
 /** Validates a coupon for a user and product; with `lock` it takes a row lock for the checkout transaction (INV-6). */
-export async function resolveCoupon(db: DbOrTx, codeRaw: string, userId: string, productId: string, now = new Date(), lock = false) {
+export async function resolveCoupon(
+  db: DbOrTx,
+  codeRaw: string,
+  userId: string,
+  productId: string,
+  now = new Date(),
+  lock = false,
+) {
   const code = normalize(codeRaw);
   const query = db.select().from(coupons).where(eq(coupons.code, code));
   const [coupon] = lock ? await query.for("update") : await query;
   if (!coupon || !coupon.active) throw new DiscountError("coupon_invalid");
-  if ((coupon.startsAt && coupon.startsAt > now) || (coupon.endsAt && coupon.endsAt <= now)) throw new DiscountError("coupon_expired");
-  if (coupon.productIds.length && !coupon.productIds.includes(productId)) throw new DiscountError("coupon_not_applicable");
+  if ((coupon.startsAt && coupon.startsAt > now) || (coupon.endsAt && coupon.endsAt <= now))
+    throw new DiscountError("coupon_expired");
+  if (coupon.productIds.length && !coupon.productIds.includes(productId))
+    throw new DiscountError("coupon_not_applicable");
   if (coupon.maxUses !== null && coupon.uses >= coupon.maxUses) throw new DiscountError("coupon_used_up");
   const [{ n }] = await db
     .select({ n: count() })
     .from(couponRedemptions)
     .where(and(eq(couponRedemptions.couponId, coupon.id), eq(couponRedemptions.userId, userId)));
   if (n >= coupon.perUserLimit) throw new DiscountError("coupon_used_up");
-  const discount: Discount = coupon.kind === "percent" ? { kind: "percent", bps: coupon.value } : { kind: "fixed", amount: coupon.value };
+  const discount: Discount =
+    coupon.kind === "percent" ? { kind: "percent", bps: coupon.value } : { kind: "fixed", amount: coupon.value };
   return { coupon, discount };
 }
 
@@ -94,7 +140,11 @@ export async function getOrCreateReferralCode(db: Db, actor: Actor | null) {
   for (let attempt = 0; attempt < 5; attempt++) {
     let code = "";
     for (let i = 0; i < 7; i++) code += ALPHABET[randomInt(ALPHABET.length)];
-    const inserted = await db.insert(referralCodes).values({ userId: actor.id, code }).onConflictDoNothing().returning();
+    const inserted = await db
+      .insert(referralCodes)
+      .values({ userId: actor.id, code })
+      .onConflictDoNothing()
+      .returning();
     if (inserted.length) return inserted[0].code;
     const [mine] = await db.select().from(referralCodes).where(eq(referralCodes.userId, actor.id));
     if (mine) return mine.code;
@@ -104,7 +154,10 @@ export async function getOrCreateReferralCode(db: Db, actor: Actor | null) {
 
 /** First purchase only (any earlier non-cancelled order counts), never your own code. */
 export async function resolveReferral(db: DbOrTx, codeRaw: string, userId: string) {
-  const [ref] = await db.select().from(referralCodes).where(eq(referralCodes.code, normalize(codeRaw)));
+  const [ref] = await db
+    .select()
+    .from(referralCodes)
+    .where(eq(referralCodes.code, normalize(codeRaw)));
   if (!ref || ref.userId === userId) throw new DiscountError("referral_invalid");
   const [{ n }] = await db
     .select({ n: count() })
@@ -118,7 +171,12 @@ export async function resolveReferral(db: DbOrTx, codeRaw: string, userId: strin
 
 const marketerInput = z.object({
   userId: z.string().min(1).max(100),
-  code: z.string().trim().min(3).max(30).regex(/^[A-Za-z0-9_-]+$/),
+  code: z
+    .string()
+    .trim()
+    .min(3)
+    .max(30)
+    .regex(/^[A-Za-z0-9_-]+$/),
   commissionBps: z.coerce.number().int().min(0).max(5000),
   studentDiscountBps: z.coerce.number().int().min(0).max(5000).default(0),
   active: z.boolean().default(true),
@@ -129,19 +187,33 @@ export async function saveMarketerCode(db: Db, actor: Actor | null, input: unkno
   assertCan(actor, "money.manage");
   const data = marketerInput.parse(input);
   return db.transaction(async (tx) => {
-    const [role] = await tx.select().from(userRoles).where(and(eq(userRoles.userId, data.userId), eq(userRoles.role, "marketer")));
+    const [role] = await tx
+      .select()
+      .from(userRoles)
+      .where(and(eq(userRoles.userId, data.userId), eq(userRoles.role, "marketer")));
     if (!role) throw new DiscountError("marketer_invalid");
     const values = { ...data, code: normalize(data.code) };
     const [row] = id
       ? await tx.update(marketerCodes).set(values).where(eq(marketerCodes.id, id)).returning()
       : await tx.insert(marketerCodes).values(values).returning();
-    await tx.insert(auditLog).values({ actorId: actor.id, action: id ? "marketer.update" : "marketer.create", entity: "marketer_codes", entityId: row.id, after: values });
+    await tx
+      .insert(auditLog)
+      .values({
+        actorId: actor.id,
+        action: id ? "marketer.update" : "marketer.create",
+        entity: "marketer_codes",
+        entityId: row.id,
+        after: values,
+      });
     return row;
   });
 }
 
 export async function findMarketerCode(db: DbOrTx, codeRaw: string) {
-  const [row] = await db.select().from(marketerCodes).where(and(eq(marketerCodes.code, normalize(codeRaw)), eq(marketerCodes.active, true)));
+  const [row] = await db
+    .select()
+    .from(marketerCodes)
+    .where(and(eq(marketerCodes.code, normalize(codeRaw)), eq(marketerCodes.active, true)));
   return row ?? null;
 }
 
@@ -158,7 +230,12 @@ export async function recordAttribution(db: Db, userId: string, codeRaw: string,
 }
 
 /** The most recent unexpired attribution, or an explicit code typed at checkout (wins). */
-export async function resolveMarketer(db: DbOrTx, userId: string, codeRaw: string | null | undefined, now = new Date()) {
+export async function resolveMarketer(
+  db: DbOrTx,
+  userId: string,
+  codeRaw: string | null | undefined,
+  now = new Date(),
+) {
   if (codeRaw) {
     const code = await findMarketerCode(db, codeRaw);
     if (!code || code.userId === userId) throw new DiscountError("marketer_invalid");
@@ -180,7 +257,18 @@ export async function listMarketerSales(db: Db, actor: Actor | null, userId: str
   const codes = await db.select().from(marketerCodes).where(eq(marketerCodes.userId, userId));
   const ids = codes.map((c) => c.id);
   const sales = ids.length
-    ? await db.select({ id: orders.id, total: orders.total, status: orders.status, createdAt: orders.createdAt, marketerCodeId: orders.marketerCodeId }).from(orders).where(inArray(orders.marketerCodeId, ids)).orderBy(desc(orders.createdAt)).limit(200)
+    ? await db
+        .select({
+          id: orders.id,
+          total: orders.total,
+          status: orders.status,
+          createdAt: orders.createdAt,
+          marketerCodeId: orders.marketerCodeId,
+        })
+        .from(orders)
+        .where(inArray(orders.marketerCodeId, ids))
+        .orderBy(desc(orders.createdAt))
+        .limit(200)
     : [];
   return { codes, sales };
 }

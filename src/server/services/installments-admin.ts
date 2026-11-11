@@ -50,7 +50,9 @@ export async function waiveDue(db: Db, actor: Actor | null, dueId: string, why: 
     const open = await tx
       .select({ id: installmentDues.id })
       .from(installmentDues)
-      .where(and(eq(installmentDues.orderId, due.orderId), inArray(installmentDues.status, ["upcoming", "due", "overdue"])));
+      .where(
+        and(eq(installmentDues.orderId, due.orderId), inArray(installmentDues.status, ["upcoming", "due", "overdue"])),
+      );
     if (!open.length) await tx.update(orders).set({ status: "paid" }).where(eq(orders.id, due.orderId));
     await unlockOrderEnrollments(tx, due.orderId, actor.id, `due waived: ${text}`);
     await tx.insert(auditLog).values({
@@ -64,7 +66,11 @@ export async function waiveDue(db: Db, actor: Actor | null, dueId: string, why: 
 }
 
 /** Overdue / due-soon list for admins (FR-105). */
-export async function listInstallments(db: Db, actor: Actor | null, statuses: ("due" | "overdue" | "upcoming")[] = ["overdue", "due"]) {
+export async function listInstallments(
+  db: Db,
+  actor: Actor | null,
+  statuses: ("due" | "overdue" | "upcoming")[] = ["overdue", "due"],
+) {
   assertCan(actor, "commerce.manage");
   return db
     .select({

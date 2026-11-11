@@ -51,10 +51,17 @@ export async function recordPaymentEntries(
     actorId: string;
   },
 ) {
-  const [existing] = await tx.select({ id: ledgerEntries.id }).from(ledgerEntries).where(eq(ledgerEntries.paymentId, input.paymentId)).limit(1);
+  const [existing] = await tx
+    .select({ id: ledgerEntries.id })
+    .from(ledgerEntries)
+    .where(eq(ledgerEntries.paymentId, input.paymentId))
+    .limit(1);
   if (existing || input.paid <= 0) return;
 
-  const items = await tx.select({ courseId: productItems.courseId }).from(productItems).where(eq(productItems.productId, input.productId));
+  const items = await tx
+    .select({ courseId: productItems.courseId })
+    .from(productItems)
+    .where(eq(productItems.productId, input.productId));
   const courseIds = [...new Set(items.map((i) => i.courseId))];
   const staff = courseIds.length
     ? await tx
@@ -82,7 +89,9 @@ export async function recordPaymentEntries(
   // Net is shared evenly across the courses of the product; each course's teachers take their share.
   const perCourse = Math.floor(first.net / Math.max(1, courseIds.length));
   for (const courseId of courseIds) {
-    const teachers = staff.filter((s) => s.courseId === courseId).map((s) => ({ userId: s.userId, shareBps: s.revenueShareBps }));
+    const teachers = staff
+      .filter((s) => s.courseId === courseId)
+      .map((s) => ({ userId: s.userId, shareBps: s.revenueShareBps }));
     const split = splitPayment({ paid: perCourse, fee: 0, teachers });
     for (const t of split.teacherShares)
       if (t.amount > 0)
@@ -119,9 +128,24 @@ export async function reverseOrderEntries(tx: Tx, orderId: string, actorId: stri
   const rows: (typeof ledgerEntries.$inferInsert)[] = [];
   for (const e of entries) {
     if (e.kind === "teacher_share" || e.kind === "marketer_commission" || e.kind === "referral_credit")
-      rows.push({ beneficiaryId: e.beneficiaryId, kind: "refund_reversal", amount: -e.amount, orderId, paymentId: e.paymentId, note, createdBy: actorId });
+      rows.push({
+        beneficiaryId: e.beneficiaryId,
+        kind: "refund_reversal",
+        amount: -e.amount,
+        orderId,
+        paymentId: e.paymentId,
+        note,
+        createdBy: actorId,
+      });
     if (e.kind === "credit_spent")
-      rows.push({ beneficiaryId: e.beneficiaryId, kind: "referral_credit", amount: -e.amount, orderId, note: `credit returned: ${note}`, createdBy: actorId });
+      rows.push({
+        beneficiaryId: e.beneficiaryId,
+        kind: "referral_credit",
+        amount: -e.amount,
+        orderId,
+        note: `credit returned: ${note}`,
+        createdBy: actorId,
+      });
   }
   if (rows.length) await tx.insert(ledgerEntries).values(rows);
   return rows.length;
@@ -170,7 +194,9 @@ export async function recordPayout(db: Db, actor: Actor | null, input: unknown) 
       note: `${data.method} ${data.reference}`,
       createdBy: actor.id,
     });
-    await tx.insert(auditLog).values({ actorId: actor.id, action: "payout.record", entity: "payouts", entityId: payout.id, after: data });
+    await tx
+      .insert(auditLog)
+      .values({ actorId: actor.id, action: "payout.record", entity: "payouts", entityId: payout.id, after: data });
     return { payoutId: payout.id, balanceAfter: balance - data.amount };
   });
 }

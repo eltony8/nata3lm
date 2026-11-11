@@ -53,7 +53,8 @@ export async function runInstallmentsJob(db: Db, now = new Date()): Promise<Inst
       await sendEmail(db, {
         to: user.email,
         kind: "installment_reminder",
-        subject: locale === "ar" ? `تذكير: القسط ${due.seq} من ${title}` : `Reminder: installment ${due.seq} of ${title}`,
+        subject:
+          locale === "ar" ? `تذكير: القسط ${due.seq} من ${title}` : `Reminder: installment ${due.seq} of ${title}`,
         text:
           locale === "ar"
             ? `القسط رقم ${due.seq} (${amount}) معاده ${date}. ادفعه من صفحة مدفوعاتي عشان المادة ماتتقفلش.`

@@ -619,7 +619,10 @@ export const couponRedemptions = pgTable(
       .references(() => orders.id, { onDelete: "cascade" }),
     createdAt: createdAt(),
   },
-  (t) => [primaryKey({ columns: [t.couponId, t.orderId] }), index("coupon_redemptions_user_idx").on(t.couponId, t.userId)],
+  (t) => [
+    primaryKey({ columns: [t.couponId, t.orderId] }),
+    index("coupon_redemptions_user_idx").on(t.couponId, t.userId),
+  ],
 );
 
 /** One referral code per student (RULE-010). */

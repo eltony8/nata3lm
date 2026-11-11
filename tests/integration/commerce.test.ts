@@ -197,9 +197,12 @@ describe("checkout and bank transfer (US-003, US-004)", () => {
   });
 
   it("creates one order per product/plan, then a pending payment for the first due", async () => {
+    const first = await createOrder(db, student, { productId: termProductId, plan: "installments" });
+    // A second checkout replaces the unpaid order (codes may have changed); the old one is cancelled.
     const a = await createOrder(db, student, { productId: termProductId, plan: "installments" });
-    const b = await createOrder(db, student, { productId: termProductId, plan: "installments" });
-    expect(b).toEqual({ orderId: a.orderId, reused: true });
+    expect(a.orderId).not.toBe(first.orderId);
+    const [old] = await db.select().from(orders).where(eq(orders.id, first.orderId));
+    expect(old.status).toBe("cancelled");
     const dues = await db.select().from(installmentDues).where(eq(installmentDues.orderId, a.orderId));
     expect(dues.reduce((s, d) => s + d.amount, 0)).toBe(15_001); // INV-1
 
@@ -250,7 +253,9 @@ describe("checkout and bank transfer (US-003, US-004)", () => {
     const [order] = await db
       .select()
       .from(orders)
-      .where(and(eq(orders.userId, student.id), eq(orders.productId, termProductId)));
+      .where(
+        and(eq(orders.userId, student.id), eq(orders.productId, termProductId), eq(orders.status, "partially_paid")),
+      );
     for (let i = 0; i < 2; i++) {
       const p = await submitBankTransfer(db, student, { orderId: order.id, receiptFileId: await receipt(student) });
       await approvePayment(db, admin, p.paymentId);
