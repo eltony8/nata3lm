@@ -32,6 +32,7 @@
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "pdf-lib": "^1.17.1",
+    "pg-boss": "10",
     "postgres": "^4.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -50,6 +51,7 @@
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.0"
   },
