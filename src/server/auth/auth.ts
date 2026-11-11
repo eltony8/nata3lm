@@ -9,7 +9,8 @@ import { db, type Db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { sendEmail } from "@/server/integrations/email";
 import { deviceLimitApplies } from "@/server/permissions";
-import { assignInitialRoles, countActiveSessions, DEFAULT_DEVICE_LIMIT, getUserRoles } from "@/server/services/users";
+import { assignInitialRoles, countActiveSessions, getUserRoles } from "@/server/services/users";
+import { getSetting } from "@/server/services/settings";
 import { authEmail } from "./emails";
 
 /** Error codes the UI translates (see dictionaries → auth.errors). */
@@ -109,7 +110,7 @@ export function createAuth(database: Db, options: { nextJs?: boolean } = { nextJ
             const userRoles = await getUserRoles(database, session.userId);
             if (deviceLimitApplies(userRoles)) {
               const active = await countActiveSessions(database, session.userId);
-              if (active >= DEFAULT_DEVICE_LIMIT) {
+              if (active >= (await getSetting(database, "device_limit"))) {
                 throw new APIError("FORBIDDEN", { message: AUTH_ERRORS.deviceLimit, code: AUTH_ERRORS.deviceLimit });
               }
             }

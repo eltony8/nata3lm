@@ -238,7 +238,17 @@ export async function removeAttachment(db: Db, actor: Actor | null, attachmentId
 export type Viewer = (Actor & { email: string }) | null;
 export type AccessReason = "free_preview" | "enrolled" | "staff" | "admin";
 
-export async function hasActiveEnrollment(db: Db | Tx, userId: string, courseId: string, now = new Date()) {
+/**
+ * An active, unexpired enrollment for the course. With `lessonId`, a single-lesson enrollment for
+ * that lesson also counts; without it, only whole-course enrollments count.
+ */
+export async function hasActiveEnrollment(
+  db: Db | Tx,
+  userId: string,
+  courseId: string,
+  lessonId?: string,
+  now = new Date(),
+) {
   const [row] = await db
     .select({ id: enrollments.id })
     .from(enrollments)
@@ -248,6 +258,7 @@ export async function hasActiveEnrollment(db: Db | Tx, userId: string, courseId:
         eq(enrollments.courseId, courseId),
         eq(enrollments.status, "active"),
         or(isNull(enrollments.endsAt), gt(enrollments.endsAt, now)),
+        lessonId ? or(isNull(enrollments.lessonId), eq(enrollments.lessonId, lessonId)) : isNull(enrollments.lessonId),
       ),
     )
     .limit(1);
@@ -268,7 +279,7 @@ export async function lessonAccess(
   if (viewer && (await staffRole(db, course.id, viewer.id))) return "staff";
   if (course.status !== "published") return null;
   if (lesson.isFreePreview) return "free_preview";
-  if (viewer && (await hasActiveEnrollment(db, viewer.id, course.id))) return "enrolled";
+  if (viewer && (await hasActiveEnrollment(db, viewer.id, course.id, lesson.id))) return "enrolled";
   return null;
 }
 
@@ -362,7 +373,26 @@ async function buildPlayer(
         .where(inArray(lessons.unitId, unitIds))
         .orderBy(asc(lessons.position))
     : [];
-  const fullAccess = access !== "free_preview";
+  // Whole-course access (admins, staff, course enrollment) vs. lessons bought one by one.
+  const wholeCourse =
+    access === "admin" || access === "staff" || (viewer ? await hasActiveEnrollment(db, viewer.id, course.id) : false);
+  const ownedLessons = new Set<string>();
+  if (viewer && !wholeCourse) {
+    const rows = await db
+      .select({ lessonId: enrollments.lessonId })
+      .from(enrollments)
+      .where(
+        and(
+          eq(enrollments.userId, viewer.id),
+          eq(enrollments.courseId, course.id),
+          eq(enrollments.status, "active"),
+          or(isNull(enrollments.endsAt), gt(enrollments.endsAt, new Date())),
+        ),
+      );
+    rows.forEach((r) => r.lessonId && ownedLessons.add(r.lessonId));
+  }
+  const isLocked = (l: { id: string; isFreePreview: boolean }) =>
+    !wholeCourse && !l.isFreePreview && !ownedLessons.has(l.id);
   const ordered = courseUnits.flatMap((u) => outlineRows.filter((l) => l.unitId === u.id));
   const index = ordered.findIndex((l) => l.id === lesson.id);
 
@@ -400,13 +430,12 @@ async function buildPlayer(
       titleEn: u.titleEn,
       lessons: outlineRows
         .filter((l) => l.unitId === u.id)
-        .map((l) => ({ ...l, locked: !fullAccess && !l.isFreePreview, current: l.id === lesson.id })),
+        .map((l) => ({ ...l, locked: isLocked(l), current: l.id === lesson.id })),
     })),
-    prev:
-      index > 0 ? { slug: ordered[index - 1].slug, locked: !fullAccess && !ordered[index - 1].isFreePreview } : null,
+    prev: index > 0 ? { slug: ordered[index - 1].slug, locked: isLocked(ordered[index - 1]) } : null,
     next:
       index >= 0 && index < ordered.length - 1
-        ? { slug: ordered[index + 1].slug, locked: !fullAccess && !ordered[index + 1].isFreePreview }
+        ? { slug: ordered[index + 1].slug, locked: isLocked(ordered[index + 1]) }
         : null,
     /** RULE-012: signed-out viewers can read a free preview but need to sign in for checks and progress. */
     canInteract: viewer !== null,
