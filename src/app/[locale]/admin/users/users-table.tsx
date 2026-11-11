@@ -64,7 +64,7 @@ export function UsersTable({
           type: "success",
         });
       } else {
-        const errorDict = dict.errors as Record<string, string>;
+        const errorDict = dict.errors as unknown as Record<string, string>;
         setMessage({ text: errorDict[res.error] ?? errorDict.server, type: "error" });
       }
     } catch {
@@ -85,7 +85,7 @@ export function UsersTable({
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, status: newStatus } : u)));
         setMessage({ text: "Status updated successfully", type: "success" });
       } else {
-        const errorDict = dict.errors as Record<string, string>;
+        const errorDict = dict.errors as unknown as Record<string, string>;
         setMessage({ text: errorDict[res.error] ?? errorDict.server, type: "error" });
       }
     } catch {
@@ -111,7 +111,7 @@ export function UsersTable({
         );
         setMessage({ text: "Roles updated successfully", type: "success" });
       } else {
-        const errorDict = dict.errors as Record<string, string>;
+        const errorDict = dict.errors as unknown as Record<string, string>;
         setMessage({ text: errorDict[res.error] ?? errorDict.server, type: "error" });
       }
     } catch {
