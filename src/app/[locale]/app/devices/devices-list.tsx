@@ -39,11 +39,11 @@ export function DevicesList({
         setDevices((prev) => prev.filter((d) => d.id !== deviceId));
         router.refresh();
       } else {
-        const errorDict = dict.errors as Record<string, string>;
+        const errorDict = dict.errors as unknown as Record<string, string>;
         setError(errorDict[res.error] ?? errorDict.server);
       }
     } catch {
-      const errorDict = dict.errors as Record<string, string>;
+      const errorDict = dict.errors as unknown as Record<string, string>;
       setError(errorDict.server);
     } finally {
       setLoadingId(null);

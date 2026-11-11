@@ -8,6 +8,7 @@ import { loadAdminUsers } from "@/server/loaders/account";
 import { canEnterAdmin } from "@/server/permissions";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
+import { getAppNav } from "../../nav-helper";
 import { UsersTable } from "./users-table";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/users">): Promise<Metadata> {
@@ -41,15 +42,10 @@ async function AdminUsersContent({
 
   const { AppShell } = await loadSlots(theme.id);
   const base = { locale, dict, options: theme.options };
-
-  const nav = [
-    { href: `/${locale}/app`, label: dict.app.nav.home },
-    { href: `/${locale}/app/onboarding`, label: dict.app.nav.onboarding },
-    { href: `/${locale}/app/devices`, label: dict.app.nav.devices },
-  ];
+  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/admin/users`);
 
   return (
-    <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={true}>
+    <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="font-display text-ink text-2xl font-bold sm:text-3xl">{dict.admin.users}</h1>

@@ -7,6 +7,9 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
   const signOutLabel = (dict.app as { signOut?: string })?.signOut ?? "Sign out";
   const adminTitle = (dict.admin as { title?: string })?.title ?? "Admin";
   const adminUsers = (dict.admin as { users?: string })?.users ?? "Users";
+  const adminReviews = (dict.admin as { reviews?: { nav?: string } })?.reviews?.nav ?? "Reviews";
+  const adminCourses = (dict.admin as { courses?: { nav?: string } })?.courses?.nav ?? "Courses";
+  const adminCatalog = (dict.admin as { catalog?: { nav?: string } })?.catalog?.nav ?? "Catalog";
 
   return (
     <div className="bg-surface flex min-h-screen flex-col">
@@ -43,14 +46,40 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
             </li>
           ))}
           {isAdmin && (
-            <li>
-              <Link
-                href={`/${locale}/admin/users`}
-                className="text-muted hover:text-ink hover:bg-surface-2 inline-flex min-h-9 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors"
-              >
-                {adminTitle}
-              </Link>
-            </li>
+            <>
+              <li>
+                <Link
+                  href={`/${locale}/admin/users`}
+                  className="text-muted hover:text-ink hover:bg-surface-2 inline-flex min-h-9 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors"
+                >
+                  {adminUsers}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`/${locale}/admin/courses`}
+                  className="text-muted hover:text-ink hover:bg-surface-2 inline-flex min-h-9 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors"
+                >
+                  {adminCourses}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`/${locale}/admin/reviews`}
+                  className="text-muted hover:text-ink hover:bg-surface-2 inline-flex min-h-9 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors"
+                >
+                  {adminReviews}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`/${locale}/admin/catalog`}
+                  className="text-muted hover:text-ink hover:bg-surface-2 inline-flex min-h-9 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors"
+                >
+                  {adminCatalog}
+                </Link>
+              </li>
+            </>
           )}
         </ul>
       </nav>
@@ -75,12 +104,32 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
               {isAdmin && (
                 <li className="border-line mt-4 border-t pt-3">
                   <span className="text-muted block px-3 text-xs font-bold tracking-wider uppercase">{adminTitle}</span>
-                  <Link
-                    href={`/${locale}/admin/users`}
-                    className="text-muted hover:text-ink hover:bg-surface-2 mt-1 flex min-h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium no-underline transition-colors"
-                  >
-                    {adminUsers}
-                  </Link>
+                  <div className="mt-1 flex flex-col gap-1">
+                    <Link
+                      href={`/${locale}/admin/users`}
+                      className="text-muted hover:text-ink hover:bg-surface-2 flex min-h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium no-underline transition-colors"
+                    >
+                      {adminUsers}
+                    </Link>
+                    <Link
+                      href={`/${locale}/admin/courses`}
+                      className="text-muted hover:text-ink hover:bg-surface-2 flex min-h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium no-underline transition-colors"
+                    >
+                      {adminCourses}
+                    </Link>
+                    <Link
+                      href={`/${locale}/admin/reviews`}
+                      className="text-muted hover:text-ink hover:bg-surface-2 flex min-h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium no-underline transition-colors"
+                    >
+                      {adminReviews}
+                    </Link>
+                    <Link
+                      href={`/${locale}/admin/catalog`}
+                      className="text-muted hover:text-ink hover:bg-surface-2 flex min-h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium no-underline transition-colors"
+                    >
+                      {adminCatalog}
+                    </Link>
+                  </div>
                 </li>
               )}
             </ul>
