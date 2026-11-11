@@ -20,24 +20,45 @@ States: `ready` (take it) · `in progress` / `PR open` (taken) · `blocked` (don
 
 When you open a PR, write the task id in the PR title (`T-00X: …`). Claude updates the state here.
 
+## ONE WORKING COPY, ONE BRANCH (owner's rule, 2026-11-12: read this first)
+
+From now on Claude and Antigravity work **in the same folder** `D:\work\edu-platform` on **one branch: `develop`**.
+
+1. **Never create branches, switch branches, use worktrees, stash, reset or `git checkout -- <file>`.** Stay on `develop`.
+2. **File ownership.** Antigravity owns: `src/app/**`, `src/themes/**`, `src/components/**`, `src/i18n/dictionaries/**`, `public/**` (except `public/workers/**`), `tests/e2e/**`, `playwright*.config.ts`, `docs/screenshots/**`, `docs/log/*-antigravity-*`. Claude owns everything else (`src/server/**`, `src/lib/**`, migrations, `scripts/**`, `tests/unit/**`, `tests/integration/**`, `tests/load/**`, `package.json`, configs, `.github/**`, `docs/**` except the above). Don't edit the other's files; if you need a change there, write it under "For Claude" / ask in the PR.
+3. **Commit only your own files:** `git add <your paths>` then `git commit -m "..."` (never `git add -A` / `git add .`). Before pushing: `git pull --rebase origin develop`, run the checks, then `git push origin develop`.
+4. **No PRs per task.** Claude opens one `develop → main` PR per milestone; the owner approves the merge.
+5. **Claude doesn't do Antigravity's tasks** (the UI tasks in this queue), and Antigravity doesn't do backend work.
+
+**Switching over right now (Antigravity, once):** commit your current T-005 files on your current branch, then:
+
+```bash
+git fetch origin
+git switch develop || git switch -c develop --track origin/develop
+git merge agent/t-005-theme-market      # bring T-005 in
+git push origin develop
+```
+
+From then on, take tasks from this queue and commit them on `develop`. "Start from" in the table is now always `develop`.
+
 ## Rules added 2026-11-10 (apply now)
 
-- **Before every task:** `git fetch origin && git switch main && git pull` (or create your branch from `origin/main`). Your old branches were behind `main`; Claude had to resolve their conflicts.
+- **Before every task:** `git pull --rebase origin develop`.
 - **Use your own database** so our tests don't collide: in your `.env.local` set `DATABASE_URL=postgres://nata3lm:nata3lm@localhost:5433/nata3lm_antigravity`, create it once with `docker compose -f docker-compose.dev.yml exec postgres createdb -U nata3lm nata3lm_antigravity`, then `pnpm db:migrate && pnpm db:seed && pnpm db:seed:demo`.
-- **Open the PR yourself** with `gh pr create` and confirm it with `gh pr list`. (T-002 was pushed without a PR.)
+- ~~Open the PR yourself~~ Replaced by the one-branch rule above: push to `develop`, no PR per task.
 - **Don't edit `docs/PROJECT_STATUS.md`.** Write your log as a new file `docs/log/YYYY-MM-DD-antigravity-<task>.md` (date, task, files, checks with results, notes). This stops merge conflicts.
 - Requirements now have IDs: `docs/requirements/REQUIREMENTS.md` (on branch `docs/requirements-package` until PR #6 merges). Mention the FR/AC IDs your task covers in the PR description.
 
 ## Queue
 
-| #   | Task                                                                                           | Brief                                      | Start from                                                | State                                   |
-| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | --------------------------------------- |
-| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                                          | `docs/tasks/T-001-info-pages.md`           | `main`                                                    | done (PR #2 merged)                     |
-| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users)                  | `docs/tasks/T-002-auth-ui.md`              | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | done (PR #5 merged)                     |
-| 3   | T-003 Public catalog pages (universities, tracks, course landing, search)                      | `docs/tasks/T-003-public-catalog.md`       | `sprint/s3-catalog` (until PR #4 is merged, then `main`)  | done (PR #7 merged)                     |
-| 4   | T-004 Teacher and admin course management UI                                                   | `docs/tasks/T-004-course-management-ui.md` | `main`                                                    | PR open (#10), in review                |
-| 5   | T-005 Theme "Market" (dense marketplace)                                                       | `docs/tasks/T-005-theme-market.md`         | `main`                                                    | ready                                   |
-| 6   | T-006 Theme "Console" (app-like, side navigation)                                              | `docs/tasks/T-006-theme-console.md`        | `main` (after T-005 merges)                               | blocked: after T-005                    |
-| 7   | T-007 Lesson player UI                                                                         | `docs/tasks/T-007-lesson-player.md`        | `main`                                                    | ready                                   |
-| 8   | T-008 Lesson editor UI                                                                         | `docs/tasks/T-008-lesson-editor.md`        | `main`                                                    | blocked: needs T-004 and T-007 merged   |
-| 9   | T-009 Commerce UI (prices, checkout, bank transfer, codes, payments inbox, products, settings) | `docs/tasks/T-009-commerce-ui.md`          | `main`                                                    | blocked: needs the S5 backend PR merged |
+| #   | Task                                                                                           | Brief                                      | Start from                                                | State                                 |
+| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- | ------------------------------------- |
+| 1   | T-001 Info pages (about, FAQ, terms, privacy, refund)                                          | `docs/tasks/T-001-info-pages.md`           | `main`                                                    | done (PR #2 merged)                   |
+| 2   | T-002 Auth & account UI (sign in/up, reset, onboarding, devices, admin users)                  | `docs/tasks/T-002-auth-ui.md`              | `sprint/s2-accounts` (until PR #3 is merged, then `main`) | done (PR #5 merged)                   |
+| 3   | T-003 Public catalog pages (universities, tracks, course landing, search)                      | `docs/tasks/T-003-public-catalog.md`       | `sprint/s3-catalog` (until PR #4 is merged, then `main`)  | done (PR #7 merged)                   |
+| 4   | T-004 Teacher and admin course management UI                                                   | `docs/tasks/T-004-course-management-ui.md` | `main`                                                    | done (in `develop`)                   |
+| 5   | T-005 Theme "Market" (dense marketplace)                                                       | `docs/tasks/T-005-theme-market.md`         | `main`                                                    | in progress (bring it to `develop`)   |
+| 6   | T-006 Theme "Console" (app-like, side navigation)                                              | `docs/tasks/T-006-theme-console.md`        | `main` (after T-005 merges)                               | blocked: after T-005                  |
+| 7   | T-007 Lesson player UI                                                                         | `docs/tasks/T-007-lesson-player.md`        | `main`                                                    | ready                                 |
+| 8   | T-008 Lesson editor UI                                                                         | `docs/tasks/T-008-lesson-editor.md`        | `main`                                                    | blocked: needs T-004 and T-007 merged |
+| 9   | T-009 Commerce UI (prices, checkout, bank transfer, codes, payments inbox, products, settings) | `docs/tasks/T-009-commerce-ui.md`          | `main`                                                    | ready (backend is in `develop`)       |
