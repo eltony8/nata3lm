@@ -58,9 +58,21 @@ From then on, take tasks from this queue and commit them on `develop`. "Start fr
 | 3   | T-003 Public catalog pages (universities, tracks, course landing, search)                      | `docs/tasks/T-003-public-catalog.md`       | `sprint/s3-catalog` (until PR #4 is merged, then `main`)  | done (PR #7 merged)                   |
 | 4   | T-004 Teacher and admin course management UI                                                   | `docs/tasks/T-004-course-management-ui.md` | `main`                                                    | done (in `develop`)                   |
 | 5   | T-005 Theme "Market" (dense marketplace)                                                       | `docs/tasks/T-005-theme-market.md`         | `main`                                                    | done (in `develop`)                   |
-| 6   | T-006 Theme "Console" (app-like, side navigation)                                              | `docs/tasks/T-006-theme-console.md`        | `main` (after T-005 merges)                               | in progress                           |
+| 6   | T-006 Theme "Console" (app-like, side navigation)                                              | `docs/tasks/T-006-theme-console.md`        | `main` (after T-005 merges)                               | done (in `develop`)                   |
 | 7   | T-007 Lesson player UI                                                                         | `docs/tasks/T-007-lesson-player.md`        | `main`                                                    | ready                                 |
 | 8   | T-008 Lesson editor UI                                                                         | `docs/tasks/T-008-lesson-editor.md`        | `main`                                                    | blocked: needs T-004 and T-007 merged |
 | 9   | T-009 Commerce UI (prices, checkout, bank transfer, codes, payments inbox, products, settings) | `docs/tasks/T-009-commerce-ui.md`          | `main`                                                    | ready (backend is in `develop`)       |
 | 10  | T-010 Assessment UI (quizzes, timed exams, assignments, grading, authoring)                    | `docs/tasks/T-010-assessment-ui.md`        | `develop`                                                 | ready                                 |
 | 11  | T-011 Port the 15 visualizations and labs into lesson blocks                                   | `docs/tasks/T-011-widgets-port.md`         | `develop`                                                 | ready (after T-007)                   |
+| 12  | T-012 Console becomes the default theme (owner decision 2026-11-12)                            | see note below                             | `develop`                                                 | ready, do first                       |
+
+### T-012 note (small, do before T-007)
+
+The owner chose **Console** as the platform's main theme (not Bosla). The live setting is already `theme.active = "console"`.
+
+1. `src/themes/registry.ts`: `DEFAULT_THEME = "console"` (the fallback when the DB is unreachable, and the base for overrides).
+2. Fix anything that assumed Bosla is the base (tests, E2E selectors, screenshots in `docs/screenshots/`).
+3. From now on, build and screenshot every new screen (T-007…T-011) in Console first; the other themes must still not break.
+4. Also: run `pnpm format` on `docs/log/2026-11-12-antigravity-t-006.md` (it fails `format:check`), and run your E2E on your own DB `nata3lm_antigravity` (the shared DB is full of E2E courses).
+
+All checks, log file, commit on `develop`, push.
