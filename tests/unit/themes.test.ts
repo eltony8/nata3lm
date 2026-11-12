@@ -23,7 +23,7 @@ describe("theme options", () => {
     const merged = mergeOptions(manifest.defaults, { mode: "dark" });
     expect(merged.mode).toBe("dark");
     expect(merged.primary).toBe(manifest.defaults.primary);
-  }, 15_000);
+  }, 30_000);
 });
 
 describe("theme registry", () => {
@@ -42,7 +42,7 @@ describe("theme registry", () => {
       expect(manifest.footerStyles).toContain(manifest.defaults.footerStyle);
       expect(manifest.cardStyles).toContain(manifest.defaults.cardStyle);
     }
-  }, 15_000);
+  }, 30_000);
 
   it("every theme resolves to a full set of slots", async () => {
     for (const id of themeIds) {

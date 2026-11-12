@@ -1,0 +1,58 @@
+/* LearnX Theme: rich purple and soft lavender curves */
+[data-theme="learnx"] {
+  --color-bg: #f8f6fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2edf8;
+  --color-ink: #1e1035;
+  --color-muted: #645b73;
+  --color-line: #ebdff7;
+  --color-line-strong: #d9c4f0;
+  --color-primary: #6b1d8b;
+  --color-primary-ink: #ffffff;
+  --color-primary-soft: #f4e8fa;
+  --color-signal: #06b6d4;
+  --color-signal-ink: #0e7490;
+  --color-signal-soft: #e0f7fa;
+  --color-grid: #f3ebfc;
+  --radius-card: 20px;
+  --radius-control: 9999px;
+  color-scheme: light;
+}
+
+[data-theme="learnx"][data-mode="dark"] {
+  --color-bg: #11071c;
+  --color-surface: #1b0d2d;
+  --color-surface-2: #24133c;
+  --color-ink: #f5effe;
+  --color-muted: #ab9cbe;
+  --color-line: #371d59;
+  --color-line-strong: #4f2a7e;
+  --color-primary: #c084fc;
+  --color-primary-ink: #11071c;
+  --color-primary-soft: #2f124d;
+  --color-signal: #22d3ee;
+  --color-signal-ink: #67e8f9;
+  --color-signal-soft: #103342;
+  --color-grid: #180929;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="learnx"][data-mode="system"] {
+    --color-bg: #11071c;
+    --color-surface: #1b0d2d;
+    --color-surface-2: #24133c;
+    --color-ink: #f5effe;
+    --color-muted: #ab9cbe;
+    --color-line: #371d59;
+    --color-line-strong: #4f2a7e;
+    --color-primary: #c084fc;
+    --color-primary-ink: #11071c;
+    --color-primary-soft: #2f124d;
+    --color-signal: #22d3ee;
+    --color-signal-ink: #67e8f9;
+    --color-signal-soft: #103342;
+    --color-grid: #180929;
+    color-scheme: dark;
+  }
+}

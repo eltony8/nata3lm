@@ -8,10 +8,11 @@ const themes = {
   bosla: () => import("./bosla"),
   market: () => import("./market"),
   console: () => import("./console"),
+  learnx: () => import("./learnx"),
 } satisfies Record<string, () => Promise<{ default: ThemeModule }>>;
 
 export type ThemeId = keyof typeof themes;
-export const DEFAULT_THEME: ThemeId = "console";
+export const DEFAULT_THEME: ThemeId = "learnx";
 export const themeIds = Object.keys(themes) as ThemeId[];
 
 export function isThemeId(value: unknown): value is ThemeId {
