@@ -53,3 +53,24 @@ export async function grantSuperAdmin(email: string): Promise<void> {
     await sql.end();
   }
 }
+
+export async function enrollUserInCourse(email: string, courseSlug: string): Promise<void> {
+  const sql = postgres(databaseUrl, { max: 1 });
+  try {
+    const [user] = await sql<{ id: string }[]>`
+      SELECT id FROM users WHERE email = ${email.toLowerCase()}
+    `;
+    const [course] = await sql<{ id: string }[]>`
+      SELECT id FROM courses WHERE slug = ${courseSlug}
+    `;
+    if (user && course) {
+      await sql`
+        INSERT INTO enrollments (id, user_id, course_id, status, source)
+        VALUES (gen_random_uuid(), ${user.id}, ${course.id}, 'active', 'manual')
+        ON CONFLICT DO NOTHING
+      `;
+    }
+  } finally {
+    await sql.end();
+  }
+}

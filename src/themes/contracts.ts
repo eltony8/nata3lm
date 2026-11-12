@@ -97,6 +97,17 @@ export type CourseLandingProps = SlotBase & {
   children?: ReactNode;
 };
 
+export type LessonLayoutProps = SlotBase & {
+  outline: ReactNode;
+  prevHref?: string | null;
+  nextHref?: string | null;
+  prevLocked?: boolean;
+  nextLocked?: boolean;
+  courseHref: string;
+  courseTitle: string;
+  children: ReactNode;
+};
+
 export type ThemeSlots = {
   Header: ComponentType<HeaderProps>;
   Hero: ComponentType<HeroProps>;
@@ -109,6 +120,7 @@ export type ThemeSlots = {
   CourseGrid: ComponentType<CourseGridProps>;
   CatalogHeader: ComponentType<CatalogHeaderProps>;
   CourseLanding: ComponentType<CourseLandingProps>;
+  LessonLayout: ComponentType<LessonLayoutProps>;
 };
 
 export type ThemeManifest = {

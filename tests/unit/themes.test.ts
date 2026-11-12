@@ -59,6 +59,7 @@ describe("theme registry", () => {
         "CourseGrid",
         "CatalogHeader",
         "CourseLanding",
+        "LessonLayout",
       ] as const) {
         expect(typeof slots[name], `${id}.${name}`).toBe("function");
       }

@@ -10,6 +10,7 @@
 ## 1. Overview & Strategy
 
 Implemented the full "Console" theme (`console`), designed around an app-like learning console inspired by modern LMS dashboards (LearnX):
+
 - Signature deep royal purple side navigation (`#581c87` / `#70007c`) with rounded pill active items, logo, navigation links, and language switch.
 - Top navigation bar featuring search pill input (`rounded-full`), profile chip, and mobile menu drawer.
 - Dashboard-first Hero welcome banner with rich gradient, interactive learning console badge, and 3 stat/track cards with metrics.
@@ -23,6 +24,7 @@ Implemented the full "Console" theme (`console`), designed around an app-like le
 ## 2. Files Created & Modified
 
 ### Created
+
 - `src/themes/console/tokens.css`: Token definitions for light and dark modes with rich purple brand colors (`#70007C`, `#581C87`, `#E11D48`).
 - `src/themes/console/manifest.ts`: Manifest for id `console`, names ("كونسول" / "Console"), descriptions, and defaults.
 - `src/themes/console/index.ts`: Theme module exporting all 11 slots.
@@ -45,6 +47,7 @@ Implemented the full "Console" theme (`console`), designed around an app-like le
 - `docs/screenshots/console-course-landing-mobile.png`: Course landing screenshot on mobile with Console theme.
 
 ### Modified
+
 - `src/themes/registry.ts`: Added dynamic import for `console`.
 - `src/app/globals.css`: Added `@import "../themes/console/tokens.css";`.
 - `package.json`: Added script `"test:e2e:console": "playwright test --config=playwright.console.config.ts"`.

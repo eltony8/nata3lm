@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "katex/dist/katex.min.css";
 @import "../themes/bosla/tokens.css";
 @import "../themes/market/tokens.css";
 @import "../themes/console/tokens.css";

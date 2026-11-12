@@ -38,7 +38,7 @@ test("Arabic home renders RTL with the active theme", async ({ page }) => {
   const html = page.locator("html");
   await expect(html).toHaveAttribute("dir", "rtl");
   await expect(html).toHaveAttribute("lang", "ar");
-  await expect(html).toHaveAttribute("data-theme", "bosla");
+  await expect(html).toHaveAttribute("data-theme", "console");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("اعرف إنت فين في المادة");
   await expect(page.getByRole("link", { name: "سجّل دخول" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "اختار مسارك" })).toBeVisible();

@@ -11,7 +11,7 @@ const themes = {
 } satisfies Record<string, () => Promise<{ default: ThemeModule }>>;
 
 export type ThemeId = keyof typeof themes;
-export const DEFAULT_THEME: ThemeId = "bosla";
+export const DEFAULT_THEME: ThemeId = "console";
 export const themeIds = Object.keys(themes) as ThemeId[];
 
 export function isThemeId(value: unknown): value is ThemeId {

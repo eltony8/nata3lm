@@ -200,40 +200,56 @@ export default async function CourseLandingPage({ params }: { params: Promise<Pa
             </summary>
             <div className="border-line border-t px-4 py-2">
               <ul className="divide-line divide-y">
-                {unit.lessons.map((lesson) => (
-                  <li key={lesson.id} className="flex min-h-11 items-center justify-between py-2.5">
-                    <div className="flex items-center gap-3">
-                      <span className="text-muted flex h-6 w-6 shrink-0 items-center justify-center">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <polygon points="5 3 19 12 5 21 5 3" />
-                        </svg>
-                      </span>
-                      <span className="text-ink text-sm font-medium sm:text-base">
-                        {locale === "ar" ? lesson.titleAr : lesson.titleEn}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {lesson.isFreePreview && (
-                        <span className="bg-signal-soft text-signal-ink rounded-[var(--radius-control)] px-2.5 py-0.5 text-xs font-bold">
-                          {dict.catalog.freePreviewBadge}
+                {unit.lessons.map((lesson) => {
+                  const lessonTitle = locale === "ar" ? lesson.titleAr : lesson.titleEn;
+                  const content = (
+                    <>
+                      <div className="flex items-center gap-3">
+                        <span className="text-muted flex h-6 w-6 shrink-0 items-center justify-center">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                          </svg>
                         </span>
+                        <span className="text-ink text-sm font-medium sm:text-base">{lessonTitle}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {lesson.isFreePreview && (
+                          <span className="bg-signal-soft text-signal-ink rounded-[var(--radius-control)] px-2.5 py-0.5 text-xs font-bold">
+                            {dict.catalog.freePreviewBadge}
+                          </span>
+                        )}
+                        <span className="text-muted text-xs font-medium">
+                          {lesson.estimatedMinutes} {dict.catalog.minute}
+                        </span>
+                      </div>
+                    </>
+                  );
+
+                  return (
+                    <li key={lesson.id} className="flex min-h-11 items-center justify-between py-2.5">
+                      {lesson.isFreePreview ? (
+                        <Link
+                          href={`/${locale}/learn/${course.slug}/${lesson.slug}`}
+                          className="hover:text-primary flex w-full items-center justify-between no-underline transition-colors"
+                        >
+                          {content}
+                        </Link>
+                      ) : (
+                        content
                       )}
-                      <span className="text-muted text-xs font-medium">
-                        {lesson.estimatedMinutes} {dict.catalog.minute}
-                      </span>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </details>

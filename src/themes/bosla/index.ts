@@ -10,6 +10,7 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { InfoPage } from "./components/InfoPage";
+import { LessonLayout } from "./components/LessonLayout";
 import { TrackList } from "./components/TrackList";
 
 const theme: ThemeModule = {
@@ -26,6 +27,7 @@ const theme: ThemeModule = {
     CourseGrid,
     CatalogHeader,
     CourseLanding,
+    LessonLayout,
   },
 };
 export default theme;
