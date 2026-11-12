@@ -79,6 +79,12 @@ async function CourseEditorContent({
       label: locale === "ar" ? "الاختبارات" : "Assessments",
       href: `/${locale}/teach/courses/${courseId}/assessments`,
     },
+    // T-014: progress and video report for this course.
+    {
+      id: "reports",
+      label: locale === "ar" ? "التقرير" : "Report",
+      href: `/${locale}/teach/courses/${courseId}/reports`,
+    },
   ];
 
   return (

@@ -10,6 +10,7 @@ import { can } from "@/server/permissions";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../nav-helper";
+import { TeacherSummary } from "@/components/admin-reports/TeacherSummary";
 
 export const instant = false;
 
@@ -83,6 +84,9 @@ async function TeachDashboardContent({
             </Link>
           )}
         </div>
+
+        {/* T-014: students, questions, grading and earnings at a glance */}
+        <TeacherSummary locale={locale} user={user} />
 
         {/* Status Filter Chips */}
         <div className="flex flex-wrap gap-2">

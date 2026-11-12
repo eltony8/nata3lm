@@ -33,5 +33,19 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
     },
   );
 
+  // T-014: admin dashboard (links to reports, audit log, Theme Studio) and the marketer dashboard.
+  if (canEnterAdmin(user))
+    nav.push({
+      href: `/${locale}/admin`,
+      label: locale === "ar" ? "لوحة التحكم" : "Dashboard",
+      current: currentPath === `/${locale}/admin` || currentPath.startsWith(`/${locale}/admin/reports`),
+    });
+  if (user.roles.includes("marketer"))
+    nav.push({
+      href: `/${locale}/app/marketing`,
+      label: locale === "ar" ? "التسويق" : "Marketing",
+      current: currentPath.startsWith(`/${locale}/app/marketing`),
+    });
+
   return { nav, isAdmin: canEnterAdmin(user) };
 }

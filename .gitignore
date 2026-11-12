@@ -49,3 +49,6 @@ next-env.d.ts
 
 # local tooling
 /.claude
+
+# Isolated E2E runs (playwright.isolated.config.ts)
+/test-results-*
