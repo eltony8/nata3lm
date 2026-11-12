@@ -20,6 +20,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:seed": "node scripts/seed.mts",
+    "db:backup": "node scripts/backup-db.mts",
     "user:grant": "node scripts/grant-role.mts",
     "load:fixtures": "node scripts/load-fixtures.mts",
     "test:load:pages": "k6 run tests/load/public-pages.js",

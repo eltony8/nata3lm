@@ -4,6 +4,7 @@ import { db } from "@/server/db/client";
 import { getCurrentUser } from "@/server/auth/session";
 import { saveProfile, type ProfileInput } from "@/server/services/profiles";
 import { revokeDevice } from "@/server/services/users";
+import { deleteAccount } from "@/server/services/account-deletion";
 import { toActionError, type ActionResult } from "./result";
 
 /**
@@ -28,6 +29,18 @@ export async function signOutDevice(sessionId: string): Promise<ActionResult> {
   if (typeof sessionId !== "string" || sessionId.length > 200) return { ok: false, error: "invalid" };
   try {
     await revokeDevice(db(), user, sessionId);
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return toActionError(error);
+  }
+}
+
+/** Deletes the signed-in student's account (FR-011). `confirmEmail` must equal the account's email. */
+export async function deleteMyAccount(confirmEmail: string): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "unauthenticated" };
+  try {
+    await deleteAccount(db(), user, { userId: user.id, confirmEmail });
     return { ok: true, data: undefined };
   } catch (error) {
     return toActionError(error);

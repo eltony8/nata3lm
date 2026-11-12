@@ -4,6 +4,7 @@ import { db } from "@/server/db/client";
 import { getCurrentUser } from "@/server/auth/session";
 import type { Role } from "@/server/permissions";
 import { resetDevices, setRole, setUserStatus } from "@/server/services/users";
+import { deleteAccount } from "@/server/services/account-deletion";
 import { toActionError, type ActionResult } from "./result";
 
 /** Admin user-management actions. Permissions are enforced inside the services. */
@@ -33,6 +34,14 @@ export async function adminSetStatus(userId: string, status: "active" | "suspend
 export async function adminSetRole(userId: string, role: Role, granted: boolean): Promise<ActionResult> {
   return run(async (actor) => {
     await setRole(db(), actor, String(userId), role, Boolean(granted));
+    return undefined;
+  });
+}
+
+/** Super admin deletes an account (RULE-019); `confirmEmail` must equal that account's email. */
+export async function adminDeleteAccount(userId: string, confirmEmail: string): Promise<ActionResult> {
+  return run(async (actor) => {
+    await deleteAccount(db(), actor, { userId: String(userId), confirmEmail });
     return undefined;
   });
 }

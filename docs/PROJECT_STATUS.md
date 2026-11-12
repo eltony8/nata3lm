@@ -4,23 +4,23 @@
 
 _Last updated: 2026-11-12 by Claude (Opus 5.5)._
 
-## Overall progress: **~75%** (backend S1–S10 done; UI tasks T-007…T-014 with Antigravity; S11 hardening + launch left)
+## Overall progress: **~80%** (backend S1–S11 done; UI tasks T-007…T-015 with Antigravity; then full E2E, CSP and the launch checklist)
 
-| Sprint | Goal                                                                                                                                     | State                                                                         |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| S0     | Requirements, technical decisions, name, visual direction (**approval gate**)                                                            | ✅ done: name **نتعلم**, direction **C (Bosla)**, theme system plan approved  |
-| S1     | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI                  | ✅ merged (PR #1)                                                             |
-| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | ✅ backend + UI (T-002)                                                       |
-| S3     | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme                          | ✅ backend + UI (T-003, T-004)                                                |
-| S4     | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | 🔵 backend ✅; UI: T-007 player, T-008 editor, T-011 widgets                  |
-| S5     | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals                                          | 🔵 backend ✅; UI: T-009                                                      |
-| S6     | Commerce II: installments + lock/unlock, coupons, referrals, marketer codes, refunds, ledger + payouts, Moyasar (test)                   | 🔵 backend ✅; UI: T-009                                                      |
-| S7     | Assessment I: 6 question types, server grading, timed exams                                                                              | 🔵 backend ✅; UI: T-010                                                      |
-| S8     | Assessment II: file assignments + grading, coding labs                                                                                   | 🔵 backend ✅ (assignments); labs run in the browser: T-011                   |
-| S9     | Engagement: progress, watch tracking, notifications (bell/email/push), Q&A, favorites/history                                            | 🔵 backend ✅ (2026-11-12); UI: T-013                                         |
-| S9.5   | **Theme Studio**: 7 more themes (10 total), gallery, preview, customize, activate (see THEME_SYSTEM_PLAN.md)                             | 🔵 3 themes (Bosla, Market, **Console = main**); studio backend ✅; UI: T-014 |
-| S10    | Analytics: admin reports, teacher/marketer dashboards, Umami                                                                             | 🔵 backend ✅ (2026-11-12); UI: T-014                                         |
-| S11    | Hardening & launch: security review, backups, a11y/perf, full E2E, **first Ghaymah deploy**, production + domain                         | ⬜                                                                            |
+| Sprint | Goal                                                                                                                                     | State                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| S0     | Requirements, technical decisions, name, visual direction (**approval gate**)                                                            | ✅ done: name **نتعلم**, direction **C (Bosla)**, theme system plan approved                   |
+| S1     | Foundation: repo, Next.js, Drizzle/Postgres (local Docker), i18n AR/EN, **theme architecture + Bosla theme**, GitHub CI                  | ✅ merged (PR #1)                                                                              |
+| S2     | Accounts: email + Google auth, profiles (university/branch/track), 5 roles, 2-device limit                                               | ✅ backend + UI (T-002)                                                                        |
+| S3     | Catalog: universities/branches/tracks, courses/units/lessons, teacher draft → review → publish; + 1 extra theme                          | ✅ backend + UI (T-003, T-004)                                                                 |
+| S4     | Lesson experience: video sources, Tiptap editor + MDX import, ported viz blocks, attachments + watermark, free previews; + 1 extra theme | 🔵 backend ✅; UI: T-007 player, T-008 editor, T-011 widgets                                   |
+| S5     | Commerce I: products, enrollments, manual activation, activation codes, bank-transfer approvals                                          | 🔵 backend ✅; UI: T-009                                                                       |
+| S6     | Commerce II: installments + lock/unlock, coupons, referrals, marketer codes, refunds, ledger + payouts, Moyasar (test)                   | 🔵 backend ✅; UI: T-009                                                                       |
+| S7     | Assessment I: 6 question types, server grading, timed exams                                                                              | 🔵 backend ✅; UI: T-010                                                                       |
+| S8     | Assessment II: file assignments + grading, coding labs                                                                                   | 🔵 backend ✅ (assignments); labs run in the browser: T-011                                    |
+| S9     | Engagement: progress, watch tracking, notifications (bell/email/push), Q&A, favorites/history                                            | 🔵 backend ✅ (2026-11-12); UI: T-013                                                          |
+| S9.5   | **Theme Studio**: 7 more themes (10 total), gallery, preview, customize, activate (see THEME_SYSTEM_PLAN.md)                             | 🔵 3 themes (Bosla, Market, **Console = main**); studio backend ✅; UI: T-014                  |
+| S10    | Analytics: admin reports, teacher/marketer dashboards, Umami                                                                             | 🔵 backend ✅ (2026-11-12); UI: T-014                                                          |
+| S11    | Hardening & launch: security review, backups, a11y/perf, full E2E, **first Ghaymah deploy**, production + domain                         | 🔵 backend part ✅ (health, headers, deletion, Docker, backups); launch checklist in DEPLOY.md |
 
 Each sprint ends with: lint ✓ typecheck ✓ tests ✓ E2E ✓ build ✓ → GitHub CI green (no Ghaymah until launch) → checked in the browser at 375px and desktop, AR and EN → this file updated.
 
