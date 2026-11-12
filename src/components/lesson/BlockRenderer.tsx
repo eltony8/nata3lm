@@ -5,6 +5,8 @@ import { CodeBlock } from "./CodeBlock";
 import { MathBlock } from "./MathBlock";
 import { CheckBlock } from "./CheckBlock";
 import { TabsBlock } from "./TabsBlock";
+import { VizBlock } from "@/components/blocks/VizBlock";
+import { LabBlock } from "@/components/blocks/LabBlock";
 
 export function BlockRenderer({
   blocks,
@@ -135,19 +137,11 @@ function SingleBlock({
     case "check":
       return <CheckBlock question={block.question} canInteract={canInteract} locale={locale} signInHref={signInHref} />;
 
+    // T-011: interactive widgets and practice labs (props validated inside, bad props show an error box).
     case "viz":
+      return <VizBlock name={block.name} props={block.props} locale={locale} />;
     case "lab":
-      return (
-        <div className="border-line bg-surface-2 my-6 rounded-2xl border border-dashed p-8 text-center">
-          <span className="mb-2 block text-2xl">⚙️</span>
-          <p className="font-display text-ink text-sm font-bold">
-            {locale === "ar" ? "التفاعل ده هيتفعّل قريبًا" : "Interactive widget coming soon"}
-          </p>
-          <p className="text-muted mt-1 text-xs">
-            {block.type === "viz" ? `Widget: ${block.name}` : `Lab: ${block.kind}`}
-          </p>
-        </div>
-      );
+      return <LabBlock kind={block.kind} config={block.config} locale={locale} />;
 
     case "html":
       return (

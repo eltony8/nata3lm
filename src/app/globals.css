@@ -3,6 +3,7 @@
 @import "../themes/bosla/tokens.css";
 @import "../themes/market/tokens.css";
 @import "../themes/console/tokens.css";
+@import "../components/blocks/widgets.css"; /* T-011 lesson widgets */
 
 /*
  * Design tokens. These are fallbacks; each theme's tokens.css sets them under

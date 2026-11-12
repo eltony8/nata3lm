@@ -54,6 +54,7 @@ jobs:
       - run: pnpm db:seed:demo
       - run: pnpm db:seed:demo-lessons
       - run: pnpm db:seed:demo-assessments
+      - run: pnpm db:seed:demo-widgets
       - run: pnpm test:integration
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium

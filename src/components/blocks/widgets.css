@@ -1,0 +1,108 @@
+/*
+ * Lesson widgets and labs (T-011), ported from the first site. They were written against that
+ * site's token names (--ink, --indigo, --signal, …). `.lw` (set by every block wrapper) maps
+ * those names onto the platform's theme tokens, so every theme (and dark mode) styles them.
+ */
+@theme inline {
+  --color-indigo: var(--indigo);
+  --color-violet: var(--violet);
+  --color-cyan: var(--cyan);
+  --color-accent-ink: var(--accent-ink);
+  --color-off: var(--off);
+  --color-subject: var(--c);
+  --shadow-card: var(--shadow-card-lw);
+}
+
+.lw {
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-line);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --indigo: var(--color-primary);
+  --violet: color-mix(in srgb, var(--color-primary) 55%, #a855f7);
+  --cyan: var(--color-signal);
+  --brand: linear-gradient(120deg, var(--indigo) 0%, var(--violet) 50%, var(--cyan) 100%);
+  --accent-ink: var(--color-primary);
+  --signal: var(--color-signal);
+  --signal-ink: var(--color-signal-ink);
+  --off: var(--color-line-strong);
+  --exam: #f59e0b;
+  --exam-ink: #92400e;
+  --mistake: #f43f5e;
+  --mistake-ink: #9f1239;
+  --tip: #10b981;
+  --tip-ink: #065f46;
+  --note: #0ea5e9;
+  --note-ink: #075985;
+  --terminal-bg: #0b1020;
+  --terminal-ink: #d6e2ff;
+  --terminal-muted: #8b9bd1;
+  --dot-grid: color-mix(in srgb, var(--color-primary) 13%, transparent);
+  --glass: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  --shadow-card-lw:
+    0 1px 2px rgb(20 26 58 / 0.06), 0 12px 32px -12px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --c: var(--color-primary);
+}
+
+[data-mode="dark"] .lw {
+  --exam-ink: #fbbf24;
+  --mistake-ink: #fda4af;
+  --tip-ink: #6ee7b7;
+  --note-ink: #7dd3fc;
+}
+
+@utility bg-brand {
+  background-image: var(--brand);
+}
+@utility dot-grid {
+  background-image: radial-gradient(circle, var(--dot-grid) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+@utility ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+@utility glow-signal {
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--signal) 22%, transparent),
+    0 0 18px color-mix(in srgb, var(--signal) 60%, transparent);
+}
+/* subject colour as a solid background under white text: darkened for 4.5:1 contrast */
+@utility bg-subject-solid {
+  background: color-mix(in srgb, var(--c) 78%, #000);
+  color: #fff;
+}
+
+.lw .term {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.82em;
+  font-weight: 600;
+  padding: 0 0.45em;
+  border-radius: 0.45em;
+  background: color-mix(in srgb, var(--indigo) 12%, transparent);
+  color: var(--accent-ink);
+}
+
+@keyframes lw-signal-flow {
+  to {
+    background-position: 0 16px;
+  }
+}
+.lw .wire-flow {
+  background: repeating-linear-gradient(180deg, var(--signal) 0 8px, transparent 8px 16px);
+  animation: lw-signal-flow 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw .wire-flow {
+    animation: none;
+  }
+}
