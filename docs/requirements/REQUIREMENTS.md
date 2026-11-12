@@ -148,23 +148,23 @@ Status: **Approved** by the owner on 2026-11-10 (Phases 1–4 approved explicitl
 
 | ID     | Requirement                                                                                           | Pri | Status     |
 | ------ | ----------------------------------------------------------------------------------------------------- | --- | ---------- |
-| FR-100 | Revenue and sales report by course, period, method, coupon, marketer.                                 | M   | ⬜         |
-| FR-101 | Teacher and marketer earnings and payout reports.                                                     | M   | ⬜         |
-| FR-102 | Student progress report per course (completion, average scores, most-missed questions).               | M   | ⬜         |
-| FR-103 | Video views report (most watched, drop-off points).                                                   | M   | ⬜         |
-| FR-104 | Students by university / branch / subject report.                                                     | M   | ⬜         |
+| FR-100 | Revenue and sales report by course, period, method, coupon, marketer.                                 | M   | 🔵 backend |
+| FR-101 | Teacher and marketer earnings and payout reports.                                                     | M   | 🔵 backend |
+| FR-102 | Student progress report per course (completion, average scores, most-missed questions).               | M   | 🔵 backend |
+| FR-103 | Video views report (most watched, drop-off points).                                                   | M   | 🔵 backend |
+| FR-104 | Students by university / branch / subject report.                                                     | M   | 🔵 backend |
 | FR-105 | Overdue installments list with lock/unlock.                                                           | M   | ⬜         |
 | FR-106 | Broadcast notification to all, a course, or a university.                                             | M   | 🔵 backend |
 | FR-107 | Settings screen: grace days, term grace, refund window and %, device limit, referral %, bank details. | M   | ⬜         |
-| FR-108 | Audit log viewer (filter by actor, entity, action).                                                   | S   | ⬜         |
+| FR-108 | Audit log viewer (filter by actor, entity, action).                                                   | S   | 🔵 backend |
 | FR-109 | Cookieless web analytics (Umami).                                                                     | M   | ⬜         |
 
 ### 3.8 Themes (S1, S9.5)
 
-| ID     | Requirement                                                                                                                                                            | Pri | Status    |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- |
-| FR-120 | The active theme and its overrides are stored centrally and apply to every page for every user.                                                                        | M   | ✅        |
-| FR-121 | Theme Studio: 10 themes with real screenshots, preview with real data, customize (colors, font, radius, button/header/footer/card style, light/dark), activate, reset. | M   | ⬜ (S9.5) |
+| ID     | Requirement                                                                                                                                                            | Pri | Status     |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------- |
+| FR-120 | The active theme and its overrides are stored centrally and apply to every page for every user.                                                                        | M   | ✅         |
+| FR-121 | Theme Studio: 10 themes with real screenshots, preview with real data, customize (colors, font, radius, button/header/footer/card style, light/dark), activate, reset. | M   | 🔵 backend |
 
 ### 3.9 Public pages
 

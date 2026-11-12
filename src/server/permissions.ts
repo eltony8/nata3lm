@@ -30,6 +30,8 @@ const capabilities = {
   "reports.view": ["assistant_admin", "super_admin"],
   "notifications.broadcast": ["assistant_admin", "super_admin"],
   "settings.manage": ["super_admin"],
+  /** Audit log viewer (FR-108): who changed what. */
+  "audit.view": ["super_admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof capabilities;

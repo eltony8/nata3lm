@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { auditLog, settings } from "@/server/db/schema";
 import { assertCan, type Actor } from "@/server/permissions";
-import { DEFAULT_THEME, isThemeId, type ThemeId } from "@/themes/registry";
+import { DEFAULT_THEME, isThemeId, themeIds, type ThemeId } from "@/themes/registry";
 import { themeOverridesSchema, type ThemeOverrides } from "@/themes/options";
 
 /** Settings keys owned by this service. */
@@ -72,4 +72,16 @@ export async function resetThemeOverrides(db: Db, actor: Actor | null, id: strin
   assertCan(actor, "theme.manage");
   if (!isThemeId(id)) throw new Error(`Unknown theme: ${id}`);
   await writeSetting(db, actor, overridesKey(id), null, "theme.reset");
+}
+
+/** Theme Studio data (FR-121): the active theme and the saved overrides of every installed theme. */
+export async function getThemeStudioState(db: Db, actor: Actor | null) {
+  assertCan(actor, "theme.manage");
+  const active = await getActiveThemeState(db);
+  const themes = [];
+  for (const id of themeIds) {
+    const parsed = themeOverridesSchema.safeParse(await readSetting(db, overridesKey(id)));
+    themes.push({ id, active: id === active.id, overrides: parsed.success ? parsed.data : null });
+  }
+  return { activeId: active.id, themes };
 }
