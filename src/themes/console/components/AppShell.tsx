@@ -88,6 +88,14 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                 </li>
                 <li>
                   <Link
+                    href={`/${locale}/admin/revisions`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{locale === "ar" ? "مراجعة الدروس" : "Lesson Revisions"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href={`/${locale}/admin/payments`}
                     className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
                   >
@@ -116,6 +124,38 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                     className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
                   >
                     <span>{dict.admin.manualActivate.title}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/reports/revenue`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{locale === "ar" ? "التقارير والأرباح" : "Reports & Revenue"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/broadcast`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{locale === "ar" ? "إشعار عام" : "Broadcast"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/themes`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{locale === "ar" ? "استوديو المظهر" : "Theme Studio"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/audit`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{locale === "ar" ? "سجل العمليات" : "Audit Log"}</span>
                   </Link>
                 </li>
                 <li>

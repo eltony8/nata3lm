@@ -73,10 +73,15 @@ export function LessonLayout({
 
             {nextHref ? (
               nextLocked ? (
-                <span className="flex min-h-[44px] items-center gap-2 rounded-full border border-purple-100 bg-purple-50/50 px-5 py-2.5 text-xs font-bold text-purple-300 select-none">
-                  <span>🔒</span>
+                // Locked: link to the course page to subscribe (same contract as the other themes).
+                <Link
+                  href={courseHref}
+                  data-locked="true"
+                  className="flex min-h-[44px] items-center gap-2 rounded-full border border-purple-100 bg-purple-50/50 px-5 py-2.5 text-xs font-bold text-purple-400 no-underline"
+                >
+                  <span aria-hidden="true">🔒</span>
                   <span>{nextLabel}</span>
-                </span>
+                </Link>
               ) : (
                 <Link
                   href={nextHref}

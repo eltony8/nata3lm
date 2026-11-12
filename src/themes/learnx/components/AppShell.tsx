@@ -3,6 +3,7 @@ import type { AppShellProps } from "../../contracts";
 import { Logo } from "./Logo";
 import { NotificationBell } from "@/components/engagement/NotificationBell";
 import { SignOutButton } from "./SignOutButton";
+import { MobileMenu } from "./MobileMenu";
 
 export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShellProps) {
   const signOutLabel = (dict.app as { signOut?: string })?.signOut ?? (locale === "ar" ? "تسجيل خروج" : "Logout");
@@ -42,19 +43,59 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
               <p className="px-4 pb-2 text-[11px] font-extrabold tracking-wider text-purple-300 uppercase">
                 {dict.admin.title}
               </p>
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-1">
                 <li>
                   <Link
                     href={`/${locale}/admin`}
-                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
                   >
                     <span>{dict.admin.title}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
+                    href={`/${locale}/admin/users`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "المستخدمين والأدوار" : "Users & Roles"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/courses`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "المواد الدراسية" : "Courses"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/catalog`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "الجامعات والمسارات" : "Universities & Tracks"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/reviews`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "مراجعة المواد الجديدة" : "Course Reviews"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/revisions`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "مراجعة تعديلات الدروس" : "Lesson Revisions"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href={`/${locale}/admin/payments`}
-                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
                   >
                     <span>{dict.admin.payments.title}</span>
                   </Link>
@@ -62,7 +103,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                 <li>
                   <Link
                     href={`/${locale}/admin/products`}
-                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
                   >
                     <span>{dict.admin.products.title}</span>
                   </Link>
@@ -70,7 +111,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                 <li>
                   <Link
                     href={`/${locale}/admin/codes`}
-                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
                   >
                     <span>{dict.admin.codes.title}</span>
                   </Link>
@@ -78,15 +119,47 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                 <li>
                   <Link
                     href={`/${locale}/admin/activate`}
-                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
                   >
                     <span>{dict.admin.manualActivate.title}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
+                    href={`/${locale}/admin/reports/revenue`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "التقارير والأرباح" : "Reports & Revenue"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/broadcast`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "إرسال إشعار عام" : "Broadcast Notification"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/themes`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "استوديو المظهر (Themes)" : "Theme Studio"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/audit`}
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                  >
+                    <span>{locale === "ar" ? "سجل العمليات (Audit Log)" : "Audit Log"}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href={`/${locale}/admin/settings`}
-                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
+                    className="flex min-h-[38px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-200 no-underline hover:bg-white/10 hover:text-white"
                   >
                     <span>{dict.admin.settings.title}</span>
                   </Link>
@@ -120,8 +193,54 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
         {/* Top Header Bar from LearnX screenshot */}
         <header className="sticky top-0 z-30 border-b border-purple-100 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-            {/* Mobile Logo & Brand */}
+            {/* Mobile menu + brand (the sidebar only shows from lg) */}
             <div className="flex items-center gap-2 lg:hidden">
+              <MobileMenu
+                locale={locale}
+                items={nav}
+                sections={
+                  isAdmin
+                    ? [
+                        {
+                          title: dict.admin.title,
+                          items: [
+                            { href: `/${locale}/admin`, label: dict.admin.title },
+                            {
+                              href: `/${locale}/admin/users`,
+                              label: locale === "ar" ? "المستخدمين والأدوار" : "Users",
+                            },
+                            {
+                              href: `/${locale}/admin/courses`,
+                              label: locale === "ar" ? "المواد الدراسية" : "Courses",
+                            },
+                            {
+                              href: `/${locale}/admin/catalog`,
+                              label: locale === "ar" ? "الجامعات والمسارات" : "Catalog",
+                            },
+                            { href: `/${locale}/admin/reviews`, label: locale === "ar" ? "مراجعة المواد" : "Reviews" },
+                            {
+                              href: `/${locale}/admin/revisions`,
+                              label: locale === "ar" ? "مراجعة الدروس" : "Revisions",
+                            },
+                            { href: `/${locale}/admin/payments`, label: dict.admin.payments.title },
+                            { href: `/${locale}/admin/products`, label: dict.admin.products.title },
+                            { href: `/${locale}/admin/codes`, label: dict.admin.codes.title },
+                            { href: `/${locale}/admin/activate`, label: dict.admin.manualActivate.title },
+                            {
+                              href: `/${locale}/admin/reports/revenue`,
+                              label: locale === "ar" ? "التقارير والأرباح" : "Reports",
+                            },
+                            { href: `/${locale}/admin/broadcast`, label: locale === "ar" ? "إشعار عام" : "Broadcast" },
+                            { href: `/${locale}/admin/themes`, label: locale === "ar" ? "المظهر" : "Themes" },
+                            { href: `/${locale}/admin/audit`, label: locale === "ar" ? "سجل العمليات" : "Audit" },
+                            { href: `/${locale}/admin/settings`, label: dict.admin.settings.title },
+                          ],
+                        },
+                      ]
+                    : []
+                }
+                footer={<SignOutButton label={signOutLabel} locale={locale} />}
+              />
               <Logo size={28} />
             </div>
 

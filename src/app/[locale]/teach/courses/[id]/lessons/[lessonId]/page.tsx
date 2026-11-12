@@ -65,7 +65,16 @@ async function LessonEditorContent({
         course={editorData.course}
         lesson={editorData.lesson}
         attachments={editorData.attachments as unknown as AttachmentItem[]}
-        revisions={editorData.revisions as unknown as LessonRevisionItem[]}
+        // The admin's decision note is `decisionNote` in the DB; map it explicitly (no cast) so it shows.
+        revisions={editorData.revisions.map((r): LessonRevisionItem => ({
+          id: r.id,
+          lessonId: r.lessonId,
+          authorId: r.authorId,
+          status: r.status,
+          note: r.note,
+          adminNote: r.decisionNote,
+          createdAt: r.createdAt,
+        }))}
         mode={editorData.mode}
         locale={locale}
         dict={dict}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { HeaderProps } from "../../contracts";
 import { Logo } from "./Logo";
+import { MobileMenu } from "./MobileMenu";
 
 export function Header({ dict, alternateHref, signInHref, locale, userSlot }: HeaderProps) {
   const otherLocaleLabel = locale === "ar" ? "English" : "العربية";
@@ -43,6 +44,18 @@ export function Header({ dict, alternateHref, signInHref, locale, userSlot }: He
 
         {/* Actions & Language */}
         <div className="flex items-center gap-2.5">
+          {/* Phones: the nav links live in a menu (they show inline from md). */}
+          <MobileMenu
+            locale={locale}
+            className="md:hidden"
+            items={[
+              { href: `/${locale}/universities`, label: dict.nav.universities },
+              { href: `/${locale}/tracks/qudurat`, label: dict.nav.qudurat },
+              { href: `/${locale}/tracks/tahsili`, label: dict.nav.tahsili },
+              { href: `/${locale}/about`, label: dict.footer.links.about },
+              { href: alternateHref, label: otherLocaleLabel },
+            ]}
+          />
           <Link
             href={alternateHref}
             className="flex items-center gap-1 rounded-full border border-purple-200 bg-white px-3 py-1.5 text-xs font-bold text-purple-900 no-underline shadow-2xs transition-colors hover:bg-purple-50"

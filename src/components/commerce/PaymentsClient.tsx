@@ -230,6 +230,24 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
                 </div>
               </div>
 
+              {/* Rejected receipts with the admin's reason (FR-074): the student must know what to fix. */}
+              {order.payments.some((p) => p.status === "rejected") && (
+                <div className="border-line border-b px-5 py-3">
+                  {order.payments
+                    .filter((p) => p.status === "rejected")
+                    .map((p) => (
+                      <p
+                        key={p.id}
+                        role="status"
+                        className="rounded-[var(--radius-control)] bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                      >
+                        <b>{locale === "ar" ? "الإيصال اترفض" : "Receipt rejected"}</b>
+                        {p.rejectReason ? `: ${p.rejectReason}` : ""}
+                      </p>
+                    ))}
+                </div>
+              )}
+
               {/* Installment Dues Table (if installments) */}
               {order.plan === "installments" && order.dues.length > 0 && (
                 <div className="p-5">

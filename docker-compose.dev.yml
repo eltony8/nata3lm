@@ -20,7 +20,8 @@ services:
     image: chrislusf/seaweedfs:3.80
     command: server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=256
     ports:
-      - "8333:8333"
+      # S3_PORT lets it run next to another local SeaweedFS (e.g. 8334); match S3_ENDPOINT in .env.local.
+      - "${S3_PORT:-8333}:8333"
     volumes:
       - s3data:/data
 volumes:
