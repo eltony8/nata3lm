@@ -11,6 +11,7 @@ import {
   resetThemeOverrides,
   saveThemeOverrides,
 } from "@/server/services/themes";
+import { DEFAULT_THEME } from "@/themes/registry";
 
 const db = createDb(process.env.DATABASE_URL!);
 const admin: Actor = { id: "test-admin", roles: ["super_admin"] };
@@ -36,7 +37,7 @@ afterAll(async () => {
 
 describe("themes service (real Postgres)", () => {
   it("falls back to the default theme when nothing is stored", async () => {
-    expect(await getActiveThemeState(db)).toEqual({ id: "bosla", overrides: null });
+    expect(await getActiveThemeState(db)).toEqual({ id: DEFAULT_THEME, overrides: null });
   });
 
   it("persists the active theme and overrides, and audits each change", async () => {
@@ -65,8 +66,8 @@ describe("themes service (real Postgres)", () => {
   it("ignores corrupt stored values instead of breaking pages", async () => {
     await db.insert(settings).values([
       { key: ACTIVE_THEME_KEY, value: "removed-theme" },
-      { key: overridesKey("bosla"), value: { primary: "javascript:alert(1)" } },
+      { key: overridesKey(DEFAULT_THEME), value: { primary: "javascript:alert(1)" } },
     ]);
-    expect(await getActiveThemeState(db)).toEqual({ id: "bosla", overrides: null });
+    expect(await getActiveThemeState(db)).toEqual({ id: DEFAULT_THEME, overrides: null });
   });
 });

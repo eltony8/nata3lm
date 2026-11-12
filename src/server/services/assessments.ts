@@ -10,6 +10,7 @@ import {
   files,
   questions,
   submissions,
+  users,
 } from "@/server/db/schema";
 import { can, ForbiddenError, type Actor } from "@/server/permissions";
 import { gradeAttempt, seededShuffle, validateQuestion, type QuestionType } from "@/lib/quiz";
@@ -439,6 +440,7 @@ export async function listCourseAssessments(db: Db, actor: Actor | null, courseI
       closesAt: a.closesAt,
       timeLimitSec: a.timeLimitSec,
       maxAttempts: a.maxAttempts,
+      window: windowState(a, new Date()),
       attemptsUsed: mine.length,
       best: mine.reduce<number | null>((b, t) => (t.score === null ? b : Math.max(b ?? 0, t.score)), null),
       submission: sub ? { submittedAt: sub.submittedAt, score: sub.score, graded: Boolean(sub.gradedAt) } : null,
@@ -547,9 +549,16 @@ export async function listSubmissionsToGrade(db: Db, actor: Actor | null) {
         maxScore: assessments.maxScore,
         courseId: assessments.courseId,
       },
+      studentName: users.name,
+      courseTitleAr: courses.titleAr,
+      courseTitleEn: courses.titleEn,
+      fileName: files.originalName,
     })
     .from(submissions)
     .innerJoin(assessments, eq(assessments.id, submissions.assessmentId))
+    .innerJoin(users, eq(users.id, submissions.userId))
+    .innerJoin(courses, eq(courses.id, assessments.courseId))
+    .leftJoin(files, eq(files.id, submissions.fileId))
     .where(and(isNull(submissions.gradedAt), courseIds ? inArray(assessments.courseId, courseIds) : undefined))
     .orderBy(asc(submissions.submittedAt))
     .limit(200);
@@ -570,4 +579,111 @@ export async function getSubmissionFileUrl(db: Db, actor: Actor | null, submissi
     .values({ actorId: actor.id, action: "submission.file_view", entity: "submissions", entityId: submissionId });
   const { signDownload } = await import("@/server/integrations/storage");
   return signDownload(file.bucketKey, { filename: file.originalName, inline: true });
+}
+
+/* ───────────── Screens (T-010) ───────────── */
+
+/**
+ * One assessment for its student page: settings (no questions), window state, the student's own
+ * attempts and assignment submission (with feedback once graded). Staff and admins can open it too.
+ */
+export async function getAssessmentOverview(db: Db, actor: Actor | null, assessmentId: string, now = new Date()) {
+  const a = await loadAssessment(db, assessmentId);
+  const viewer = await assertStudentAccess(db, actor, a);
+  const [course] = await db
+    .select({ id: courses.id, slug: courses.slug, titleAr: courses.titleAr, titleEn: courses.titleEn })
+    .from(courses)
+    .where(eq(courses.id, a.courseId));
+  const [{ n: questionCount }] = await db
+    .select({ n: count() })
+    .from(questions)
+    .where(eq(questions.assessmentId, a.id));
+  const mine = await db
+    .select({
+      id: attempts.id,
+      startedAt: attempts.startedAt,
+      deadlineAt: attempts.deadlineAt,
+      submittedAt: attempts.submittedAt,
+      score: attempts.score,
+      maxScore: attempts.maxScore,
+    })
+    .from(attempts)
+    .where(and(eq(attempts.assessmentId, a.id), eq(attempts.userId, viewer.id)))
+    .orderBy(desc(attempts.startedAt));
+  const [sub] = await db
+    .select({ s: submissions, fileName: files.originalName })
+    .from(submissions)
+    .leftJoin(files, eq(files.id, submissions.fileId))
+    .where(and(eq(submissions.assessmentId, a.id), eq(submissions.userId, viewer.id)));
+  const open = mine.find((t) => !t.submittedAt && (!t.deadlineAt || t.deadlineAt > now));
+  return {
+    assessment: {
+      id: a.id,
+      kind: a.kind,
+      titleAr: a.titleAr,
+      titleEn: a.titleEn,
+      instructionsAr: a.instructionsAr,
+      timeLimitSec: a.timeLimitSec,
+      maxAttempts: a.maxAttempts,
+      opensAt: a.opensAt,
+      closesAt: a.closesAt,
+      passBps: a.passBps,
+      maxScore: a.maxScore,
+      questionCount,
+    },
+    course,
+    window: windowState(a, now),
+    attempts: mine,
+    openAttemptId: open?.id ?? null,
+    attemptsLeft: a.maxAttempts === null ? null : Math.max(0, a.maxAttempts - mine.length),
+    submission: sub
+      ? {
+          id: sub.s.id,
+          text: sub.s.text,
+          fileName: sub.fileName,
+          submittedAt: sub.s.submittedAt,
+          score: sub.s.score,
+          feedback: sub.s.gradedAt ? sub.s.feedback : null,
+          graded: Boolean(sub.s.gradedAt),
+        }
+      : null,
+  };
+}
+
+/**
+ * The exam/quiz screen after a reload: the attempt's questions (no answers) and saved responses.
+ * `submitted: true` means the page should go to the results.
+ */
+export async function getAttemptForRunner(db: Db, actor: Actor | null, attemptId: string, now = new Date()) {
+  const t = await loadOwnAttempt(db, actor, attemptId);
+  const a = await loadAssessment(db, t.assessmentId);
+  const expired = Boolean(t.deadlineAt && t.deadlineAt <= now);
+  return {
+    attemptId: t.id,
+    submitted: Boolean(t.submittedAt) || expired,
+    assessment: { id: a.id, kind: a.kind, titleAr: a.titleAr, titleEn: a.titleEn, courseId: a.courseId },
+    deadlineAt: t.deadlineAt,
+    questions: t.submittedAt || expired ? [] : await studentQuestions(db, a.id, t.questionOrder),
+    responses: t.responses,
+  };
+}
+
+/** Every assessment of a course for its authors (drafts included), with question and pending counts. */
+export async function listAssessmentsForAuthor(db: Db, actor: Actor | null, courseId: string) {
+  await assertCanAuthor(db, actor, courseId);
+  const list = await db
+    .select()
+    .from(assessments)
+    .where(eq(assessments.courseId, courseId))
+    .orderBy(asc(assessments.createdAt));
+  const out = [];
+  for (const a of list) {
+    const [{ n }] = await db.select({ n: count() }).from(questions).where(eq(questions.assessmentId, a.id));
+    const [{ p }] = await db
+      .select({ p: count() })
+      .from(submissions)
+      .where(and(eq(submissions.assessmentId, a.id), isNull(submissions.gradedAt)));
+    out.push({ ...a, questionCount: n, ungraded: p });
+  }
+  return out;
 }

@@ -10,7 +10,13 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
     nav.push({
       href: `/${locale}/teach`,
       label: dict.teach.nav,
-      current: currentPath.startsWith(`/${locale}/teach`),
+      current: currentPath.startsWith(`/${locale}/teach`) && !currentPath.startsWith(`/${locale}/teach/grading`),
+    });
+    // T-010: grading queue for teachers, course assistants and admins.
+    nav.push({
+      href: `/${locale}/teach/grading`,
+      label: locale === "ar" ? "التصحيح" : "Grading",
+      current: currentPath.startsWith(`/${locale}/teach/grading`),
     });
   }
 

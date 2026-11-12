@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteLinks } from "@/lib/site-links";
@@ -9,6 +9,7 @@ import { loadPublicCourse } from "@/server/loaders/catalog";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import type { NavLink } from "@/themes/contracts";
+import { CourseAssessments } from "@/components/assessment/CourseAssessments";
 
 type PageParams = { locale: string; slug: string };
 
@@ -255,6 +256,10 @@ export default async function CourseLandingPage({ params }: { params: Promise<Pa
           </details>
         ))}
       </div>
+      {/* T-010: quizzes and assignments for enrolled students (reads the session). */}
+      <Suspense fallback={null}>
+        <CourseAssessments locale={locale} courseId={course.id} />
+      </Suspense>
     </section>
   );
 

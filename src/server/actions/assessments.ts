@@ -37,3 +37,6 @@ export const submitAssignmentAction = async (assessmentId: string, input: unknow
 /* Grading */
 export const gradeSubmissionAction = async (submissionId: string, input: unknown) =>
   run((a) => svc.gradeSubmission(db(), a, String(submissionId), input));
+/** Signed (10 min) link to a submission's file, for its student or the course's graders. */
+export const submissionFileUrlAction = async (submissionId: string) =>
+  run((a) => svc.getSubmissionFileUrl(db(), a, String(submissionId)));

@@ -73,6 +73,12 @@ async function CourseEditorContent({
     { id: "details", label: dict.teach.tabDetails, href: `/${locale}/teach/courses/${courseId}?tab=details` },
     { id: "structure", label: dict.teach.tabStructure, href: `/${locale}/teach/courses/${courseId}?tab=structure` },
     { id: "review", label: dict.teach.tabReview, href: `/${locale}/teach/courses/${courseId}?tab=review` },
+    // T-010: quizzes, exams and assignments live on their own route.
+    {
+      id: "assessments",
+      label: locale === "ar" ? "الاختبارات" : "Assessments",
+      href: `/${locale}/teach/courses/${courseId}/assessments`,
+    },
   ];
 
   return (
