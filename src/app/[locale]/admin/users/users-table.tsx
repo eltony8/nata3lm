@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DeleteAccount } from "@/components/account/DeleteAccount";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { adminResetDevices, adminSetRole, adminSetStatus } from "@/server/actions/admin-users";
 import { roles, type Role } from "@/server/permissions";
@@ -275,6 +276,19 @@ export function UsersTable({
                           >
                             {editingRolesUserId === user.id ? dict.admin.cancel : dict.admin.editRoles}
                           </button>
+                        )}
+                        {/* T-015: super admin deletes an account (RULE-019); hidden for already-deleted rows. */}
+                        {isSuperAdmin && !user.email.endsWith("@deleted.invalid") && (
+                          <DeleteAccount
+                            locale={locale}
+                            email={user.email}
+                            userId={user.id}
+                            mode="admin"
+                            onDone={() => {
+                              setUsers((prev) => prev.filter((u) => u.id !== user.id));
+                              router.refresh();
+                            }}
+                          />
                         )}
                       </div>
                     </td>

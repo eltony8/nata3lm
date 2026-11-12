@@ -116,7 +116,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
       </aside>
 
       {/* Main App Container */}
-      <div className="flex flex-1 flex-col lg:ps-64">
+      <div className="flex min-w-0 flex-1 flex-col lg:ps-64">
         {/* Top Header Bar from LearnX screenshot */}
         <header className="sticky top-0 z-30 border-b border-purple-100 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
@@ -181,7 +181,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
         </header>
 
         {/* Content Area */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

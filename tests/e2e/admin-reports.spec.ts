@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getLatestEmailLink, toRelativeUrl } from "./support/mailbox";
 import { courseIdBySlug, makeCourseTeacher } from "./support/assessments-db";
-import { addMarketerCode, grantRole, restoreConsoleTheme } from "./support/admin-db";
+import { addMarketerCode, grantRole, restoreTheme, snapshotTheme } from "./support/admin-db";
 
 /** T-014: admin dashboard, reports, audit log, Theme Studio, teacher and marketer dashboards. */
 
@@ -104,13 +104,21 @@ test.describe("Admin reports and dashboards (T-014)", () => {
     const admin = makeUser("themer");
     await signUp(page, admin);
     await grantRole(admin.email, "super_admin");
+    // Put back exactly the owner's theme at the end, whatever it is.
+    const saved = await snapshotTheme();
     try {
+      // Which theme the site uses now (whatever the owner picked).
+      await page.goto("/ar");
+      const original = await page.evaluate(() => document.documentElement.dataset.theme);
+      const themeNow = () => page.reload().then(() => page.evaluate(() => document.documentElement.dataset.theme));
+
       await page.goto("/ar/admin/themes");
-      const consoleCard = page.locator("li", { has: page.getByText("شغال دلوقتي") });
-      await consoleCard.getByRole("button", { name: "خصّص" }).click();
-      await consoleCard.getByLabel("اللون الأساسي").fill("#123456");
-      await consoleCard.getByRole("button", { name: "احفظ" }).click();
-      await expect(consoleCard.getByText("اتحفظ. ظهر لكل الزوار.")).toBeVisible();
+      const activeCard = page.locator("li", { has: page.getByText("شغال دلوقتي") });
+      const activeName = (await activeCard.getByRole("heading").innerText()).replace("شغال دلوقتي", "").trim();
+      await activeCard.getByRole("button", { name: "خصّص" }).click();
+      await activeCard.getByLabel("اللون الأساسي").fill("#123456");
+      await activeCard.getByRole("button", { name: "احفظ" }).click();
+      await expect(activeCard.getByText("اتحفظ. ظهر لكل الزوار.")).toBeVisible();
 
       await page.goto("/ar");
       await expect
@@ -128,30 +136,21 @@ test.describe("Admin reports and dashboards (T-014)", () => {
         .poll(() => page.evaluate(() => document.documentElement.getAttribute("style") ?? ""), { timeout: 15_000 })
         .not.toContain("#123456");
 
-      // Activate another theme, check the site follows, then back to Console.
+      // Activate another theme, check the site follows, then back to the original one.
       await page.goto("/ar/admin/themes");
       const other = page.locator("li", { has: page.getByRole("button", { name: "فعّله" }) }).first();
       page.once("dialog", (d) => d.accept());
       await other.getByRole("button", { name: "فعّله" }).click();
-      await expect(page.locator("li", { has: page.getByText("شغال دلوقتي") })).not.toContainText("Console");
       await page.goto("/ar");
-      await expect
-        .poll(() => page.reload().then(() => page.evaluate(() => document.documentElement.dataset.theme)), {
-          timeout: 20_000,
-        })
-        .not.toBe("console");
+      await expect.poll(themeNow, { timeout: 20_000 }).not.toBe(original);
       await page.goto("/ar/admin/themes");
-      const consoleAgain = page.locator("li", { hasText: /Console|كونسول/ }).first();
+      const back = page.locator("li", { has: page.getByRole("heading", { name: activeName }) });
       page.once("dialog", (d) => d.accept());
-      await consoleAgain.getByRole("button", { name: "فعّله" }).click();
+      await back.getByRole("button", { name: "فعّله" }).click();
       await page.goto("/ar");
-      await expect
-        .poll(() => page.reload().then(() => page.evaluate(() => document.documentElement.dataset.theme)), {
-          timeout: 20_000,
-        })
-        .toBe("console");
+      await expect.poll(themeNow, { timeout: 20_000 }).toBe(original);
     } finally {
-      await restoreConsoleTheme();
+      await restoreTheme(saved);
     }
   });
 

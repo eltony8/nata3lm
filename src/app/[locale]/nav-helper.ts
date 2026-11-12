@@ -80,5 +80,12 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
       current: currentPath.startsWith(`/${locale}/app/marketing`),
     });
 
+  // T-015: account page (profile links and "delete my account").
+  nav.push({
+    href: `/${locale}/app/account`,
+    label: locale === "ar" ? "حسابي" : "My account",
+    current: currentPath.startsWith(`/${locale}/app/account`),
+  });
+
   return { nav, isAdmin: canEnterAdmin(user) };
 }

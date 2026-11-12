@@ -25,10 +25,14 @@ export const addMarketerCode = (userId: string, code: string) =>
       sql`insert into marketer_codes (user_id, code, commission_bps, student_discount_bps) values (${userId}, ${code}, 1000, 500) on conflict do nothing`,
   );
 
-/** Puts the live theme back to Console with no overrides (the Theme Studio test changes it). */
-export const restoreConsoleTheme = () =>
+/** The live theme settings (active theme + overrides), to put back after a test that changes them. */
+export const snapshotTheme = () =>
+  withSql((sql) => sql<{ key: string; value: unknown }[]>`select key, value from settings where key like 'theme.%'`);
+
+/** Restores exactly what `snapshotTheme` saw (whatever theme the owner had active). */
+export const restoreTheme = (rows: { key: string; value: unknown }[]) =>
   withSql(async (sql) => {
-    await sql`insert into settings (key, value, updated_by) values ('theme.active', '"console"'::jsonb, 'e2e')
-              on conflict (key) do update set value = excluded.value`;
-    await sql`delete from settings where key = 'theme.overrides.console'`;
+    await sql`delete from settings where key like 'theme.%'`;
+    for (const r of rows)
+      await sql`insert into settings (key, value, updated_by) values (${r.key}, ${sql.json(r.value as never)}, 'e2e-restore')`;
   });
