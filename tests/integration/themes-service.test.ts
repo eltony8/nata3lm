@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, settings } from "@/server/db/schema";
@@ -21,9 +21,16 @@ async function clean() {
   await db.delete(auditLog).where(like(auditLog.actorId, "test-%"));
 }
 
+// The suite shares the dev database: keep the real theme settings and put them back afterwards,
+// or every test run would silently switch the live site back to the default theme.
+let saved: (typeof settings.$inferSelect)[] = [];
+beforeAll(async () => {
+  saved = await db.select().from(settings).where(like(settings.key, "theme.%"));
+});
 beforeEach(clean);
 afterAll(async () => {
   await clean();
+  if (saved.length) await db.insert(settings).values(saved);
   await db.$client.end();
 });
 
