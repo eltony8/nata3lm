@@ -22,10 +22,13 @@ export function LessonOutline({
   units,
   courseSlug,
   locale,
+  done = [],
 }: {
   units: OutlineUnit[];
   courseSlug: string;
   locale: string;
+  /** T-013: ids of lessons the viewer completed (shows a tick). */
+  done?: string[];
 }) {
   return (
     <div className="space-y-4">
@@ -57,7 +60,12 @@ export function LessonOutline({
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <span>{lesson.locked ? "🔒" : lesson.current ? "▶" : "📄"}</span>
+                      <span aria-hidden={!done.includes(lesson.id) || undefined}>
+                        {lesson.locked ? "🔒" : lesson.current ? "▶" : done.includes(lesson.id) ? "✅" : "📄"}
+                      </span>
+                      {done.includes(lesson.id) && (
+                        <span className="sr-only">{locale === "ar" ? "خلّصته" : "Done"}</span>
+                      )}
                       <span className="truncate">{title}</span>
                     </div>
 

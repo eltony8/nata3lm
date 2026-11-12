@@ -52,6 +52,12 @@ async function Content({ locale }: { locale: Locale }) {
     },
     { href: a("/audit"), ar: "سجل التعديلات", en: "Audit log", show: can(user, "audit.view") },
     { href: a("/themes"), ar: "الثيمات (Theme Studio)", en: "Theme Studio", show: can(user, "theme.manage") },
+    {
+      href: a("/broadcast"),
+      ar: "إعلان للطلاب",
+      en: "Send an announcement",
+      show: can(user, "notifications.broadcast"),
+    },
     { href: a("/users"), ar: "المستخدمين", en: "Users", show: true },
     { href: a("/courses"), ar: "الكورسات", en: "Courses", show: true },
   ].filter((l) => l.show);

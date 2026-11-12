@@ -10,6 +10,9 @@ import { loadLessonPlayer } from "@/server/loaders/lessons";
 import { BlockRenderer } from "@/components/lesson/BlockRenderer";
 import { AttachmentsList } from "@/components/lesson/AttachmentsList";
 import { LessonOutline } from "@/components/lesson/LessonOutline";
+import { LessonEngagement } from "@/components/engagement/LessonEngagement";
+import { getCurrentUser } from "@/server/auth/session";
+import { loadCourseProgress } from "@/server/loaders/engagement";
 
 type Props = {
   params: Promise<{ locale: string; course: string; lesson: string }>;
@@ -112,6 +115,11 @@ async function LessonPlayerContent({
 
   const courseTitle = locale === "ar" ? course.titleAr : course.titleEn;
   const lessonTitle = locale === "ar" ? lesson.titleAr : lesson.titleEn;
+  // T-013: ticks on completed lessons in the outline (signed-in viewers).
+  const viewer = await getCurrentUser();
+  const done = viewer
+    ? (await loadCourseProgress(viewer, course.id)).lessons.filter((l) => l.completed).map((l) => l.lessonId)
+    : [];
 
   return (
     <LessonLayout
@@ -122,7 +130,7 @@ async function LessonPlayerContent({
       nextHref={next ? `/${locale}/learn/${courseSlug}/${next.slug}` : null}
       prevLocked={prev?.locked}
       nextLocked={next?.locked}
-      outline={<LessonOutline units={outline} courseSlug={courseSlug} locale={locale} />}
+      outline={<LessonOutline units={outline} courseSlug={courseSlug} locale={locale} done={done} />}
     >
       <article className="space-y-6">
         {/* Video Player */}
@@ -181,6 +189,19 @@ async function LessonPlayerContent({
           </div>
         )}
       </article>
+
+      {/* T-013: progress, favorite and the lesson's Q&A (reads the session). */}
+      <div className="mt-8">
+        <Suspense fallback={null}>
+          <LessonEngagement
+            locale={locale}
+            lessonId={lesson.id}
+            courseId={course.id}
+            signInHref={signInHref}
+            courseHref={courseHref}
+          />
+        </Suspense>
+      </div>
     </LessonLayout>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { AppShellProps } from "../../contracts";
 import { Logo } from "./Logo";
+import { NotificationBell } from "@/components/engagement/NotificationBell";
 import { SignOutButton } from "./SignOutButton";
 
 export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShellProps) {
@@ -22,6 +23,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
           </Link>
 
           <div className="flex items-center gap-3">
+            <NotificationBell locale={locale} />
             <div className="hidden text-end sm:block">
               <span className="text-ink block text-sm font-bold">{user.name}</span>
               <span className="text-muted block text-xs">{user.email}</span>
