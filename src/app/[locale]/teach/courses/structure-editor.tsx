@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -633,6 +634,12 @@ export function StructureEditor({
                               >
                                 ↓
                               </button>
+                              <Link
+                                href={`/${locale}/teach/courses/${courseId}/lessons/${lesson.id}`}
+                                className="bg-primary-soft text-primary hover:bg-primary hover:text-primary-ink inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] px-3 text-xs font-bold no-underline transition-colors"
+                              >
+                                {locale === "ar" ? "محتوى الدرس" : "Edit Content"}
+                              </Link>
                               <button
                                 type="button"
                                 onClick={() => {
