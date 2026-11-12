@@ -6,10 +6,12 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteLinks } from "@/lib/site-links";
 import { loadPublicCourse } from "@/server/loaders/catalog";
+import { loadCourseProducts } from "@/server/loaders/commerce";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import type { NavLink } from "@/themes/contracts";
 import { CourseAssessments } from "@/components/assessment/CourseAssessments";
+import { PriceBox } from "@/components/commerce/PriceBox";
 
 type PageParams = { locale: string; slug: string };
 
@@ -35,6 +37,8 @@ export default async function CourseLandingPage({ params }: { params: Promise<Pa
   const [data, dict, theme] = await Promise.all([loadPublicCourse(slug), getDictionary(locale), getActiveTheme()]);
 
   if (!data) notFound();
+
+  const products = await loadCourseProducts(data.course.id);
 
   const { Header, CourseLanding, Footer } = await loadSlots(theme.id);
   const base = { locale, dict, options: theme.options };
@@ -263,24 +267,7 @@ export default async function CourseLandingPage({ params }: { params: Promise<Pa
     </section>
   );
 
-  const ctaNode = (
-    <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6 shadow-xs">
-      <div className="mb-4 flex items-center justify-between">
-        <span className="text-ink font-display text-lg font-bold">{dict.catalog.enrollmentTitle}</span>
-        <span className="border-line bg-surface-2 text-muted rounded-[var(--radius-control)] border px-2.5 py-0.5 text-xs font-bold">
-          {dict.catalog.enrollmentComingSoon}
-        </span>
-      </div>
-      <p className="text-muted mb-6 text-sm leading-relaxed">{dict.catalog.enrollmentPlaceholder}</p>
-      <button
-        type="button"
-        disabled
-        className="border-line bg-surface-2 text-muted w-full cursor-not-allowed rounded-[var(--radius-control)] border px-4 py-3 text-center text-sm font-bold opacity-75"
-      >
-        {dict.catalog.enrollmentPlaceholder}
-      </button>
-    </div>
-  );
+  const ctaNode = <PriceBox products={products} locale={locale} dict={dict} />;
 
   return (
     <>

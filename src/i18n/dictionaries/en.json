@@ -27,24 +27,52 @@
     "pathTitle": "Your path in a subject",
     "pathExample": "Example subject path",
     "steps": [
-      { "title": "Watch the explanation", "note": "A short video for each part" },
-      { "title": "Read and try it yourself", "note": "Moving diagrams and runnable code", "current": true },
-      { "title": "Test yourself", "note": "Exam-style questions, graded instantly" }
+      {
+        "title": "Watch the explanation",
+        "note": "A short video for each part"
+      },
+      {
+        "title": "Read and try it yourself",
+        "note": "Moving diagrams and runnable code",
+        "current": true
+      },
+      {
+        "title": "Test yourself",
+        "note": "Exam-style questions, graded instantly"
+      }
     ],
     "youAreHere": "You are here"
   },
   "tracks": {
     "title": "Choose your track",
     "items": [
-      { "id": "university", "title": "University", "text": "Your university → campus → subject" },
-      { "id": "qudurat", "title": "Qudurat", "text": "Quantitative and verbal · mock exams" },
-      { "id": "tahsili", "title": "Tahsili", "text": "Math, physics, chemistry and biology" }
+      {
+        "id": "university",
+        "title": "University",
+        "text": "Your university → campus → subject"
+      },
+      {
+        "id": "qudurat",
+        "title": "Qudurat",
+        "text": "Quantitative and verbal · mock exams"
+      },
+      {
+        "id": "tahsili",
+        "title": "Tahsili",
+        "text": "Math, physics, chemistry and biology"
+      }
     ]
   },
   "footer": {
     "tagline": "Clear explanations of your lectures, and practice for your exam.",
     "rights": "All rights reserved",
-    "links": { "about": "About", "faq": "FAQ", "terms": "Terms", "privacy": "Privacy", "refund": "Refund policy" }
+    "links": {
+      "about": "About",
+      "faq": "FAQ",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "refund": "Refund policy"
+    }
   },
   "info": {
     "toc": "On this page",
@@ -281,7 +309,79 @@
     "noUsersFound": "No users match your search.",
     "prev": "Previous",
     "next": "Next",
-    "pageInfo": "Page {page} of {total}"
+    "pageInfo": "Page {page} of {total}",
+    "payments": {
+      "title": "Review Payments & Receipts",
+      "pendingTab": "Pending review",
+      "approvedTab": "Approved",
+      "rejectedTab": "Rejected",
+      "empty": "No payments found.",
+      "student": "Student",
+      "product": "Product",
+      "plan": "Plan",
+      "amount": "Amount",
+      "date": "Date",
+      "receipt": "Receipt",
+      "actions": "Actions",
+      "approve": "Approve & activate",
+      "reject": "Reject",
+      "rejectDialogTitle": "Reject receipt",
+      "rejectReasonLabel": "Rejection reason (shown to student)",
+      "rejectReasonPlaceholder": "Explain why the receipt was rejected...",
+      "confirmReject": "Confirm rejection",
+      "cancel": "Cancel"
+    },
+    "products": {
+      "title": "Manage Products & Prices",
+      "addProduct": "Add new product",
+      "type": "Product type",
+      "titleAr": "Title (Arabic)",
+      "titleEn": "Title (English)",
+      "priceSar": "Price (SAR)",
+      "oldPriceSar": "Old price (SAR - optional)",
+      "selectCourses": "Associated courses",
+      "installmentsAllowed": "Allow installments",
+      "installmentDates": "Installment dates (2 to 3 dates)",
+      "active": "Active for purchase",
+      "save": "Save product",
+      "edit": "Edit"
+    },
+    "codes": {
+      "title": "Activation Codes",
+      "generateButton": "Generate new codes",
+      "count": "Count",
+      "expiry": "Expiry date (optional)",
+      "note": "Batch note",
+      "downloadCsv": "Download CSV",
+      "warning": "Important: These codes will not be displayed again! Download and save the CSV now.",
+      "batchesList": "Generated code batches",
+      "redeemed": "Redeemed"
+    },
+    "settings": {
+      "title": "Platform & Commerce Settings",
+      "bankSection": "Bank account details",
+      "bankNameAr": "Bank name (AR)",
+      "bankNameEn": "Bank name (EN)",
+      "accountName": "Account holder name",
+      "iban": "Saudi IBAN",
+      "policySection": "Installments & Refund policies",
+      "installmentGraceDays": "Installment grace days",
+      "termGraceDays": "Term grace days",
+      "refundWindowDays": "Refund window (days)",
+      "refundMaxConsumption": "Max consumption for refund (bps)",
+      "deviceLimit": "Device limit per user",
+      "save": "Save settings",
+      "saveSuccess": "Settings saved successfully!"
+    },
+    "manualActivate": {
+      "title": "Manual Student Activation",
+      "description": "Manually grant student access without online payment.",
+      "userSearch": "Search student (email)",
+      "productSelect": "Select product",
+      "reason": "Reason for manual activation",
+      "submit": "Activate student now",
+      "success": "Student activated successfully. Order ID: "
+    }
   },
   "errors": {
     "unauthenticated": "You must be signed in to perform this action.",
@@ -298,6 +398,28 @@
       "invalid_reference": "The specified university, branch, or track reference is invalid.",
       "invalid_order": "The ordering of units or lessons is invalid.",
       "not_a_teacher": "The selected user does not hold the platform teacher role."
+    },
+    "commerce": {
+      "not_found": "Product or order not found.",
+      "inactive": "This product is currently inactive.",
+      "already_enrolled": "You are already enrolled in this course or bundle!",
+      "invalid_plan": "The selected payment plan is invalid for this product.",
+      "no_installments_left": "No installments remaining for this product.",
+      "wrong_due": "Invalid installment due.",
+      "wrong_status": "Status does not allow this action.",
+      "receipt_invalid": "The receipt file is invalid or corrupted.",
+      "code_invalid": "Invalid activation code. Please check and try again.",
+      "code_used": "This activation code has already been used.",
+      "code_expired": "This activation code has expired.",
+      "rate_limited": "Too many attempts. Please try again later.",
+      "term_missing": "The selected course lacks a term end date.",
+      "invalid_items": "Invalid product items."
+    },
+    "upload": {
+      "type": "Unsupported file type. Please upload a PNG, JPG, WebP or PDF.",
+      "size": "File size exceeds the 5 MB limit.",
+      "missing": "Uploaded file not found.",
+      "mismatch": "Uploaded file size mismatch."
     }
   },
   "teach": {
@@ -406,5 +528,69 @@
     "breadcrumbsLabel": "Breadcrumbs",
     "home": "Home"
   },
-  "notFound": { "title": "This page doesn't exist", "back": "Back to home" }
+  "notFound": {
+    "title": "This page doesn't exist",
+    "back": "Back to home"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "planTitle": "Choose payment plan",
+    "planFull": "Full payment",
+    "planInstallments": "Installments",
+    "summaryTitle": "Order summary",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "scheduleTitle": "Installment schedule",
+    "seq": "Installment",
+    "dueNow": "Due now",
+    "dueDate": "Due date",
+    "amount": "Amount",
+    "bankDetailsTitle": "Bank transfer details",
+    "bankName": "Bank name",
+    "accountName": "Account name",
+    "iban": "IBAN",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "uploadReceiptTitle": "Upload payment receipt",
+    "uploadPrompt": "Upload receipt image or PDF (max 5 MB)",
+    "uploading": "Uploading...",
+    "fileReady": "File ready",
+    "submitPayment": "Submit payment & receipt",
+    "underReviewTitle": "Your request is under review!",
+    "underReviewDesc": "Receipt received successfully. Our team will verify it and activate your course shortly.",
+    "myOrdersButton": "View my orders",
+    "haveCode": "Have an activation code?",
+    "redeemHere": "Redeem here"
+  },
+  "payments": {
+    "title": "My Payments & Orders",
+    "noOrders": "You do not have any orders or subscriptions yet.",
+    "orderNumber": "Order #",
+    "status": "Status",
+    "statusPending": "Pending review",
+    "statusPaid": "Paid in full",
+    "statusPartiallyPaid": "Partially paid",
+    "statusCancelled": "Cancelled",
+    "statusRefunded": "Refunded",
+    "duesTitle": "Installment dues",
+    "dueStatusUpcoming": "Upcoming",
+    "dueStatusDue": "Due",
+    "dueStatusOverdue": "Overdue",
+    "dueStatusPaid": "Paid",
+    "dueStatusWaived": "Waived",
+    "payDue": "Pay installment",
+    "viewReceipt": "View receipt",
+    "rejectReasonAlert": "This receipt was rejected: "
+  },
+  "redeem": {
+    "title": "Redeem Activation Code",
+    "description": "Enter your code to instantly activate your course.",
+    "placeholder": "e.g. ABCD-1234-EFGH",
+    "submit": "Redeem code",
+    "redeeming": "Redeeming...",
+    "successTitle": "Code redeemed successfully!",
+    "successDesc": "Your enrollment is active. You can now start learning.",
+    "goToCourse": "Go to course"
+  }
 }

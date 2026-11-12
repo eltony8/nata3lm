@@ -22,6 +22,16 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
 
   nav.push(
     {
+      href: `/${locale}/app/payments`,
+      label: dict.payments.title,
+      current: currentPath === `/${locale}/app/payments`,
+    },
+    {
+      href: `/${locale}/app/redeem`,
+      label: dict.redeem.title,
+      current: currentPath === `/${locale}/app/redeem`,
+    },
+    {
       href: `/${locale}/app/onboarding`,
       label: dict.app.nav.onboarding,
       current: currentPath === `/${locale}/app/onboarding`,

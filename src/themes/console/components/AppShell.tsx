@@ -85,6 +85,46 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                     <span>{adminReviews}</span>
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/payments`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{dict.admin.payments.title}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/products`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{dict.admin.products.title}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/codes`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{dict.admin.codes.title}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/activate`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{dict.admin.manualActivate.title}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={`/${locale}/admin/settings`}
+                    className="flex min-h-[40px] items-center gap-3 rounded-full px-4 text-xs font-bold text-purple-100 no-underline hover:bg-white/10"
+                  >
+                    <span>{dict.admin.settings.title}</span>
+                  </Link>
+                </li>
               </ul>
             </div>
           )}
