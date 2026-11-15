@@ -78,8 +78,8 @@ test.describe("Catalog", () => {
     const arrayLesson = page.locator("li").filter({ hasText: "المصفوفات" });
     await expect(arrayLesson.getByText("مجاني")).toBeVisible();
 
-    // CTA placeholder
-    await expect(page.getByText("الاشتراك والأسعار هتظهر هنا قريبًا").first()).toBeVisible();
+    // Subscription box (prices since T-009)
+    await expect(page.getByRole("heading", { name: "الاشتراك في المادة" }).first()).toBeVisible();
 
     await expectNoHorizontalScroll(page);
     expect(errors).toEqual([]);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signOut as sharedSignOut } from "./support/ui";
 import postgres from "postgres";
 import { getLatestEmailLink, toRelativeUrl } from "./support/mailbox";
 
@@ -64,11 +65,7 @@ async function signIn(page: Page, email: string, password = "Password123!") {
 }
 
 async function signOut(page: Page) {
-  const btn = page.getByRole("button", { name: "تسجيل خروج" });
-  await expect(btn).toBeVisible();
-  await page.waitForTimeout(300);
-  await btn.click();
-  await expect(page).toHaveURL(/\/ar\/?$/);
+  await sharedSignOut(page);
 }
 
 test.describe("Course Management & Admin E2E", () => {

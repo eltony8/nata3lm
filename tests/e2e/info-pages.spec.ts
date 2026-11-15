@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { englishLink } from "./support/ui";
 import { getInfoContent, type InfoPageId } from "@/content/pages";
 import type { Locale } from "@/i18n/config";
 
@@ -81,7 +82,7 @@ test("from /ar/terms, the language switch goes to /en/terms", async ({ page, isM
     await page.getByLabel("افتح القائمة").click();
     await page.getByRole("link", { name: "English" }).last().click();
   } else {
-    await page.getByRole("link", { name: "Switch to English" }).click();
+    await englishLink(page).click();
   }
 
   await expect(page).toHaveURL(/\/en\/terms$/);

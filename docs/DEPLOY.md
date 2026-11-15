@@ -84,3 +84,17 @@ In the Bunny Stream dashboard (once, when the library is created):
 5. **Player → disable the download button** (and "Share").
 
 Upload paid lessons to Bunny only. YouTube/Drive are fine for free previews.
+
+## Ghaymah: exact steps (prepared 2026-11-15)
+
+Everything is ready in the repo; creating the paid resources needs the owner's approval in the Claude Code session (the database and app are billed to the card on file, about $5–10/month at this size).
+
+1. **Database:** managed PostgreSQL 17, name `nata3lm-db`, database `nata3lm`. Copy its DSN.
+2. **Bucket:** `nata3lm-files` (Ghaymah limit: up to 1 GB per bucket; make a second one for backups later). Keep the access key/secret.
+3. **Secrets:** `DATABASE_URL` (the DSN), `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `S3_SECRET_KEY`.
+4. **App** (`deploy_from_source`, strategy `dockerfile`, port `8080`, health path `/api/health`, 1 vCPU / 1 GB):
+   env `BETTER_AUTH_URL=<the app's public URL>`, `SUPER_ADMIN_EMAILS=<owner email>`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `AUTH_REQUIRE_EMAIL_VERIFICATION=false` (until Resend is set), plus Bunny/VAPID/Moyasar when ready. The default image stage runs `pnpm db:migrate` and then the site.
+   Exclude from the upload: `node_modules`, `.next`, `test-results*`, `.env*`, `docs/screenshots`.
+5. **Worker:** a second app from the same source and env with start command `pnpm worker` (installments, exam auto-submit, notifications).
+6. Once: `pnpm db:seed` against the production DSN (universities, tracks). Never the demo seeds.
+7. Sign up with the owner email → super admin. Then `/admin/site` (WhatsApp, links), `/admin/settings` (bank details), `/admin/loyalty`, and the Bunny dashboard settings above.

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signOut } from "./support/ui";
 import { getLatestEmailLink, grantSuperAdmin, toRelativeUrl } from "./support/mailbox";
 
 function collectConsoleErrors(page: Page) {
@@ -96,8 +97,7 @@ test.describe("Auth & Account UI E2E", () => {
     await expect(page.getByText("موادك الدراسية")).toBeVisible();
 
     // 4. Sign out
-    await page.getByRole("button", { name: "تسجيل خروج" }).click();
-    await expect(page).toHaveURL(/\/ar$/);
+    await signOut(page);
 
     // 5. Sign in
     await page.goto("/ar/auth/sign-in");
@@ -115,8 +115,7 @@ test.describe("Auth & Account UI E2E", () => {
     await registerAndVerifyUser(page, user);
 
     // Sign out
-    await page.getByRole("button", { name: "تسجيل خروج" }).click();
-    await expect(page).toHaveURL(/\/ar$/);
+    await signOut(page);
 
     // Navigate to protected route /ar/app while signed out
     await page.goto("/ar/app");
@@ -182,8 +181,7 @@ test.describe("Auth & Account UI E2E", () => {
     await registerAndVerifyUser(page, user);
 
     // Sign out
-    await page.getByRole("button", { name: "تسجيل خروج" }).click();
-    await expect(page).toHaveURL(/\/ar$/);
+    await signOut(page);
 
     // Request reset
     await page.goto("/ar/auth/forgot-password");

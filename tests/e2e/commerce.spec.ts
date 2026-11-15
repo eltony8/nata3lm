@@ -146,7 +146,8 @@ test.describe("Commerce UI (T-009)", () => {
     await expect(adminPage.getByText(student.email)).toBeVisible();
 
     // Admin rejects with reason
-    await adminPage.getByRole("button", { name: "رفض" }).first().click();
+    // The inbox is shared with earlier runs: act on this student's row.
+    await adminPage.locator("tr", { hasText: student.email }).getByRole("button", { name: "رفض" }).first().click();
     await adminPage.locator("textarea#reason").fill("صورة الإيصال غير واضحة يرجى إعادة الرفع");
     await adminPage.getByRole("button", { name: "تأكيد الرفض" }).click();
 

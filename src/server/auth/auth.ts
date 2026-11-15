@@ -11,6 +11,8 @@ import { sendEmail } from "@/server/integrations/email";
 import { deviceLimitApplies } from "@/server/permissions";
 import { assignInitialRoles, countActiveSessions, getUserRoles } from "@/server/services/users";
 import { getSetting } from "@/server/services/settings";
+
+const requireVerification = process.env.AUTH_REQUIRE_EMAIL_VERIFICATION !== "false";
 import { authEmail } from "./emails";
 
 /** Error codes the UI translates (see dictionaries → auth.errors). */
@@ -65,7 +67,9 @@ export function createAuth(database: Db, options: { nextJs?: boolean } = { nextJ
     },
     emailAndPassword: {
       enabled: true,
-      requireEmailVerification: true,
+      // On by default. AUTH_REQUIRE_EMAIL_VERIFICATION=false lets a first deploy run before an email
+      // provider (Resend) is set up; turn it back on once RESEND_API_KEY is configured.
+      requireEmailVerification: requireVerification,
       minPasswordLength: 8,
       maxPasswordLength: 128,
       resetPasswordTokenExpiresIn: 60 * 60,
@@ -75,8 +79,8 @@ export function createAuth(database: Db, options: { nextJs?: boolean } = { nextJ
       },
     },
     emailVerification: {
-      sendOnSignUp: true,
-      sendOnSignIn: true,
+      sendOnSignUp: requireVerification,
+      sendOnSignIn: requireVerification,
       autoSignInAfterVerification: true,
       expiresIn: 60 * 60 * 24,
       sendVerificationEmail: async ({ user, url }) => {

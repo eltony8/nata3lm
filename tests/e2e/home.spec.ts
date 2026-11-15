@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { englishLink, THEME_IDS } from "./support/ui";
 
 function collectConsoleErrors(page: Page) {
   const errors: string[] = [];
@@ -38,7 +39,7 @@ test("Arabic home renders RTL with the active theme", async ({ page }) => {
   const html = page.locator("html");
   await expect(html).toHaveAttribute("dir", "rtl");
   await expect(html).toHaveAttribute("lang", "ar");
-  await expect(html).toHaveAttribute("data-theme", "console");
+  await expect(html).toHaveAttribute("data-theme", THEME_IDS);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("اعرف إنت فين في المادة");
   await expect(page.getByRole("link", { name: "سجّل دخول" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "اختار مسارك" })).toBeVisible();
@@ -53,7 +54,7 @@ test("English home renders LTR and the language switch works", async ({ page, is
     await page.getByLabel("افتح القائمة").click();
     await page.getByRole("link", { name: "English" }).last().click();
   } else {
-    await page.getByRole("link", { name: "Switch to English" }).click();
+    await englishLink(page).click();
   }
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
