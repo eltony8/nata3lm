@@ -1,6 +1,6 @@
-import { and, eq, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
-import { auditLog, enrollments, installmentDues, orders, products, users } from "@/server/db/schema";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import { installmentsRepository as repo } from "@/server/repositories/installments.repository";
 import { getSetting } from "./settings.service";
 import { onEnrollmentLocked, onInstallmentReminder } from "./notify-events.service";
 
@@ -18,77 +18,34 @@ export async function runInstallmentsJob(db: Db, now = new Date()): Promise<Inst
   const result: InstallmentJobResult = { reminded3d: 0, reminded1d: 0, markedDue: 0, locked: 0 };
 
   // 1) Reminders (only for orders still being paid).
-  for (const [days, column, key] of [
-    [3, installmentDues.reminded3dAt, "reminded3d"],
-    [1, installmentDues.reminded1dAt, "reminded1d"],
+  for (const [days, step, key] of [
+    [3, "3d", "reminded3d"],
+    [1, "1d", "reminded1d"],
   ] as const) {
-    const rows = await db
-      .select({ due: installmentDues, user: users, product: products })
-      .from(installmentDues)
-      .innerJoin(orders, eq(orders.id, installmentDues.orderId))
-      .innerJoin(users, eq(users.id, orders.userId))
-      .innerJoin(products, eq(products.id, orders.productId))
-      .where(
-        and(
-          eq(installmentDues.status, "upcoming"),
-          eq(orders.status, "partially_paid"),
-          isNull(column),
-          lte(installmentDues.dueAt, new Date(now.getTime() + days * DAY)),
-        ),
-      );
+    const rows = await repo.toRemind(db, step, new Date(now.getTime() + days * DAY));
     for (const { due, user, product } of rows) {
       // Claim first so a parallel run can't send twice.
-      const claimed = await db
-        .update(installmentDues)
-        .set(key === "reminded3d" ? { reminded3dAt: now } : { reminded1dAt: now })
-        .where(and(eq(installmentDues.id, due.id), isNull(column)))
-        .returning({ id: installmentDues.id });
-      if (!claimed.length) continue;
+      if (!(await repo.claimReminder(db, due.id, step, now))) continue;
       await onInstallmentReminder(db, { userId: user.id, product, seq: due.seq, amount: due.amount, dueAt: due.dueAt });
       result[key]++;
     }
   }
 
   // 2) Upcoming → due on the due date.
-  const markedDue = await db
-    .update(installmentDues)
-    .set({ status: "due" })
-    .where(and(eq(installmentDues.status, "upcoming"), lte(installmentDues.dueAt, now)))
-    .returning({ id: installmentDues.id });
-  result.markedDue = markedDue.length;
+  result.markedDue = await repo.markDue(db, now);
 
   // 3) Due + grace passed → overdue, and the order's enrollments lock.
   const grace = await getSetting(db, "installment_grace_days");
-  const overdue = await db
-    .select({ due: installmentDues })
-    .from(installmentDues)
-    .innerJoin(orders, eq(orders.id, installmentDues.orderId))
-    .where(
-      and(
-        eq(installmentDues.status, "due"),
-        inArray(orders.status, ["partially_paid", "pending_payment"]),
-        lte(installmentDues.dueAt, new Date(now.getTime() - grace * DAY)),
-      ),
-    );
-  for (const { due } of overdue) {
+  for (const due of await repo.pastGrace(db, new Date(now.getTime() - grace * DAY))) {
     await db.transaction(async (tx) => {
-      const claimed = await tx
-        .update(installmentDues)
-        .set({ status: "overdue" })
-        .where(and(eq(installmentDues.id, due.id), eq(installmentDues.status, "due")))
-        .returning({ id: installmentDues.id });
-      if (!claimed.length) return;
-      const locked = await tx
-        .update(enrollments)
-        .set({ status: "locked", lockReason: `installment_overdue:${due.seq}` })
-        .where(and(eq(enrollments.orderId, due.orderId), eq(enrollments.status, "active")))
-        .returning({ id: enrollments.id });
-      await tx.insert(auditLog).values({
+      if (!(await repo.claimOverdue(tx, due.id))) return;
+      const locked = await repo.lockOrderEnrollments(tx, due.orderId, `installment_overdue:${due.seq}`);
+      await auditRepository.insert(tx, {
         actorId: "system",
         action: "installment.overdue",
         entity: "orders",
         entityId: due.orderId,
-        after: { dueId: due.id, seq: due.seq, lockedEnrollments: locked.map((l) => l.id) },
+        after: { dueId: due.id, seq: due.seq, lockedEnrollments: locked },
       });
       if (locked.length) await onEnrollmentLocked(tx, due.orderId, due.seq);
       result.locked += locked.length;
@@ -99,19 +56,15 @@ export async function runInstallmentsJob(db: Db, now = new Date()): Promise<Inst
 
 /** Active enrollments past their end date become `expired` (RULE-004). Idempotent. */
 export async function expireEnrollments(db: Db, now = new Date()) {
-  const rows = await db
-    .update(enrollments)
-    .set({ status: "expired" })
-    .where(and(eq(enrollments.status, "active"), lte(enrollments.endsAt, now)))
-    .returning({ id: enrollments.id, userId: enrollments.userId });
-  if (rows.length)
-    await db.insert(auditLog).values({
+  const ids = await repo.expireEnrollments(db, now);
+  if (ids.length)
+    await auditRepository.insert(db, {
       actorId: "system",
       action: "enrollment.expire",
       entity: "enrollments",
-      after: { count: rows.length, ids: rows.slice(0, 200).map((r) => r.id) },
+      after: { count: ids.length, ids: ids.slice(0, 200) },
     });
-  return rows.length;
+  return ids.length;
 }
 
 /** Admin tools for installments (FR-067): unlock with a reason, move a due date, waive a due. */
