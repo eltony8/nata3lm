@@ -215,12 +215,17 @@ edu-platform/
       editor/          Tiptap editor + custom node views
       blocks/          lesson renderers (callout, quiz, viz, lab, video, attachment)
       viz/  labs/      ported from eltony-learning
-    server/
-      db/              schema/*.ts, client.ts, migrations/
+    server/            layered backend (ADR-014), one file per domain in each layer:
+      controllers/     <d>.controller.ts  server actions ("use server"): mutations from the UI
+                       <d>.queries.ts     page loaders (reads, caching with `use cache`)
+                       result.ts          ActionResult + error → code mapping
+      services/        <d>.service.ts     business rules, permissions, transactions; no SQL
+      repositories/    <d>.repository.ts  the only layer that queries the database (Drizzle)
+      dto/             <d>.dto.ts         zod input schemas + output types the service returns
+      mappers/         <d>.mapper.ts      repository rows → DTOs
+      entities/        <d>.entity.ts      Drizzle tables (db/schema.ts re-exports them)
+      db/              client.ts, schema.ts (entry for drizzle-kit), migrations/
       auth/            better-auth config, session helpers, device limit
-      services/        catalog, content, enrollment, orders, installments, payments, coupons,
-                       codes, ledger, refunds, assessment, grading, progress, qa, notifications,
-                       reports, users, audit
       integrations/    s3.ts, email.ts, push.ts, video/, payments/ (manual, transfer, code, moyasar)
       jobs/            pg-boss worker + job handlers
       permissions.ts   role → capability map
@@ -261,4 +266,5 @@ One-off or later: Moyasar fees per transaction (~2.75% + 1 SAR on cards, lower o
 - 2026-11-10 · S3: course status machine `draft → in_review → published → archived (→ draft)`; a teacher edits only drafts, admins anytime; units/lessons can't be deleted from a published course. Public catalog reads use `use cache` + tag `catalog`, refreshed by every catalog action.
 - 2026-11-10 · S4: local and CI object storage is **SeaweedFS** (S3 API); MinIO stopped publishing public images. Production stays the Ghaymah bucket. Video ids only (never URLs) are stored; Bunny URLs are token-signed for 10 minutes.
 - 2026-11-12 · **Console is the main theme** (owner: "كمل ع الثيم دا مش بوصلة"). Active theme set to `console` in `settings` (audited); `DEFAULT_THEME` moves from `bosla` to `console` (T-012). Bosla and Market stay installed as alternatives in the Theme Studio. Impact: new UI tasks are designed and screenshotted in Console first.
+- 2026-11-15 · **ADR-014 Layered backend** (owner: "controller - services - repository - dto - mapper - entity"). Request flow: page / client form → **controller** (`controllers/<d>.controller.ts` server action or `<d>.queries.ts` loader) → **service** (permissions with `assertCan`, rules, `db.transaction`) → **repository** (Drizzle queries on **entities**) → rows → **mapper** → **DTO** back to the controller. Inputs are validated in the service with the zod schemas in `dto/`. Rules: controllers never import repositories, entities or drizzle; services never import drizzle or entities (they call repositories); repositories hold no business rules or permission checks. Next.js forces two controller files per domain: mutations must live in a `"use server"` file, and cached reads must not (they'd become public endpoints).
 - Resolved: hosted video backend → Bunny Stream (ADR-009) (bucket HLS vs Bunny Stream): decided in S4 after measuring bucket egress pricing.
