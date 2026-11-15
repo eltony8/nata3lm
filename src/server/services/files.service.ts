@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
-import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import { auditLog, files, filePurposes } from "@/server/db/schema";
+import { uploadInput, type FilePurpose, type UploadTicketDto } from "@/server/dto/files.dto";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import { filesRepository, type FileRow } from "@/server/repositories/files.repository";
 import { ForbiddenError, can, type Actor } from "@/server/permissions";
 import * as storage from "@/server/integrations/storage";
 
 /* ───────── Upload policy (NFR-007) ───────── */
 
 const MB = 1024 * 1024;
-export const uploadPolicy: Record<(typeof filePurposes)[number], { maxBytes: number; mimes: readonly string[] }> = {
+export const uploadPolicy: Record<FilePurpose, { maxBytes: number; mimes: readonly string[] }> = {
   attachment: {
     maxBytes: 50 * MB,
     mimes: [
@@ -38,21 +38,14 @@ export class UploadRejectedError extends Error {
   }
 }
 
-const uploadInput = z.object({
-  purpose: z.enum(filePurposes),
-  name: z.string().trim().min(1).max(200),
-  mime: z.string().min(3).max(120),
-  size: z.coerce.number().int().positive(),
-});
-
 /** Who may upload which purpose. Course content needs authoring rights; receipts/submissions any signed-in user. */
-function assertCanUpload(actor: Actor, purpose: (typeof filePurposes)[number]) {
+function assertCanUpload(actor: Actor, purpose: FilePurpose) {
   if ((purpose === "attachment" || purpose === "image") && !can(actor, "courses.create"))
     throw new ForbiddenError("courses.create");
 }
 
 /** Step 1: register the file and get a signed PUT URL (type and size are fixed in the signature). */
-export async function createUpload(db: Db, actor: Actor | null, input: unknown) {
+export async function createUpload(db: Db, actor: Actor | null, input: unknown): Promise<UploadTicketDto> {
   if (!actor) throw new ForbiddenError("self");
   const data = uploadInput.parse(input);
   assertCanUpload(actor, data.purpose);
@@ -69,7 +62,7 @@ export async function createUpload(db: Db, actor: Actor | null, input: unknown) 
         .slice(0, 8)
     : "bin";
   const bucketKey = `${data.purpose}/${id}.${ext || "bin"}`;
-  await db.insert(files).values({
+  await filesRepository.insert(db, {
     id,
     bucketKey,
     originalName: data.name,
@@ -85,14 +78,14 @@ export async function createUpload(db: Db, actor: Actor | null, input: unknown) 
 /** Step 2: after the browser PUT, confirm the object exists with the declared size. */
 export async function confirmUpload(db: Db, actor: Actor | null, fileId: string) {
   if (!actor) throw new ForbiddenError("self");
-  const [file] = await db.select().from(files).where(eq(files.id, fileId));
+  const file = await filesRepository.findById(db, fileId);
   if (!file || file.ownerId !== actor.id) throw new ForbiddenError("self");
   const head = await storage.headObject(file.bucketKey);
   if (!head) throw new UploadRejectedError("missing");
   if (head.size !== file.size) throw new UploadRejectedError("mismatch");
   await db.transaction(async (tx) => {
-    await tx.update(files).set({ uploaded: true }).where(eq(files.id, fileId));
-    await tx.insert(auditLog).values({
+    await filesRepository.markUploaded(tx, fileId);
+    await auditRepository.insert(tx, {
       actorId: actor.id,
       action: "file.upload",
       entity: "files",
@@ -103,10 +96,7 @@ export async function confirmUpload(db: Db, actor: Actor | null, fileId: string)
   return { fileId };
 }
 
-export async function getFile(db: Db, fileId: string) {
-  const [file] = await db.select().from(files).where(eq(files.id, fileId));
-  return file ?? null;
-}
+export const getFile = (db: Db, fileId: string) => filesRepository.findById(db, fileId);
 
 /* ───────── Watermark (FR-044) ───────── */
 
@@ -145,7 +135,7 @@ export async function watermarkPdf(bytes: Uint8Array, email: string, date = new 
  * The watermarked copy is cached per (file, viewer) in the bucket.
  */
 export async function signedFileUrl(
-  file: typeof files.$inferSelect,
+  file: FileRow,
   viewer: { id: string; email: string } | null,
   opts: { download: boolean },
 ) {

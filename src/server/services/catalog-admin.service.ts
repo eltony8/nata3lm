@@ -1,55 +1,41 @@
-import { eq } from "drizzle-orm";
-import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import { auditLog, branches, tracks, universities } from "@/server/db/schema";
 import { assertCan, type Actor } from "@/server/permissions";
+import { branchInput, trackInput, universityInput } from "@/server/dto/catalog-admin.dto";
+import { catalogAdminMapper, type CatalogAdminDto } from "@/server/mappers/catalog-admin.mapper";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import { catalogAdminRepository as repo } from "@/server/repositories/catalog-admin.repository";
 
 /** Universities, branches and high-school tracks. Admin only (catalog.manage). Rows are deactivated, never deleted. */
 
-export const slugSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "kebab-case latin")
-  .min(2)
-  .max(80);
+export { slugSchema } from "@/server/dto/catalog-admin.dto";
 
-const names = { nameAr: z.string().trim().min(2).max(120), nameEn: z.string().trim().min(2).max(120) };
-const universityInput = z.object({ slug: slugSchema, ...names, active: z.boolean().default(true) });
-const branchInput = z.object({
-  universityId: z.string().uuid(),
-  slug: slugSchema,
-  ...names,
-  active: z.boolean().default(true),
+const audit = (action: string, entity: string, entityId: string, before: unknown, after: unknown) => ({
+  action,
+  entity,
+  entityId,
+  before,
+  after,
 });
-const trackInput = universityInput;
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-async function audit(
-  tx: Tx,
-  actor: Actor,
-  action: string,
-  entity: string,
-  entityId: string,
-  before: unknown,
-  after: unknown,
-) {
-  await tx.insert(auditLog).values({ actorId: actor.id, action, entity, entityId, before, after });
-}
 
 export async function upsertUniversity(db: Db, actor: Actor | null, input: unknown, id?: string) {
   assertCan(actor, "catalog.manage");
   const data = universityInput.parse(input);
   return db.transaction(async (tx) => {
     if (id) {
-      const [before] = await tx.select().from(universities).where(eq(universities.id, id));
+      const before = await repo.findUniversity(tx, id);
       if (!before) throw new Error("University not found");
-      const [row] = await tx.update(universities).set(data).where(eq(universities.id, id)).returning();
-      await audit(tx, actor, "catalog.university.update", "universities", id, before, row);
+      const row = await repo.updateUniversity(tx, id, data);
+      await auditRepository.insert(tx, {
+        actorId: actor.id,
+        ...audit("catalog.university.update", "universities", id, before, row),
+      });
       return row;
     }
-    const [row] = await tx.insert(universities).values(data).returning();
-    await audit(tx, actor, "catalog.university.create", "universities", row.id, null, row);
+    const row = await repo.insertUniversity(tx, data);
+    await auditRepository.insert(tx, {
+      actorId: actor.id,
+      ...audit("catalog.university.create", "universities", row.id, null, row),
+    });
     return row;
   });
 }
@@ -58,20 +44,22 @@ export async function upsertBranch(db: Db, actor: Actor | null, input: unknown, 
   assertCan(actor, "catalog.manage");
   const data = branchInput.parse(input);
   return db.transaction(async (tx) => {
-    const [uni] = await tx
-      .select({ id: universities.id })
-      .from(universities)
-      .where(eq(universities.id, data.universityId));
-    if (!uni) throw new Error("University not found");
+    if (!(await repo.findUniversity(tx, data.universityId))) throw new Error("University not found");
     if (id) {
-      const [before] = await tx.select().from(branches).where(eq(branches.id, id));
+      const before = await repo.findBranch(tx, id);
       if (!before) throw new Error("Branch not found");
-      const [row] = await tx.update(branches).set(data).where(eq(branches.id, id)).returning();
-      await audit(tx, actor, "catalog.branch.update", "branches", id, before, row);
+      const row = await repo.updateBranch(tx, id, data);
+      await auditRepository.insert(tx, {
+        actorId: actor.id,
+        ...audit("catalog.branch.update", "branches", id, before, row),
+      });
       return row;
     }
-    const [row] = await tx.insert(branches).values(data).returning();
-    await audit(tx, actor, "catalog.branch.create", "branches", row.id, null, row);
+    const row = await repo.insertBranch(tx, data);
+    await auditRepository.insert(tx, {
+      actorId: actor.id,
+      ...audit("catalog.branch.create", "branches", row.id, null, row),
+    });
     return row;
   });
 }
@@ -81,28 +69,27 @@ export async function upsertTrack(db: Db, actor: Actor | null, input: unknown, i
   const data = trackInput.parse(input);
   return db.transaction(async (tx) => {
     if (id) {
-      const [before] = await tx.select().from(tracks).where(eq(tracks.id, id));
+      const before = await repo.findTrack(tx, id);
       if (!before) throw new Error("Track not found");
-      const [row] = await tx.update(tracks).set(data).where(eq(tracks.id, id)).returning();
-      await audit(tx, actor, "catalog.track.update", "tracks", id, before, row);
+      const row = await repo.updateTrack(tx, id, data);
+      await auditRepository.insert(tx, {
+        actorId: actor.id,
+        ...audit("catalog.track.update", "tracks", id, before, row),
+      });
       return row;
     }
-    const [row] = await tx.insert(tracks).values(data).returning();
-    await audit(tx, actor, "catalog.track.create", "tracks", row.id, null, row);
+    const row = await repo.insertTrack(tx, data);
+    await auditRepository.insert(tx, {
+      actorId: actor.id,
+      ...audit("catalog.track.create", "tracks", row.id, null, row),
+    });
     return row;
   });
 }
 
 /** Everything, active or not, for the admin catalog screen. */
-export async function listCatalogForAdmin(db: Db, actor: Actor | null) {
+export async function listCatalogForAdmin(db: Db, actor: Actor | null): Promise<CatalogAdminDto> {
   assertCan(actor, "catalog.manage");
-  const [unis, brs, trs] = await Promise.all([
-    db.select().from(universities).orderBy(universities.nameAr),
-    db.select().from(branches).orderBy(branches.nameAr),
-    db.select().from(tracks).orderBy(tracks.nameAr),
-  ]);
-  return {
-    universities: unis.map((u) => ({ ...u, branches: brs.filter((b) => b.universityId === u.id) })),
-    tracks: trs,
-  };
+  const [unis, brs, trs] = await repo.listAll(db);
+  return catalogAdminMapper.toCatalog(unis, brs, trs);
 }

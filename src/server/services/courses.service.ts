@@ -16,7 +16,7 @@ import {
 } from "@/server/db/schema";
 import { assertCan, can, ForbiddenError, type Actor } from "@/server/permissions";
 import { onLessonAdded } from "./notify-events.service";
-import { slugSchema } from "./catalog-admin.service";
+import { slugSchema } from "@/server/dto/catalog-admin.dto";
 
 /* ───────────── Errors ───────────── */
 
