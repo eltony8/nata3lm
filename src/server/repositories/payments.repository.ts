@@ -1,5 +1,5 @@
-import { and, eq, inArray } from "drizzle-orm";
-import { files, installmentDues, orders, payments } from "@/server/entities";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { files, installmentDues, orders, payments, products, users } from "@/server/entities";
 import type { Executor } from "./types";
 
 export type PaymentRow = typeof payments.$inferSelect;
@@ -42,5 +42,61 @@ export const paymentsRepository = {
   async insert(db: Executor, data: NewPayment) {
     const [row] = await db.insert(payments).values(data).returning({ id: payments.id });
     return row.id;
+  },
+
+  /** Locks the payment row until the transaction ends. */
+  async findForUpdate(tx: Executor, id: string) {
+    const [row] = await tx.select().from(payments).where(eq(payments.id, id)).for("update");
+    return row ?? null;
+  },
+
+  async update(db: Executor, id: string, data: Partial<NewPayment>) {
+    await db.update(payments).set(data).where(eq(payments.id, id));
+  },
+
+  async hasPendingForOrder(db: Executor, orderId: string) {
+    const [row] = await db
+      .select({ id: payments.id })
+      .from(payments)
+      .where(and(eq(payments.orderId, orderId), eq(payments.status, "pending_review")));
+    return Boolean(row);
+  },
+
+  async hasPendingForDue(db: Executor, dueId: string) {
+    const [row] = await db
+      .select({ id: payments.id })
+      .from(payments)
+      .where(and(eq(payments.installmentDueId, dueId), eq(payments.status, "pending_review")));
+    return Boolean(row);
+  },
+
+  /** Admin inbox: payments in a status with the student, product and installment number. */
+  listForReview(db: Executor, status: "pending_review" | "approved" | "rejected") {
+    return db
+      .select({
+        id: payments.id,
+        amount: payments.amount,
+        provider: payments.provider,
+        status: payments.status,
+        createdAt: payments.createdAt,
+        receiptFileId: payments.receiptFileId,
+        rejectReason: payments.rejectReason,
+        orderId: orders.id,
+        plan: orders.plan,
+        dueSeq: installmentDues.seq,
+        userId: users.id,
+        userName: users.name,
+        userEmail: users.email,
+        productTitleAr: products.titleAr,
+        productTitleEn: products.titleEn,
+      })
+      .from(payments)
+      .innerJoin(orders, eq(orders.id, payments.orderId))
+      .innerJoin(users, eq(users.id, orders.userId))
+      .innerJoin(products, eq(products.id, orders.productId))
+      .leftJoin(installmentDues, eq(installmentDues.id, payments.installmentDueId))
+      .where(eq(payments.status, status))
+      .orderBy(status === "pending_review" ? asc(payments.createdAt) : desc(payments.createdAt))
+      .limit(200);
   },
 };
