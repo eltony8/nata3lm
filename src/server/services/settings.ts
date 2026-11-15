@@ -60,6 +60,16 @@ const site = z.object({
   showWhatsappButton: z.boolean(),
 });
 
+/** Video anti-piracy controls (admin). */
+const videoSecurity = z.object({
+  /** Moving watermark with the student's name and email over every video. */
+  watermark: z.boolean(),
+  /** 5–60: watermark opacity in percent. */
+  watermarkOpacity: z.number().int().min(5).max(60),
+  /** Paid lessons only play protected (Bunny, signed) video; YouTube/Drive links are hidden from students. */
+  paidRequiresProtected: z.boolean(),
+});
+
 export const settingSchemas = {
   installment_grace_days: z.number().int().min(0).max(30),
   term_grace_days: z.number().int().min(0).max(90),
@@ -72,6 +82,7 @@ export const settingSchemas = {
   bank_details: bankDetails,
   loyalty,
   site,
+  video_security: videoSecurity,
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;
@@ -112,6 +123,7 @@ export const settingDefaults: { [K in SettingKey]: SettingValue<K> } = {
     announcementLink: "",
     showWhatsappButton: true,
   },
+  video_security: { watermark: true, watermarkOpacity: 22, paidRequiresProtected: false },
 };
 
 const keys = Object.keys(settingSchemas) as SettingKey[];

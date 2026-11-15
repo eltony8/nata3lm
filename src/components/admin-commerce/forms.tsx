@@ -6,6 +6,7 @@ import {
   decideRefundAction,
   extendDueAction,
   saveCouponAction,
+  saveSettingAction,
   unlockOrderAction,
   waiveDueAction,
 } from "@/server/actions/commerce";
@@ -471,6 +472,75 @@ export function SiteSettingsForm({ locale, initial }: { locale: string; initial:
           {ar ? "احفظ" : "Save"}
         </button>
       </div>
+    </form>
+  );
+}
+
+/* ───────────── Video security ───────────── */
+
+export type VideoSecurity = { watermark: boolean; watermarkOpacity: number; paidRequiresProtected: boolean };
+
+export function VideoSecurityForm({ locale, initial }: { locale: string; initial: VideoSecurity }) {
+  const ar = locale === "ar";
+  const router = useRouter();
+  const [v, setV] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        const res = await saveSettingAction("video_security", v);
+        setBusy(false);
+        setMsg(
+          res.ok ? { ok: true, text: ar ? "اتحفظ." : "Saved." } : { ok: false, text: ar ? "ماتحفظش." : "Not saved." },
+        );
+        if (res.ok) router.refresh();
+      }}
+    >
+      <label className="flex min-h-[44px] items-center gap-3 text-sm font-bold">
+        <input
+          type="checkbox"
+          className="size-5"
+          checked={v.watermark}
+          onChange={(e) => setV({ ...v, watermark: e.target.checked })}
+        />
+        {ar
+          ? "علامة مائية متحركة بإيميل الطالب على كل فيديو"
+          : "Moving watermark with the student's email on every video"}
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-bold sm:max-w-xs">
+        {ar ? `وضوح العلامة: ${v.watermarkOpacity}%` : `Watermark opacity: ${v.watermarkOpacity}%`}
+        <input
+          type="range"
+          min={5}
+          max={60}
+          value={v.watermarkOpacity}
+          onChange={(e) => setV({ ...v, watermarkOpacity: Number(e.target.value) })}
+        />
+      </label>
+      <label className="flex min-h-[44px] items-start gap-3 text-sm font-bold">
+        <input
+          type="checkbox"
+          className="mt-1 size-5"
+          checked={v.paidRequiresProtected}
+          onChange={(e) => setV({ ...v, paidRequiresProtected: e.target.checked })}
+        />
+        <span>
+          {ar ? "الدروس المدفوعة تشتغل بفيديو محمي (Bunny) بس" : "Paid lessons play protected (Bunny) video only"}
+          <span className="text-muted block text-xs font-normal">
+            {ar
+              ? "روابط يوتيوب وجوجل درايف ممكن تتنسخ وتتشارك؛ لما تشغّل ده، الطالب مش هيشوفها في الدروس المدفوعة."
+              : "YouTube/Drive links can be copied and shared; when on, students don't get them in paid lessons."}
+          </span>
+        </span>
+      </label>
+      <Msg msg={msg} />
+      <button type="submit" disabled={busy} className={`${btn} self-start`}>
+        {ar ? "احفظ" : "Save"}
+      </button>
     </form>
   );
 }

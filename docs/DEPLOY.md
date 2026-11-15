@@ -65,3 +65,22 @@ Set the same values on the app and the worker. Secrets go in Ghaymah secrets, ne
 - Ghaymah managed backups: daily (check retention in the dashboard).
 - Ours: `pnpm db:backup --keep 12` weekly (worker host cron or a scheduled job).
 - Restore: download the `.dump`, then `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" file.dump`.
+
+## Video protection (anti-piracy)
+
+In the app (on by default, admin page `/admin/site` → "حماية الفيديوهات"):
+
+- Bunny embeds are token-signed and expire after 10 minutes; a copied link stops working.
+- A moving watermark (student email + short id) over every video; it stays visible in fullscreen because fullscreen is applied to our container, not the iframe.
+- No right-click menu or picture-in-picture on the player; 2-device limit per student account.
+- Optional: "paid lessons play protected video only": YouTube/Drive links are never sent to students for paid lessons.
+
+In the Bunny Stream dashboard (once, when the library is created):
+
+1. **Security → Embed view token authentication:** on, using the same key as `BUNNY_TOKEN_KEY`.
+2. **Security → Allowed referrers:** your domain only (e.g. `nata3lm.com`, `www.nata3lm.com`).
+3. **Security → Block direct URL file access:** on.
+4. **MediaCage DRM (Basic):** on. It stops most download tools and browser extensions.
+5. **Player → disable the download button** (and "Share").
+
+Upload paid lessons to Bunny only. YouTube/Drive are fine for free previews.

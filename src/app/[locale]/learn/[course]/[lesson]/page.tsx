@@ -10,6 +10,7 @@ import { loadLessonPlayer } from "@/server/loaders/lessons";
 import { BlockRenderer } from "@/components/lesson/BlockRenderer";
 import { AttachmentsList } from "@/components/lesson/AttachmentsList";
 import { LessonOutline } from "@/components/lesson/LessonOutline";
+import { ProtectedVideo } from "@/components/lesson/ProtectedVideo";
 import { LessonEngagement } from "@/components/engagement/LessonEngagement";
 import { getCurrentUser } from "@/server/auth/session";
 import { loadCourseProgress } from "@/server/loaders/engagement";
@@ -137,16 +138,14 @@ async function LessonPlayerContent({
         {playback && (
           <div>
             {playback.kind === "embed" ? (
-              <div className="border-line relative my-2 aspect-video overflow-hidden rounded-2xl border bg-black shadow-sm">
-                <iframe
-                  src={playback.url}
-                  title="فيديو الدرس"
-                  allow="encrypted-media; fullscreen; picture-in-picture"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  loading="lazy"
-                  className="size-full border-none"
-                />
-              </div>
+              // Anti-piracy: moving watermark, container fullscreen, no PiP/right-click.
+              <ProtectedVideo
+                url={playback.url}
+                title={locale === "ar" ? "فيديو الدرس" : "Lesson video"}
+                watermark={res.data.watermark}
+                opacity={res.data.watermarkOpacity}
+                locale={locale}
+              />
             ) : (
               <div className="border-line bg-surface-2 text-muted my-4 rounded-xl border border-dashed p-8 text-center text-xs">
                 {locale === "ar" ? "الفيديو غير متوفر حالياً" : "Video currently unavailable"}

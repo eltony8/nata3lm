@@ -5,8 +5,8 @@ import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, isForbidden, PageTitle } from "@/components/admin-reports/ui";
 import { can } from "@/server/permissions";
-import { loadSiteSettingsForAdmin } from "@/server/loaders/admin-commerce";
-import { SiteSettingsForm } from "@/components/admin-commerce/forms";
+import { loadSiteSettingsForAdmin, loadVideoSecurity } from "@/server/loaders/admin-commerce";
+import { SiteSettingsForm, VideoSecurityForm } from "@/components/admin-commerce/forms";
 
 export const instant = false;
 
@@ -47,6 +47,9 @@ async function Content({ locale, searchParams }: { locale: Locale; searchParams:
       <PageTitle title={ar ? "إعدادات الموقع والتواصل" : "Site and contact settings"} back={back} />
       <Card>
         <SiteSettingsForm locale={locale} initial={data} />
+      </Card>
+      <Card title={ar ? "🔒 حماية الفيديوهات من السرقة" : "🔒 Video protection"}>
+        <VideoSecurityForm locale={locale} initial={await loadVideoSecurity()} />
       </Card>
     </TeachShell>
   );

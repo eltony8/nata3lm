@@ -13,3 +13,4 @@ export const loadRefunds = (user: CurrentUser, status?: "pending" | "approved" |
 export const loadInstallments = (user: CurrentUser, statuses?: ("due" | "overdue" | "upcoming")[]) =>
   listInstallments(db(), user, statuses);
 export const loadSiteSettingsForAdmin = () => getSetting(db(), "site");
+export const loadVideoSecurity = () => getSetting(db(), "video_security");

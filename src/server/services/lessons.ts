@@ -17,6 +17,7 @@ import { lessonBodySchema, referencedFileIds, type LessonBody } from "@/lib/less
 import { publicEmbedUrl, videoSourceSchema, type VideoSource } from "@/lib/video";
 import { signedBunnyEmbedUrl } from "@/server/integrations/bunny";
 import { CourseRuleError } from "./courses";
+import { getSetting } from "./settings";
 import { signedFileUrl } from "./files";
 
 /* ───────────── Helpers ───────────── */
@@ -297,6 +298,29 @@ function playback(video: VideoSource | null): PlaybackSource | null {
   return { kind: "embed", provider: video.provider, url: publicEmbedUrl(video)! };
 }
 
+/**
+ * Video anti-piracy (owner request 2026-11-15). Bunny URLs are signed and expire in 10 minutes.
+ * With `paidRequiresProtected`, a paid lesson's YouTube/Drive link is not given to students at all
+ * (those links can be copied and shared); staff still see it to fix the lesson.
+ */
+async function securePlayback(
+  db: Db,
+  video: VideoSource | null,
+  lesson: typeof lessons.$inferSelect,
+  access: AccessReason,
+): Promise<PlaybackSource | null> {
+  const p = playback(video);
+  if (!p || p.kind !== "embed" || p.provider === "bunny") return p;
+  if (lesson.isFreePreview || access === "admin" || access === "staff") return p;
+  const policy = await getSetting(db, "video_security");
+  return policy.paidRequiresProtected ? { kind: "unavailable" } : p;
+}
+
+/** Name, email and a short id: enough to trace a leaked recording back to the account. */
+function watermarkFor(viewer: NonNullable<Viewer>) {
+  return `${viewer.email} · ${viewer.id.slice(0, 6)}`;
+}
+
 export type PlayerResult =
   | { status: "not_found" }
   | {
@@ -415,7 +439,10 @@ async function buildPlayer(
     },
     body,
     images,
-    playback: playback(video),
+    playback: await securePlayback(db, video, lesson, access),
+    /** Moving-watermark text for the signed-in viewer (null: no watermark). */
+    watermark: viewer && (await getSetting(db, "video_security")).watermark ? watermarkFor(viewer) : null,
+    watermarkOpacity: (await getSetting(db, "video_security")).watermarkOpacity,
     attachments: atts.map(({ att, file }) => ({
       id: att.id,
       titleAr: att.titleAr,
