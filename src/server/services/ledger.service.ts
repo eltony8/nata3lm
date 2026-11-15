@@ -1,7 +1,8 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import { auditLog, courseStaff, ledgerEntries, ledgerKinds, payouts, productItems } from "@/server/db/schema";
+import { payoutInput, type LedgerKind, type LedgerViewDto } from "@/server/dto/ledger.dto";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import { ledgerRepository as repo, type NewLedgerEntry } from "@/server/repositories/ledger.repository";
+import type { Executor, Tx } from "@/server/repositories/types";
 import { assertCan, ForbiddenError, can, type Actor } from "@/server/permissions";
 import { applyBps, splitPayment } from "@/lib/money";
 import { CommerceError } from "./commerce-errors.service";
@@ -11,16 +12,9 @@ import { CommerceError } from "./commerce-errors.service";
  * Nothing here updates or deletes a ledger row.
  */
 
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-type DbOrTx = Db | Tx;
+type DbOrTx = Executor;
 
-export async function balanceOf(db: DbOrTx, userId: string, kinds?: (typeof ledgerKinds)[number][]) {
-  const [row] = await db
-    .select({ total: sql<number>`coalesce(sum(${ledgerEntries.amount}), 0)::int` })
-    .from(ledgerEntries)
-    .where(and(eq(ledgerEntries.beneficiaryId, userId), kinds ? inArray(ledgerEntries.kind, kinds) : undefined));
-  return Number(row?.total ?? 0);
-}
+export const balanceOf = (db: DbOrTx, userId: string, kinds?: LedgerKind[]) => repo.sum(db, userId, kinds);
 
 /** Student platform credit (RULE-010): referral credit minus what was spent, plus refunds of spent credit. */
 export async function creditBalance(db: DbOrTx, userId: string) {
@@ -51,24 +45,10 @@ export async function recordPaymentEntries(
     actorId: string;
   },
 ) {
-  const [existing] = await tx
-    .select({ id: ledgerEntries.id })
-    .from(ledgerEntries)
-    .where(eq(ledgerEntries.paymentId, input.paymentId))
-    .limit(1);
-  if (existing || input.paid <= 0) return;
+  if (input.paid <= 0 || (await repo.hasEntriesForPayment(tx, input.paymentId))) return;
 
-  const items = await tx
-    .select({ courseId: productItems.courseId })
-    .from(productItems)
-    .where(eq(productItems.productId, input.productId));
-  const courseIds = [...new Set(items.map((i) => i.courseId))];
-  const staff = courseIds.length
-    ? await tx
-        .select()
-        .from(courseStaff)
-        .where(and(inArray(courseStaff.courseId, courseIds), eq(courseStaff.role, "teacher")))
-    : [];
+  const courseIds = await repo.courseIdsOfProduct(tx, input.productId);
+  const staff = await repo.teachersOf(tx, courseIds);
 
   const first = splitPayment({
     paid: input.paid,
@@ -76,7 +56,7 @@ export async function recordPaymentEntries(
     marketerCommissionBps: input.marketer?.commissionBps ?? null,
     teachers: [],
   });
-  const rows: (typeof ledgerEntries.$inferInsert)[] = [];
+  const rows: NewLedgerEntry[] = [];
   if (input.marketer && first.marketerCommission > 0)
     rows.push({
       beneficiaryId: input.marketer.userId,
@@ -119,13 +99,13 @@ export async function recordPaymentEntries(
   // INV-4: what people earn from a payment never exceeds the payment.
   const owed = rows.filter((r) => r.kind !== "referral_credit").reduce((s, r) => s + r.amount, 0);
   if (owed > input.paid) throw new Error("INV-4 violated: earnings exceed payment");
-  if (rows.length) await tx.insert(ledgerEntries).values(rows);
+  await repo.insertMany(tx, rows);
 }
 
 /** Reverses every positive entry of an order (refund, RULE-011) and gives spent credit back. */
 export async function reverseOrderEntries(tx: Tx, orderId: string, actorId: string, note: string) {
-  const entries = await tx.select().from(ledgerEntries).where(eq(ledgerEntries.orderId, orderId));
-  const rows: (typeof ledgerEntries.$inferInsert)[] = [];
+  const entries = await repo.entriesOfOrder(tx, orderId);
+  const rows: NewLedgerEntry[] = [];
   for (const e of entries) {
     if (e.kind === "teacher_share" || e.kind === "marketer_commission" || e.kind === "referral_credit")
       rows.push({
@@ -147,31 +127,18 @@ export async function reverseOrderEntries(tx: Tx, orderId: string, actorId: stri
         createdBy: actorId,
       });
   }
-  if (rows.length) await tx.insert(ledgerEntries).values(rows);
+  await repo.insertMany(tx, rows);
   return rows.length;
 }
 
 /* ───────── Reads and payouts ───────── */
 
-export async function listLedger(db: Db, actor: Actor | null, userId: string) {
+export async function listLedger(db: Db, actor: Actor | null, userId: string): Promise<LedgerViewDto> {
   if (!actor) throw new ForbiddenError("self");
   if (actor.id !== userId && !can(actor, "money.manage")) throw new ForbiddenError("money.manage");
-  const entries = await db
-    .select()
-    .from(ledgerEntries)
-    .where(eq(ledgerEntries.beneficiaryId, userId))
-    .orderBy(desc(ledgerEntries.createdAt))
-    .limit(500);
+  const entries = await repo.entriesOf(db, userId, 500);
   return { entries, earnings: await earningsBalance(db, userId), credit: await creditBalance(db, userId) };
 }
-
-const payoutInput = z.object({
-  beneficiaryId: z.string().min(1).max(100),
-  amount: z.coerce.number().int().positive(),
-  method: z.string().trim().min(2).max(60),
-  reference: z.string().trim().min(2).max(200),
-  paidAt: z.coerce.date().optional(),
-});
 
 /** Super admin records money sent to a teacher/marketer; it can't exceed their balance. */
 export async function recordPayout(db: Db, actor: Actor | null, input: unknown) {
@@ -179,24 +146,27 @@ export async function recordPayout(db: Db, actor: Actor | null, input: unknown) 
   const data = payoutInput.parse(input);
   return db.transaction(async (tx) => {
     // Serialize payouts per beneficiary.
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${data.beneficiaryId}))`);
+    await repo.lockBeneficiary(tx, data.beneficiaryId);
     const balance = await earningsBalance(tx, data.beneficiaryId);
     if (data.amount > balance) throw new CommerceError("wrong_status");
-    const [payout] = await tx
-      .insert(payouts)
-      .values({ ...data, paidAt: data.paidAt ?? new Date(), recordedBy: actor.id })
-      .returning({ id: payouts.id });
-    await tx.insert(ledgerEntries).values({
-      beneficiaryId: data.beneficiaryId,
-      kind: "payout",
-      amount: -data.amount,
-      payoutId: payout.id,
-      note: `${data.method} ${data.reference}`,
-      createdBy: actor.id,
+    const payoutId = await repo.insertPayout(tx, { ...data, paidAt: data.paidAt ?? new Date(), recordedBy: actor.id });
+    await repo.insertMany(tx, [
+      {
+        beneficiaryId: data.beneficiaryId,
+        kind: "payout",
+        amount: -data.amount,
+        payoutId,
+        note: `${data.method} ${data.reference}`,
+        createdBy: actor.id,
+      },
+    ]);
+    await auditRepository.insert(tx, {
+      actorId: actor.id,
+      action: "payout.record",
+      entity: "payouts",
+      entityId: payoutId,
+      after: data,
     });
-    await tx
-      .insert(auditLog)
-      .values({ actorId: actor.id, action: "payout.record", entity: "payouts", entityId: payout.id, after: data });
-    return { payoutId: payout.id, balanceAfter: balance - data.amount };
+    return { payoutId, balanceAfter: balance - data.amount };
   });
 }
