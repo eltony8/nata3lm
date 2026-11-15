@@ -11,6 +11,8 @@ import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../nav-helper";
 import { TeacherSummary } from "@/components/admin-reports/TeacherSummary";
+import { DashboardCharts } from "@/components/admin-reports/DashboardCharts";
+import { loadTeacherCharts } from "@/server/loaders/admin";
 
 export const instant = false;
 
@@ -34,10 +36,11 @@ async function TeachDashboardContent({
   }
 
   const { status } = await searchParams;
-  const [dict, theme, courses] = await Promise.all([
+  const [dict, theme, courses, charts] = await Promise.all([
     getDictionary(locale),
     getActiveTheme(),
     loadManagedCourses(user, status),
+    loadTeacherCharts(user),
   ]);
 
   const { AppShell } = await loadSlots(theme.id);
@@ -87,6 +90,7 @@ async function TeachDashboardContent({
 
         {/* T-014: students, questions, grading and earnings at a glance */}
         <TeacherSummary locale={locale} user={user} />
+        <DashboardCharts locale={locale} charts={charts} scope="teacher" />
 
         {/* Status Filter Chips */}
         <div className="flex flex-wrap gap-2">

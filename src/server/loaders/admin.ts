@@ -25,6 +25,8 @@ export const loadAuditLog = (user: CurrentUser, filter?: Record<string, string |
 export const loadAuditFacets = (user: CurrentUser) => reports.auditFacets(db(), user);
 
 /* Role dashboards */
+export const loadPlatformCharts = (user: CurrentUser) => reports.platformCharts(db(), user);
+export const loadTeacherCharts = (user: CurrentUser) => reports.teacherCharts(db(), user);
 export const loadTeacherDashboard = (user: CurrentUser) => reports.teacherDashboard(db(), user);
 export const loadMarketerDashboard = (user: CurrentUser) => reports.marketerDashboard(db(), user);
 

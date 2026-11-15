@@ -70,15 +70,13 @@ const videoSecurity = z.object({
   paidRequiresProtected: z.boolean(),
 });
 
-/** Home page (admin): which subjects show and in what order, and whether numbers/charts show. */
+/** Home page (admin): which subjects show and in what order. */
 const home = z.object({
   /** auto = most-joined subjects; manual = exactly featuredIds, in that order. */
   mode: z.enum(["auto", "manual"]),
   featuredIds: z.array(z.string().uuid()).max(24),
   /** How many subjects the home page shows in auto mode. */
   limit: z.number().int().min(3).max(12),
-  showStats: z.boolean(),
-  showCharts: z.boolean(),
 });
 
 export const settingSchemas = {
@@ -136,7 +134,7 @@ export const settingDefaults: { [K in SettingKey]: SettingValue<K> } = {
     showWhatsappButton: true,
   },
   video_security: { watermark: true, watermarkOpacity: 22, paidRequiresProtected: false },
-  home: { mode: "auto", featuredIds: [], limit: 6, showStats: true, showCharts: true },
+  home: { mode: "auto", featuredIds: [], limit: 6 },
 };
 
 const keys = Object.keys(settingSchemas) as SettingKey[];

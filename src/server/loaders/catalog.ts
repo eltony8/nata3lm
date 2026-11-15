@@ -5,10 +5,8 @@ import type { CurrentUser } from "@/server/auth/session";
 import { listCatalogForAdmin } from "@/server/services/catalog-admin";
 import { getSetting } from "@/server/services/settings";
 import {
-  homeCharts,
   listHomeCourses,
   listPublicCourses,
-  platformStats,
   getPublicCourse,
   getTrackCatalog,
   getUniversityCatalog,
@@ -76,17 +74,11 @@ export async function loadHomeShowcase() {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
-  const empty = { students: 0, courses: 0, lessons: 0, universities: 0 };
   try {
     const home = await getSetting(db(), "home");
-    const [featured, stats, charts] = await Promise.all([
-      listHomeCourses(db(), home),
-      home.showStats ? platformStats(db()) : Promise.resolve(empty),
-      home.showCharts ? homeCharts(db()) : Promise.resolve(null),
-    ]);
-    return { featured, stats, charts };
+    return { featured: await listHomeCourses(db(), home) };
   } catch {
-    return { featured: [], stats: empty, charts: null };
+    return { featured: [] };
   }
 }
 

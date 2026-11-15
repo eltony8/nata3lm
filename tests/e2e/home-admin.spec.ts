@@ -38,7 +38,10 @@ test.describe("Home page control (admin)", () => {
     await restoreSetting("home", saved);
   });
 
-  test("admin picks one subject; the home page shows only it, with the charts", async ({ page, browser }, testInfo) => {
+  test("admin picks one subject; the home page shows only it; stats are on the dashboard", async ({
+    page,
+    browser,
+  }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "changes a site-wide setting; runs once");
     const admin = makeUser("homeadmin");
     await signUp(page, admin);
@@ -62,17 +65,11 @@ test.describe("Home page control (admin)", () => {
     const subjects = visitor.locator('[aria-labelledby="featured-title"]');
     await expect(subjects).toContainText(title);
     await expect(subjects.getByRole("link", { name: /ابدأ/ })).toHaveCount(1);
-    await expect(visitor.getByRole("heading", { name: "المنصة بالأرقام" })).toBeVisible();
+    // Statistics live in the admin/teacher dashboards now, not on the public home page.
+    await expect(visitor.getByRole("heading", { name: "المنصة بالأرقام" })).toHaveCount(0);
     await visitor.close();
 
-    // Turning the charts off hides them.
-    await page.getByRole("checkbox", { name: /الرسوم البيانية/ }).uncheck();
-    await page.getByRole("button", { name: "احفظ" }).click();
-    await expect(page.getByRole("status")).toContainText("اتحفظ");
-    const visitor2 = await browser.newPage();
-    await visitor2.goto("/ar");
-    await expect(visitor2.getByRole("heading", { name: "المواد", exact: true })).toBeVisible();
-    await expect(visitor2.getByRole("heading", { name: "المنصة بالأرقام" })).toHaveCount(0);
-    await visitor2.close();
+    await page.goto("/ar/admin");
+    await expect(page.getByRole("heading", { name: "المنصة بالأرقام" })).toBeVisible();
   });
 });

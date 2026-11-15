@@ -4,14 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveHomeSettingsAction } from "@/server/actions/admin-commerce";
 
-/** Admin: pick the home page subjects and their order, and whether the numbers and charts show. */
+/** Admin: pick the home page subjects and their order. */
 
 export type HomeSettings = {
   mode: "auto" | "manual";
   featuredIds: string[];
   limit: number;
-  showStats: boolean;
-  showCharts: boolean;
 };
 
 export type HomeCourseOption = {
@@ -216,28 +214,6 @@ export function HomeSettingsForm({
           </section>
         </div>
       )}
-
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-2 text-sm font-black">{ar ? "الأرقام والرسوم البيانية" : "Numbers and charts"}</legend>
-        <label className="flex min-h-[44px] items-center gap-3 text-sm font-bold">
-          <input
-            type="checkbox"
-            className="size-5"
-            checked={v.showStats}
-            onChange={(e) => setV({ ...v, showStats: e.target.checked })}
-          />
-          {ar ? "اعرض أرقام المنصة (الطلاب، المواد، الدروس، الجامعات)" : "Show platform numbers"}
-        </label>
-        <label className="flex min-h-[44px] items-center gap-3 text-sm font-bold">
-          <input
-            type="checkbox"
-            className="size-5"
-            checked={v.showCharts}
-            onChange={(e) => setV({ ...v, showCharts: e.target.checked })}
-          />
-          {ar ? "اعرض الرسوم البيانية (الطلاب حسب الجامعة، والطلاب الجدد كل شهر)" : "Show charts"}
-        </label>
-      </fieldset>
 
       {msg && (
         <p

@@ -4,7 +4,8 @@ import { createDb } from "@/server/db/client";
 import { auditLog, courses, settings, tracks, userRoles, users } from "@/server/db/schema";
 import type { Actor } from "@/server/permissions";
 import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses";
-import { homeCharts, lastMonths, listHomeCourses } from "@/server/services/catalog-public";
+import { listHomeCourses } from "@/server/services/catalog-public";
+import { lastMonths, platformCharts, teacherCharts } from "@/server/services/reports";
 import { getSetting, setSetting } from "@/server/services/settings";
 
 const db = createDb(process.env.DATABASE_URL!);
@@ -58,8 +59,6 @@ describe("home page settings", () => {
       mode: "manual",
       featuredIds: [c, a],
       limit: 6,
-      showStats: true,
-      showCharts: true,
     });
     const home = await getSetting(db, "home");
     const list = await listHomeCourses(db, home);
@@ -88,14 +87,23 @@ describe("home page settings", () => {
         mode: "manual",
         featuredIds: ["not-a-uuid"],
         limit: 6,
-        showStats: true,
-        showCharts: true,
       }),
     ).rejects.toThrow();
   });
 
+  it("teacher charts only count the teacher's own subjects", async () => {
+    const charts = await teacherCharts(db, admin, new Date("2026-11-15T12:00:00Z"));
+    // The admin created the test subjects (course staff) but nobody is enrolled in them.
+    expect(charts.byMonth.reduce((s, m) => s + m.n, 0)).toBe(0);
+    expect(charts.byUniversity).toEqual([]);
+  });
+
+  it("platform charts are for admins only", async () => {
+    await expect(platformCharts(db, { id: "x", roles: ["student"] }, new Date())).rejects.toThrow();
+  });
+
   it("charts always return the last 6 months, oldest first", async () => {
-    const charts = await homeCharts(db, new Date("2026-11-15T12:00:00Z"));
+    const charts = await platformCharts(db, admin, new Date("2026-11-15T12:00:00Z"));
     expect(charts.byMonth.map((m) => m.month)).toEqual([
       "2026-06",
       "2026-07",

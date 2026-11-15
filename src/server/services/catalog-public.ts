@@ -224,18 +224,6 @@ export async function listFeaturedCourses(db: Db, limit = 6) {
   return withCounts(db, rows);
 }
 
-/** Home page social proof: real counts only. */
-export async function platformStats(db: Db) {
-  const [row] = await db.execute<{ students: number; courses: number; lessons: number; universities: number }>(sql`
-    select
-      (select count(*)::int from user_roles where role = 'student') as students,
-      (select count(*)::int from courses where status = 'published') as courses,
-      (select count(*)::int from lessons l join units u on u.id = l.unit_id join courses c on c.id = u.course_id where c.status = 'published') as lessons,
-      (select count(*)::int from universities where active) as universities
-  `);
-  return row ?? { students: 0, courses: 0, lessons: 0, universities: 0 };
-}
-
 /** All published courses (optionally only those with a free preview lesson), A→Z by Arabic title. */
 export async function listPublicCourses(db: Db, opts: { freeOnly?: boolean } = {}) {
   const rows = await db
@@ -286,41 +274,4 @@ export async function listCoursesForHomeAdmin(db: Db) {
     .leftJoin(tracks, eq(tracks.id, courses.trackId))
     .where(eq(courses.status, "published"))
     .orderBy(asc(courses.titleAr));
-}
-
-/** Last `months` calendar months as "YYYY-MM", oldest first (UTC). */
-export function lastMonths(now: Date, months: number) {
-  const out: string[] = [];
-  for (let i = months - 1; i >= 0; i--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push(d.toISOString().slice(0, 7));
-  }
-  return out;
-}
-
-/** Home page charts: students per university (top 6) and new students per month (last 6). */
-export async function homeCharts(db: Db, now = new Date()) {
-  const months = lastMonths(now, 6);
-  const [byUni, byMonth] = await Promise.all([
-    db.execute<{ nameAr: string; nameEn: string; n: number }>(sql`
-      select u.name_ar as "nameAr", u.name_en as "nameEn", count(*)::int as n
-      from student_profiles p
-      join universities u on u.id = p.university_id
-      join user_roles r on r.user_id = p.user_id and r.role = 'student'
-      where u.active
-      group by u.id, u.name_ar, u.name_en
-      order by n desc, u.name_ar
-      limit 6`),
-    db.execute<{ month: string; n: number }>(sql`
-      select to_char(date_trunc('month', us.created_at at time zone 'UTC'), 'YYYY-MM') as month, count(*)::int as n
-      from users us
-      join user_roles r on r.user_id = us.id and r.role = 'student'
-      where us.created_at >= ${`${months[0]}-01T00:00:00Z`}::timestamptz
-      group by 1`),
-  ]);
-  const monthRows = [...byMonth];
-  return {
-    byUniversity: [...byUni].map((r) => ({ nameAr: r.nameAr, nameEn: r.nameEn, n: Number(r.n) })),
-    byMonth: months.map((m) => ({ month: m, n: Number(monthRows.find((r) => r.month === m)?.n ?? 0) })),
-  };
 }

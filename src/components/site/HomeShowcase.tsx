@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import type { CourseCardProps, SlotBase } from "@/themes/contracts";
 import { loadHomeShowcase } from "@/server/loaders/catalog";
-import { HomeCharts } from "./HomeCharts";
 
 /**
  * Home page sections under the theme's hero (owner request 2026-11-15: a stronger landing page
@@ -19,16 +18,7 @@ export async function HomeShowcase({
 }) {
   const { locale } = base;
   const ar = locale === "ar";
-  const { featured, stats, charts } = await loadHomeShowcase();
-  const n = new Intl.NumberFormat(ar ? "ar-SA-u-nu-latn" : "en-US");
-
-  const statItems = [
-    { v: stats.students, ar: "طالب وطالبة", en: "students" },
-    { v: stats.courses, ar: "مادة ومسار", en: "subjects" },
-    { v: stats.lessons, ar: "درس مشروح", en: "lessons" },
-    { v: stats.universities, ar: "جامعة", en: "universities" },
-  ].filter((s) => s.v > 0);
-
+  const { featured } = await loadHomeShowcase();
   const features = [
     {
       icon: "🎯",
@@ -92,20 +82,6 @@ export async function HomeShowcase({
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-10 sm:px-6 lg:px-8">
-      {statItems.length >= 2 && (
-        <section
-          aria-label={ar ? "أرقام المنصة" : "Platform in numbers"}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-        >
-          {statItems.map((s) => (
-            <div key={s.en} className="border-line bg-surface rounded-[var(--radius-card)] border p-5 text-center">
-              <p className="text-primary text-3xl font-black tabular-nums">{n.format(s.v)}+</p>
-              <p className="text-muted mt-1 text-sm font-bold">{ar ? s.ar : s.en}</p>
-            </div>
-          ))}
-        </section>
-      )}
-
       {featured.length > 0 && (
         <section aria-labelledby="featured-title" className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -128,8 +104,6 @@ export async function HomeShowcase({
           </div>
         </section>
       )}
-
-      {charts && <HomeCharts locale={locale} charts={charts} />}
 
       <section aria-labelledby="why-title" className="flex flex-col gap-5">
         <div className="text-center">

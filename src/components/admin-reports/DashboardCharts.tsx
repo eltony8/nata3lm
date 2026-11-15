@@ -1,15 +1,22 @@
 /**
- * Home page charts (owner request 2026-11-15): real numbers only, one series each, in the brand
+ * Dashboard charts for the admin and teacher dashboards (owner request 2026-11-15; they used to
+ * be on the home page): real numbers only, one series each, in the brand
  * primary. Built in plain HTML so they follow the theme tokens and dark mode; every mark has a hover
  * tooltip and each chart has a table view for screen readers and anyone who prefers numbers.
  */
 
-type Charts = {
-  byUniversity: { nameAr: string; nameEn: string; n: number }[];
-  byMonth: { month: string; n: number }[];
-};
+import type { DashboardCharts as Charts } from "@/server/services/reports";
 
-export function HomeCharts({ locale, charts }: { locale: string; charts: Charts }) {
+export function DashboardCharts({
+  locale,
+  charts,
+  scope,
+}: {
+  locale: string;
+  charts: Charts;
+  /** platform = all students and new accounts; teacher = the teacher's subjects and new enrollments */
+  scope: "platform" | "teacher";
+}) {
   const ar = locale === "ar";
   const n = new Intl.NumberFormat(ar ? "ar-SA-u-nu-latn" : "en-US");
   const monthName = new Intl.DateTimeFormat(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-US", {
@@ -21,7 +28,13 @@ export function HomeCharts({ locale, charts }: { locale: string; charts: Charts 
   const unis = charts.byUniversity.filter((u) => u.n > 0);
   const months = charts.byMonth;
   const monthTotal = months.reduce((s, m) => s + m.n, 0);
-  if (!unis.length && !monthTotal) return null;
+  const teacher = scope === "teacher";
+  if (!unis.length && !monthTotal)
+    return (
+      <p className="border-line bg-surface text-muted rounded-[var(--radius-card)] border p-5 text-sm">
+        {ar ? "لسه مفيش أرقام كفاية للرسوم البيانية." : "Not enough data for charts yet."}
+      </p>
+    );
 
   const maxUni = Math.max(1, ...unis.map((u) => u.n));
   const maxMonth = Math.max(1, ...months.map((m) => m.n));
@@ -29,19 +42,26 @@ export function HomeCharts({ locale, charts }: { locale: string; charts: Charts 
 
   return (
     <section aria-labelledby="charts-title" className="flex flex-col gap-5">
-      <div className="text-center">
-        <h2 id="charts-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-          {ar ? "المنصة بالأرقام" : "The platform in numbers"}
-        </h2>
-        <p className="text-muted mt-2 text-sm">
-          {ar ? "أرقام حقيقية من المنصة، بتتحدّث كل شوية." : "Real numbers from the platform, refreshed often."}
-        </p>
-      </div>
+      <h2 id="charts-title" className="text-ink text-lg font-black">
+        {teacher
+          ? ar
+            ? "طلاب موادك بالأرقام"
+            : "Your subjects in numbers"
+          : ar
+            ? "المنصة بالأرقام"
+            : "Platform in numbers"}
+      </h2>
       <div className="grid gap-4 lg:grid-cols-2">
         {unis.length > 0 && (
           <figure className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-card)] border p-5">
             <figcaption className="text-ink font-black">
-              {ar ? "الطلاب حسب الجامعة" : "Students by university"}
+              {teacher
+                ? ar
+                  ? "طلابك حسب الجامعة"
+                  : "Your students by university"
+                : ar
+                  ? "الطلاب حسب الجامعة"
+                  : "Students by university"}
             </figcaption>
             <ul className="flex flex-col gap-3">
               {unis.map((u) => {
@@ -74,7 +94,15 @@ export function HomeCharts({ locale, charts }: { locale: string; charts: Charts 
         {monthTotal > 0 && (
           <figure className="border-line bg-surface flex flex-col gap-4 rounded-[var(--radius-card)] border p-5">
             <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-ink font-black">{ar ? "الطلاب الجدد كل شهر" : "New students per month"}</span>
+              <span className="text-ink font-black">
+                {teacher
+                  ? ar
+                    ? "اشتراكات جديدة كل شهر"
+                    : "New enrollments per month"
+                  : ar
+                    ? "الطلاب الجدد كل شهر"
+                    : "New students per month"}
+              </span>
               <span className="text-muted text-sm">
                 {ar ? "الشهر ده: " : "This month: "}
                 <span className="text-ink font-black tabular-nums">{n.format(thisMonth)}</span>
@@ -109,7 +137,10 @@ export function HomeCharts({ locale, charts }: { locale: string; charts: Charts 
             </div>
             <TableView
               ar={ar}
-              head={[ar ? "الشهر" : "Month", ar ? "طلاب جدد" : "New students"]}
+              head={[
+                ar ? "الشهر" : "Month",
+                teacher ? (ar ? "اشتراكات جديدة" : "New enrollments") : ar ? "طلاب جدد" : "New students",
+              ]}
               rows={months.map((m) => [monthLabel(m.month), n.format(m.n)])}
             />
           </figure>

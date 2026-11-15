@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
 import { can, canEnterAdmin } from "@/server/permissions";
-import { loadAdminOverview } from "@/server/loaders/admin";
+import { loadAdminOverview, loadPlatformCharts } from "@/server/loaders/admin";
+import { DashboardCharts } from "@/components/admin-reports/DashboardCharts";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, num, PageTitle, sar, Stat, StatGrid } from "@/components/admin-reports/ui";
 
@@ -32,7 +33,7 @@ async function Content({ locale }: { locale: Locale }) {
         <Forbidden locale={locale} />
       </TeachShell>
     );
-  const o = await loadAdminOverview(user);
+  const [o, charts] = await Promise.all([loadAdminOverview(user), loadPlatformCharts(user)]);
   const a = (p: string) => `/${locale}/admin${p}`;
 
   // Every admin area, grouped (owner: full control of the platform from one place).
@@ -169,6 +170,7 @@ async function Content({ locale }: { locale: Locale }) {
           />
         )}
       </StatGrid>
+      <DashboardCharts locale={locale} charts={charts} scope="platform" />
       <div className="grid gap-4 lg:grid-cols-2">
         {groups.map((g) => (
           <Card key={g.en} title={`${g.icon} ${ar ? g.ar : g.en}`}>

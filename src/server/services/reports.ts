@@ -596,3 +596,75 @@ export async function auditFacets(db: Db, actor: Actor | null) {
   const actions = await db.selectDistinct({ v: auditLog.action }).from(auditLog).orderBy(auditLog.action);
   return { entities: entities.map((e) => e.v), actions: actions.map((a) => a.v) };
 }
+
+/** Last `months` calendar months as "YYYY-MM", oldest first (UTC). */
+export function lastMonths(now: Date, months: number) {
+  const out: string[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    out.push(d.toISOString().slice(0, 7));
+  }
+  return out;
+}
+
+export type DashboardCharts = {
+  byUniversity: { nameAr: string; nameEn: string; n: number }[];
+  byMonth: { month: string; n: number }[];
+};
+
+function fillMonths(months: string[], rows: { month: string; n: number }[]) {
+  return months.map((m) => ({ month: m, n: Number(rows.find((r) => r.month === m)?.n ?? 0) }));
+}
+
+/** Admin dashboard: students per university (top 6) and new student accounts per month (last 6). */
+export async function platformCharts(db: Db, actor: Actor | null, now = new Date()): Promise<DashboardCharts> {
+  assertCan(actor, "reports.view");
+  const months = lastMonths(now, 6);
+  const [byUni, byMonth] = await Promise.all([
+    db.execute<{ nameAr: string; nameEn: string; n: number }>(sql`
+      select u.name_ar as "nameAr", u.name_en as "nameEn", count(*)::int as n
+      from student_profiles p
+      join universities u on u.id = p.university_id
+      join user_roles r on r.user_id = p.user_id and r.role = 'student'
+      group by u.id, u.name_ar, u.name_en
+      order by n desc, u.name_ar
+      limit 6`),
+    db.execute<{ month: string; n: number }>(sql`
+      select to_char(date_trunc('month', us.created_at at time zone 'UTC'), 'YYYY-MM') as month, count(*)::int as n
+      from users us
+      join user_roles r on r.user_id = us.id and r.role = 'student'
+      where us.created_at >= ${`${months[0]}-01T00:00:00Z`}::timestamptz
+      group by 1`),
+  ]);
+  return {
+    byUniversity: [...byUni].map((r) => ({ nameAr: r.nameAr, nameEn: r.nameEn, n: Number(r.n) })),
+    byMonth: fillMonths(months, [...byMonth]),
+  };
+}
+
+/** Teacher dashboard: the teacher's own subjects only (students per university, new enrollments per month). */
+export async function teacherCharts(db: Db, actor: Actor | null, now = new Date()): Promise<DashboardCharts> {
+  if (!actor) throw new ForbiddenError("self");
+  const months = lastMonths(now, 6);
+  const mine = sql`(select cs.course_id from course_staff cs where cs.user_id = ${actor.id})`;
+  const [byUni, byMonth] = await Promise.all([
+    db.execute<{ nameAr: string; nameEn: string; n: number }>(sql`
+      select u.name_ar as "nameAr", u.name_en as "nameEn", count(distinct e.user_id)::int as n
+      from enrollments e
+      join student_profiles p on p.user_id = e.user_id
+      join universities u on u.id = p.university_id
+      where e.course_id in ${mine}
+      group by u.id, u.name_ar, u.name_en
+      order by n desc, u.name_ar
+      limit 6`),
+    db.execute<{ month: string; n: number }>(sql`
+      select to_char(date_trunc('month', e.created_at at time zone 'UTC'), 'YYYY-MM') as month, count(*)::int as n
+      from enrollments e
+      where e.course_id in ${mine} and e.created_at >= ${`${months[0]}-01T00:00:00Z`}::timestamptz
+      group by 1`),
+  ]);
+  return {
+    byUniversity: [...byUni].map((r) => ({ nameAr: r.nameAr, nameEn: r.nameEn, n: Number(r.n) })),
+    byMonth: fillMonths(months, [...byMonth]),
+  };
+}
