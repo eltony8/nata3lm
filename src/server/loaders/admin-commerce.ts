@@ -4,6 +4,7 @@ import type { CurrentUser } from "@/server/auth/session";
 import * as svc from "@/server/services/admin-commerce";
 import { listInstallments } from "@/server/services/installments-admin";
 import { getSetting } from "@/server/services/settings";
+import { listCoursesForHomeAdmin } from "@/server/services/catalog-public";
 
 /** Admin commerce screens (request-time, permission-checked in the services). */
 export const loadCoupons = (user: CurrentUser) => svc.listCouponsWithUse(db(), user);
@@ -14,3 +15,7 @@ export const loadInstallments = (user: CurrentUser, statuses?: ("due" | "overdue
   listInstallments(db(), user, statuses);
 export const loadSiteSettingsForAdmin = () => getSetting(db(), "site");
 export const loadVideoSecurity = () => getSetting(db(), "video_security");
+export const loadHomeSettingsForAdmin = async () => {
+  const [home, courses] = await Promise.all([getSetting(db(), "home"), listCoursesForHomeAdmin(db())]);
+  return { home, courses };
+};

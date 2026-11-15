@@ -104,6 +104,12 @@ async function Content({ locale }: { locale: Locale }) {
       icon: "⚙️",
       links: [
         {
+          href: a("/home"),
+          ar: "الصفحة الرئيسية: المواد وترتيبها والإحصائيات",
+          en: "Home page: subjects, order, stats",
+          show: can(user, "settings.manage"),
+        },
+        {
           href: a("/site"),
           ar: "التواصل والسوشيال وشريط الإعلان",
           en: "Contact, social, announcement",

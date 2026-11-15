@@ -6,6 +6,7 @@ import { getCurrentUser, type CurrentUser } from "@/server/auth/session";
 import { saveMarketerCodeByEmail } from "@/server/services/admin-commerce";
 import { setSetting } from "@/server/services/settings";
 import { SITE_TAG } from "@/server/loaders/site";
+import { CATALOG_TAG } from "@/server/loaders/catalog";
 import { toActionError, type ActionResult } from "./result";
 
 async function run<T>(fn: (actor: CurrentUser) => Promise<T>): Promise<ActionResult<T>> {
@@ -28,5 +29,13 @@ export const saveSiteSettingsAction = async (value: unknown) =>
   run(async (a) => {
     await setSetting(db(), a, "site", value);
     updateTag(SITE_TAG);
+    return { saved: true };
+  });
+
+/** Super admin: home page subjects (order, manual/auto) and stats/charts. Refreshes the home page. */
+export const saveHomeSettingsAction = async (value: unknown) =>
+  run(async (a) => {
+    await setSetting(db(), a, "home", value);
+    updateTag(CATALOG_TAG);
     return { saved: true };
   });

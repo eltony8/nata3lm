@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import type { CourseCardProps, SlotBase } from "@/themes/contracts";
 import { loadHomeShowcase } from "@/server/loaders/catalog";
+import { HomeCharts } from "./HomeCharts";
 
 /**
  * Home page sections under the theme's hero (owner request 2026-11-15: a stronger landing page
@@ -18,7 +19,7 @@ export async function HomeShowcase({
 }) {
   const { locale } = base;
   const ar = locale === "ar";
-  const { featured, stats } = await loadHomeShowcase();
+  const { featured, stats, charts } = await loadHomeShowcase();
   const n = new Intl.NumberFormat(ar ? "ar-SA-u-nu-latn" : "en-US");
 
   const statItems = [
@@ -110,13 +111,13 @@ export async function HomeShowcase({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="featured-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-                {ar ? "المواد الأكثر طلبًا" : "Most popular subjects"}
+                {ar ? "المواد" : "Subjects"}
               </h2>
               <p className="text-muted mt-1 text-sm">
                 {ar ? "ابدأ بدرس مجاني في أي مادة." : "Start with a free lesson in any subject."}
               </p>
             </div>
-            <Link href={links.universities} className="text-primary text-sm font-bold">
+            <Link href={`/${locale}/courses`} className="text-primary text-sm font-bold">
               {ar ? "كل المواد ←" : "All subjects →"}
             </Link>
           </div>
@@ -127,6 +128,8 @@ export async function HomeShowcase({
           </div>
         </section>
       )}
+
+      {charts && <HomeCharts locale={locale} charts={charts} />}
 
       <section aria-labelledby="why-title" className="flex flex-col gap-5">
         <div className="text-center">

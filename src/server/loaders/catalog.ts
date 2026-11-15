@@ -3,8 +3,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
 import type { CurrentUser } from "@/server/auth/session";
 import { listCatalogForAdmin } from "@/server/services/catalog-admin";
+import { getSetting } from "@/server/services/settings";
 import {
-  listFeaturedCourses,
+  homeCharts,
+  listHomeCourses,
   listPublicCourses,
   platformStats,
   getPublicCourse,
@@ -74,11 +76,17 @@ export async function loadHomeShowcase() {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
+  const empty = { students: 0, courses: 0, lessons: 0, universities: 0 };
   try {
-    const [featured, stats] = await Promise.all([listFeaturedCourses(db(), 6), platformStats(db())]);
-    return { featured, stats };
+    const home = await getSetting(db(), "home");
+    const [featured, stats, charts] = await Promise.all([
+      listHomeCourses(db(), home),
+      home.showStats ? platformStats(db()) : Promise.resolve(empty),
+      home.showCharts ? homeCharts(db()) : Promise.resolve(null),
+    ]);
+    return { featured, stats, charts };
   } catch {
-    return { featured: [], stats: { students: 0, courses: 0, lessons: 0, universities: 0 } };
+    return { featured: [], stats: empty, charts: null };
   }
 }
 

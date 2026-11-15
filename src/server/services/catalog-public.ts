@@ -253,3 +253,74 @@ export async function listPublicCourses(db: Db, opts: { freeOnly?: boolean } = {
     .limit(300);
   return withCounts(db, rows);
 }
+
+/**
+ * Home page subjects: the admin's hand-picked list in its order (manual mode), or the most-joined
+ * (auto). Unpublished or deleted picks are skipped, so the home page never shows a hidden subject.
+ */
+export async function listHomeCourses(db: Db, home: { mode: "auto" | "manual"; featuredIds: string[]; limit: number }) {
+  if (home.mode === "auto" || !home.featuredIds.length) return listFeaturedCourses(db, home.limit);
+  const rows = await db
+    .select(cardColumns)
+    .from(courses)
+    .where(and(eq(courses.status, "published"), inArray(courses.id, home.featuredIds)));
+  const order = new Map(home.featuredIds.map((id, i) => [id, i]));
+  rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return withCounts(db, rows);
+}
+
+/** Admin picker: every published subject (id, titles, university/track name). */
+export async function listCoursesForHomeAdmin(db: Db) {
+  return db
+    .select({
+      id: courses.id,
+      titleAr: courses.titleAr,
+      titleEn: courses.titleEn,
+      code: courses.code,
+      color: courses.color,
+      placeAr: sql<string | null>`coalesce(${universities.nameAr}, ${tracks.nameAr})`,
+      placeEn: sql<string | null>`coalesce(${universities.nameEn}, ${tracks.nameEn})`,
+    })
+    .from(courses)
+    .leftJoin(universities, eq(universities.id, courses.universityId))
+    .leftJoin(tracks, eq(tracks.id, courses.trackId))
+    .where(eq(courses.status, "published"))
+    .orderBy(asc(courses.titleAr));
+}
+
+/** Last `months` calendar months as "YYYY-MM", oldest first (UTC). */
+export function lastMonths(now: Date, months: number) {
+  const out: string[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    out.push(d.toISOString().slice(0, 7));
+  }
+  return out;
+}
+
+/** Home page charts: students per university (top 6) and new students per month (last 6). */
+export async function homeCharts(db: Db, now = new Date()) {
+  const months = lastMonths(now, 6);
+  const [byUni, byMonth] = await Promise.all([
+    db.execute<{ nameAr: string; nameEn: string; n: number }>(sql`
+      select u.name_ar as "nameAr", u.name_en as "nameEn", count(*)::int as n
+      from student_profiles p
+      join universities u on u.id = p.university_id
+      join user_roles r on r.user_id = p.user_id and r.role = 'student'
+      where u.active
+      group by u.id, u.name_ar, u.name_en
+      order by n desc, u.name_ar
+      limit 6`),
+    db.execute<{ month: string; n: number }>(sql`
+      select to_char(date_trunc('month', us.created_at at time zone 'UTC'), 'YYYY-MM') as month, count(*)::int as n
+      from users us
+      join user_roles r on r.user_id = us.id and r.role = 'student'
+      where us.created_at >= ${`${months[0]}-01T00:00:00Z`}::timestamptz
+      group by 1`),
+  ]);
+  const monthRows = [...byMonth];
+  return {
+    byUniversity: [...byUni].map((r) => ({ nameAr: r.nameAr, nameEn: r.nameEn, n: Number(r.n) })),
+    byMonth: months.map((m) => ({ month: m, n: Number(monthRows.find((r) => r.month === m)?.n ?? 0) })),
+  };
+}

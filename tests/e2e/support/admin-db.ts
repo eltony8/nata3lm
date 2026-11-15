@@ -36,3 +36,24 @@ export const restoreTheme = (rows: { key: string; value: unknown }[]) =>
     for (const r of rows)
       await sql`insert into settings (key, value, updated_by) values (${r.key}, ${sql.json(r.value as never)}, 'e2e-restore')`;
   });
+
+/** One setting's stored value (undefined = never saved), to put back after a test changes it. */
+export const snapshotSetting = (key: string) =>
+  withSql(async (sql) => {
+    const [row] = await sql<{ value: unknown }[]>`select value from settings where key = ${key}`;
+    return row?.value;
+  });
+
+export const restoreSetting = (key: string, value: unknown) =>
+  withSql(async (sql) => {
+    await sql`delete from settings where key = ${key}`;
+    if (value !== undefined)
+      await sql`insert into settings (key, value, updated_by) values (${key}, ${sql.json(value as never)}, 'e2e-restore')`;
+  });
+
+/** Arabic title of a published course, by slug. */
+export const courseTitleAr = (slug: string) =>
+  withSql(async (sql) => {
+    const [row] = await sql<{ title_ar: string }[]>`select title_ar from courses where slug = ${slug}`;
+    return row.title_ar;
+  });
