@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
-import { Card, Forbidden, isForbidden, PageTitle, Table, sar } from "@/components/admin-reports/ui";
+import { Card, Forbidden, isForbidden, PageTitle, sar } from "@/components/admin-reports/ui";
 import Link from "next/link";
 import { loadRefunds } from "@/server/loaders/admin-commerce";
 import { RefundDecision } from "@/components/admin-commerce/forms";
