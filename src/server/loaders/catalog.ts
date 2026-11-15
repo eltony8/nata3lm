@@ -4,6 +4,9 @@ import { db } from "@/server/db/client";
 import type { CurrentUser } from "@/server/auth/session";
 import { listCatalogForAdmin } from "@/server/services/catalog-admin";
 import {
+  listFeaturedCourses,
+  listPublicCourses,
+  platformStats,
   getPublicCourse,
   getTrackCatalog,
   getUniversityCatalog,
@@ -64,4 +67,24 @@ export async function loadReviewQueue(user: CurrentUser) {
 
 export async function loadAdminCatalog(user: CurrentUser) {
   return listCatalogForAdmin(db(), user);
+}
+
+/** Home page: featured courses and real platform counts (cached; empty if the DB is unreachable at build). */
+export async function loadHomeShowcase() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+  try {
+    const [featured, stats] = await Promise.all([listFeaturedCourses(db(), 6), platformStats(db())]);
+    return { featured, stats };
+  } catch {
+    return { featured: [], stats: { students: 0, courses: 0, lessons: 0, universities: 0 } };
+  }
+}
+
+export async function loadPublicCourses(freeOnly: boolean) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+  return listPublicCourses(db(), { freeOnly });
 }

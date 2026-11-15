@@ -150,10 +150,12 @@ test.describe("Commerce UI (T-009)", () => {
     await adminPage.locator("tr", { hasText: student.email }).getByRole("button", { name: "رفض" }).first().click();
     await adminPage.locator("textarea#reason").fill("صورة الإيصال غير واضحة يرجى إعادة الرفع");
     await adminPage.getByRole("button", { name: "تأكيد الرفض" }).click();
+    // Wait until the rejection is saved (the row leaves the pending list) before the student reloads.
+    await expect(adminPage.locator("tr", { hasText: student.email })).toHaveCount(0, { timeout: 15_000 });
 
     // Student reloads /app/payments and sees reject reason
     await page.reload();
-    await expect(page.getByText("صورة الإيصال غير واضحة يرجى إعادة الرفع")).toBeVisible();
+    await expect(page.getByText("صورة الإيصال غير واضحة يرجى إعادة الرفع").first()).toBeVisible();
 
     // Student re-uploads receipt
     await page.getByRole("button", { name: "دفع القسط" }).first().click();
@@ -268,6 +270,9 @@ test.describe("Commerce UI (T-009)", () => {
     await expectNoHorizontalScroll(page);
 
     await page.goto("/ar/app/redeem");
+    // Signed out: the page redirects to sign-in; measure after it settles.
+    await page.waitForURL(/\/ar\/(app\/redeem|auth\/sign-in)/);
+    await page.waitForLoadState("networkidle");
     await expectNoHorizontalScroll(page);
 
     expect(errors).toEqual([]);

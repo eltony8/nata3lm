@@ -7,12 +7,13 @@ import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { siteLinks } from "@/lib/site-links";
 import { HeaderUser } from "./header-user";
+import { HomeShowcase } from "@/components/site/HomeShowcase";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const [dict, theme] = await Promise.all([getDictionary(locale), getActiveTheme()]);
-  const { Header, Hero, TrackList, Footer } = await loadSlots(theme.id);
+  const { Header, Hero, TrackList, CourseCard, Footer } = await loadSlots(theme.id);
   const base = { locale, dict, options: theme.options };
   const links = siteLinks(locale, dict);
 
@@ -41,6 +42,18 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <main id="main" className="flex-1">
         <Hero {...base} primaryHref={links.universities} secondaryHref={links.freeLesson} />
         <TrackList {...base} title={dict.tracks.title} items={links.tracks} />
+        {/* Featured subjects, real numbers, why us, how to start, final CTA. */}
+        <Suspense fallback={null}>
+          <HomeShowcase
+            base={base}
+            CourseCard={CourseCard}
+            links={{
+              universities: links.universities,
+              freeLesson: links.freeLesson,
+              signUp: `/${locale}/auth/sign-up`,
+            }}
+          />
+        </Suspense>
       </main>
       <Footer {...base} links={links.footer} year={2026} />
     </>

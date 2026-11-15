@@ -5,23 +5,18 @@ import { expect, type Page } from "@playwright/test";
  * Sign out lives in the sidebar on desktop and in the menu ("افتح القائمة") on phones (LearnX).
  */
 export async function signOut(page: Page) {
-  const direct = page.getByRole("button", { name: "تسجيل خروج", exact: true });
-  if (
-    !(await direct
-      .first()
-      .isVisible()
-      .catch(() => false))
-  ) {
-    const menu = page.getByRole("button", { name: "افتح القائمة" });
-    if (
-      await menu
-        .first()
-        .isVisible()
-        .catch(() => false)
-    )
-      await menu.first().click();
+  const signOutBtn = page.getByRole("button", { name: "تسجيل خروج", exact: true }).filter({ visible: true });
+  const menuBtn = page.getByRole("button", { name: "افتح القائمة" }).filter({ visible: true });
+  // Wait for the page to show one of them (streamed pages render in steps).
+  await expect(signOutBtn.or(menuBtn).first()).toBeVisible({ timeout: 15_000 });
+  if (!(await signOutBtn.count())) {
+    // The menu is a client component: retry until hydration has attached the click handler.
+    await expect(async () => {
+      await menuBtn.first().click();
+      await expect(page.getByRole("dialog", { name: "القائمة" })).toBeVisible({ timeout: 3000 });
+    }).toPass({ timeout: 30_000 });
   }
-  await page.getByRole("button", { name: "تسجيل خروج", exact: true }).filter({ visible: true }).first().click();
+  await signOutBtn.first().click();
   // Themes send you home or to sign-in after signing out.
   await expect(page).toHaveURL(/\/ar(\/auth\/sign-in.*)?\/?$/);
 }

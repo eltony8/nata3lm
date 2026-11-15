@@ -1,4 +1,4 @@
-import { and, asc, count, eq, ilike, inArray, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import {
   branches,
@@ -208,4 +208,48 @@ export async function getPublicCourse(db: Db, slug: string) {
       freePreviews: outline.filter((l) => l.isFreePreview).length,
     },
   };
+}
+
+/** Home page: the most-joined published courses (newest first when tied). */
+export async function listFeaturedCourses(db: Db, limit = 6) {
+  const rows = await db
+    .select({
+      ...cardColumns,
+      joined: sql<number>`(select count(distinct e.user_id)::int from enrollments e where e.course_id = ${courses.id} and e.status = 'active')`,
+    })
+    .from(courses)
+    .where(eq(courses.status, "published"))
+    .orderBy(desc(sql`2`), desc(courses.publishedAt))
+    .limit(Math.min(Math.max(limit, 1), 12));
+  return withCounts(db, rows);
+}
+
+/** Home page social proof: real counts only. */
+export async function platformStats(db: Db) {
+  const [row] = await db.execute<{ students: number; courses: number; lessons: number; universities: number }>(sql`
+    select
+      (select count(*)::int from user_roles where role = 'student') as students,
+      (select count(*)::int from courses where status = 'published') as courses,
+      (select count(*)::int from lessons l join units u on u.id = l.unit_id join courses c on c.id = u.course_id where c.status = 'published') as lessons,
+      (select count(*)::int from universities where active) as universities
+  `);
+  return row ?? { students: 0, courses: 0, lessons: 0, universities: 0 };
+}
+
+/** All published courses (optionally only those with a free preview lesson), A→Z by Arabic title. */
+export async function listPublicCourses(db: Db, opts: { freeOnly?: boolean } = {}) {
+  const rows = await db
+    .select(cardColumns)
+    .from(courses)
+    .where(
+      and(
+        eq(courses.status, "published"),
+        opts.freeOnly
+          ? sql`exists (select 1 from lessons l join units u on u.id = l.unit_id where u.course_id = ${courses.id} and l.is_free_preview)`
+          : undefined,
+      ),
+    )
+    .orderBy(asc(courses.titleAr))
+    .limit(300);
+  return withCounts(db, rows);
 }
