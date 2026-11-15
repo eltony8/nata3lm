@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
 import {
   accounts,
   attributions,
@@ -19,6 +19,10 @@ import {
 import type { Executor } from "./types";
 
 export type UserRow = typeof users.$inferSelect;
+export type UserSummaryRow = Awaited<ReturnType<typeof usersRepository.page>>[0][number];
+type Role = (typeof userRoles.$inferSelect)["role"];
+
+const search = (q?: string) => (q ? or(ilike(users.email, `%${q}%`), ilike(users.name, `%${q}%`)) : undefined);
 
 /** Users and the rows that belong to a person (roles, sessions, personal data). */
 export const usersRepository = {
@@ -63,5 +67,105 @@ export const usersRepository = {
 
   async update(tx: Executor, id: string, data: Partial<typeof users.$inferInsert>) {
     await tx.update(users).set(data).where(eq(users.id, id));
+  },
+
+  /** One page of users (newest first) and the total matching `q` (email or name). */
+  page(db: Executor, q: string | undefined, limit: number, offset: number) {
+    return Promise.all([
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          status: users.status,
+          emailVerified: users.emailVerified,
+          createdAt: users.createdAt,
+        })
+        .from(users)
+        .where(search(q))
+        .orderBy(desc(users.createdAt))
+        .limit(limit)
+        .offset(offset),
+      db
+        .select({ total: count() })
+        .from(users)
+        .where(search(q))
+        .then((r) => r[0]?.total ?? 0),
+    ]);
+  },
+
+  rolesOf(db: Executor, userIds: string[]) {
+    return userIds.length
+      ? db
+          .select({ userId: userRoles.userId, role: userRoles.role })
+          .from(userRoles)
+          .where(inArray(userRoles.userId, userIds))
+      : Promise.resolve([]);
+  },
+
+  async insertRoles(db: Executor, userId: string, list: Role[], grantedBy: string) {
+    if (!list.length) return;
+    await db
+      .insert(userRoles)
+      .values(list.map((role) => ({ userId, role, grantedBy })))
+      .onConflictDoNothing();
+  },
+
+  async deleteRole(db: Executor, userId: string, role: Role) {
+    await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
+  },
+
+  async findStatus(db: Executor, userId: string) {
+    const [row] = await db.select({ status: users.status }).from(users).where(eq(users.id, userId));
+    return row ?? null;
+  },
+
+  /* ───── Sessions (= devices) ───── */
+
+  async countActiveSessions(db: Executor, userId: string, now: Date) {
+    const [row] = await db
+      .select({ n: count() })
+      .from(sessions)
+      .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, now)));
+    return row?.n ?? 0;
+  },
+
+  activeSessionCounts(db: Executor, userIds: string[]) {
+    return userIds.length
+      ? db
+          .select({ userId: sessions.userId, n: count() })
+          .from(sessions)
+          .where(and(inArray(sessions.userId, userIds), gt(sessions.expiresAt, sql`now()`)))
+          .groupBy(sessions.userId)
+      : Promise.resolve([]);
+  },
+
+  activeSessions(db: Executor, userId: string, now: Date) {
+    return db
+      .select({
+        id: sessions.id,
+        userAgent: sessions.userAgent,
+        ipAddress: sessions.ipAddress,
+        createdAt: sessions.createdAt,
+        lastSeenAt: sessions.updatedAt,
+      })
+      .from(sessions)
+      .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, now)))
+      .orderBy(desc(sessions.updatedAt));
+  },
+
+  async sessionOwner(db: Executor, sessionId: string) {
+    const [row] = await db.select({ userId: sessions.userId }).from(sessions).where(eq(sessions.id, sessionId));
+    return row?.userId ?? null;
+  },
+
+  async deleteSession(db: Executor, sessionId: string) {
+    await db.delete(sessions).where(eq(sessions.id, sessionId));
+  },
+
+  /** Signs a user out everywhere; returns how many sessions were removed. */
+  async deleteSessionsOf(db: Executor, userId: string) {
+    const removed = await db.delete(sessions).where(eq(sessions.userId, userId)).returning({ id: sessions.id });
+    return removed.length;
   },
 };

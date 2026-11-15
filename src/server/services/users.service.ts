@@ -1,23 +1,22 @@
-import { and, count, desc, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
-import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import { auditLog, sessions, userRoles, users } from "@/server/db/schema";
-import { assertCan, can, ForbiddenError, roles, type Actor, type Role } from "@/server/permissions";
+import { assertCan, can, ForbiddenError, type Actor, type Role } from "@/server/permissions";
+import { listUsersInput, roleInput, type DeviceDto, type UserPageDto } from "@/server/dto/users.dto";
+import { usersMapper } from "@/server/mappers/users.mapper";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import { usersRepository as repo } from "@/server/repositories/users.repository";
+import type { Executor } from "@/server/repositories/types";
+
+/** Users: roles, admin list, devices (sessions), suspension. */
+
+export type { UserListItemDto as UserRow, DeviceDto as DeviceRow } from "@/server/dto/users.dto";
 
 export const DEFAULT_DEVICE_LIMIT = 2;
+const PAGE_SIZE = 20;
 
-export async function getUserRoles(db: Db, userId: string): Promise<Role[]> {
-  const rows = await db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, userId));
-  return rows.map((r) => r.role);
-}
+export const getUserRoles = (db: Db, userId: string): Promise<Role[]> => repo.roles(db, userId);
 
-export async function countActiveSessions(db: Db, userId: string, now = new Date()): Promise<number> {
-  const [row] = await db
-    .select({ n: count() })
-    .from(sessions)
-    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, now)));
-  return row?.n ?? 0;
-}
+export const countActiveSessions = (db: Db, userId: string, now = new Date()): Promise<number> =>
+  repo.countActiveSessions(db, userId, now);
 
 /** Initial roles for a new account: student, plus super_admin for emails listed in SUPER_ADMIN_EMAILS. */
 export function initialRoles(email: string, superAdminEmails = process.env.SUPER_ADMIN_EMAILS ?? ""): Role[] {
@@ -31,118 +30,44 @@ export function initialRoles(email: string, superAdminEmails = process.env.SUPER
 export async function assignInitialRoles(db: Db, userId: string, email: string) {
   const list = initialRoles(email);
   await db.transaction(async (tx) => {
-    await tx
-      .insert(userRoles)
-      .values(list.map((role) => ({ userId, role, grantedBy: "system" })))
-      .onConflictDoNothing();
-    await tx
-      .insert(auditLog)
-      .values({ actorId: "system", action: "user.create", entity: "users", entityId: userId, after: { roles: list } });
+    await repo.insertRoles(tx, userId, list, "system");
+    await auditRepository.insert(tx, {
+      actorId: "system",
+      action: "user.create",
+      entity: "users",
+      entityId: userId,
+      after: { roles: list },
+    });
   });
 }
 
-const listInput = z.object({
-  q: z.string().trim().max(100).optional(),
-  page: z.coerce.number().int().min(1).max(10_000).default(1),
-});
-const PAGE_SIZE = 20;
-
-export type UserRow = {
-  id: string;
-  name: string;
-  email: string;
-  status: "active" | "suspended";
-  emailVerified: boolean;
-  createdAt: Date;
-  roles: Role[];
-  activeSessions: number;
-};
-
-export async function listUsers(db: Db, actor: Actor | null, input: unknown) {
+export async function listUsers(db: Db, actor: Actor | null, input: unknown): Promise<UserPageDto> {
   assertCan(actor, "users.view");
-  const { q, page } = listInput.parse(input ?? {});
-  const where = q ? or(ilike(users.email, `%${q}%`), ilike(users.name, `%${q}%`)) : undefined;
-  const [rows, [{ total }]] = await Promise.all([
-    db
-      .select({
-        id: users.id,
-        name: users.name,
-        email: users.email,
-        status: users.status,
-        emailVerified: users.emailVerified,
-        createdAt: users.createdAt,
-      })
-      .from(users)
-      .where(where)
-      .orderBy(desc(users.createdAt))
-      .limit(PAGE_SIZE)
-      .offset((page - 1) * PAGE_SIZE),
-    db.select({ total: count() }).from(users).where(where),
-  ]);
+  const { q, page } = listUsersInput.parse(input ?? {});
+  const [rows, total] = await repo.page(db, q, PAGE_SIZE, (page - 1) * PAGE_SIZE);
   const ids = rows.map((r) => r.id);
-  const [roleRows, sessionRows] = ids.length
-    ? await Promise.all([
-        db.select().from(userRoles).where(inArray(userRoles.userId, ids)),
-        db
-          .select({ userId: sessions.userId, n: count() })
-          .from(sessions)
-          .where(and(inArray(sessions.userId, ids), gt(sessions.expiresAt, sql`now()`)))
-          .groupBy(sessions.userId),
-      ])
-    : [[], []];
-  const items: UserRow[] = rows.map((r) => ({
-    ...r,
-    roles: roleRows.filter((x) => x.userId === r.id).map((x) => x.role),
-    activeSessions: sessionRows.find((x) => x.userId === r.id)?.n ?? 0,
-  }));
-  return { items, total, page, pageSize: PAGE_SIZE };
+  const [roleRows, sessionRows] = await Promise.all([repo.rolesOf(db, ids), repo.activeSessionCounts(db, ids)]);
+  return { items: usersMapper.toListItems(rows, roleRows, sessionRows), total, page, pageSize: PAGE_SIZE };
 }
 
-async function audit(
-  tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
-  actor: Actor,
-  action: string,
-  userId: string,
-  before: unknown,
-  after: unknown,
-) {
-  await tx.insert(auditLog).values({ actorId: actor.id, action, entity: "users", entityId: userId, before, after });
-}
-
-export type DeviceRow = {
-  id: string;
-  userAgent: string | null;
-  ipAddress: string | null;
-  createdAt: Date;
-  lastSeenAt: Date;
-};
+const audit = (tx: Executor, actor: Actor, action: string, userId: string, before: unknown, after: unknown) =>
+  auditRepository.insert(tx, { actorId: actor.id, action, entity: "users", entityId: userId, before, after });
 
 /** Active sessions (= devices) of a user. The user themself, or staff with users.view. */
-export async function listDevices(db: Db, actor: Actor | null, userId: string): Promise<DeviceRow[]> {
+export async function listDevices(db: Db, actor: Actor | null, userId: string): Promise<DeviceDto[]> {
   if (!actor || (actor.id !== userId && !can(actor, "users.view"))) throw new ForbiddenError("self");
-  return db
-    .select({
-      id: sessions.id,
-      userAgent: sessions.userAgent,
-      ipAddress: sessions.ipAddress,
-      createdAt: sessions.createdAt,
-      lastSeenAt: sessions.updatedAt,
-    })
-    .from(sessions)
-    .where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, new Date())))
-    .orderBy(desc(sessions.updatedAt));
+  return repo.activeSessions(db, userId, new Date());
 }
 
 /** Signs one device out. The owner can do it for their own sessions; staff with users.manage_devices for anyone. */
 export async function revokeDevice(db: Db, actor: Actor | null, sessionId: string): Promise<void> {
   if (!actor) throw new ForbiddenError("self");
   await db.transaction(async (tx) => {
-    const [row] = await tx.select({ userId: sessions.userId }).from(sessions).where(eq(sessions.id, sessionId));
-    if (!row) return;
-    if (row.userId !== actor.id && !can(actor, "users.manage_devices"))
-      throw new ForbiddenError("users.manage_devices");
-    await tx.delete(sessions).where(eq(sessions.id, sessionId));
-    await audit(tx, actor, "user.revoke_device", row.userId, { sessionId }, null);
+    const owner = await repo.sessionOwner(tx, sessionId);
+    if (!owner) return;
+    if (owner !== actor.id && !can(actor, "users.manage_devices")) throw new ForbiddenError("users.manage_devices");
+    await repo.deleteSession(tx, sessionId);
+    await audit(tx, actor, "user.revoke_device", owner, { sessionId }, null);
   });
 }
 
@@ -150,9 +75,9 @@ export async function revokeDevice(db: Db, actor: Actor | null, sessionId: strin
 export async function resetDevices(db: Db, actor: Actor | null, userId: string): Promise<number> {
   assertCan(actor, "users.manage_devices");
   return db.transaction(async (tx) => {
-    const removed = await tx.delete(sessions).where(eq(sessions.userId, userId)).returning({ id: sessions.id });
-    await audit(tx, actor, "user.reset_devices", userId, { sessions: removed.length }, { sessions: 0 });
-    return removed.length;
+    const removed = await repo.deleteSessionsOf(tx, userId);
+    await audit(tx, actor, "user.reset_devices", userId, { sessions: removed }, { sessions: 0 });
+    return removed;
   });
 }
 
@@ -163,27 +88,22 @@ export async function setUserStatus(db: Db, actor: Actor | null, userId: string,
   // Only a super admin can suspend another admin.
   if (target.includes("super_admin") || target.includes("assistant_admin")) assertCan(actor, "users.manage_roles");
   await db.transaction(async (tx) => {
-    const [before] = await tx.select({ status: users.status }).from(users).where(eq(users.id, userId));
+    const before = await repo.findStatus(tx, userId);
     if (!before) throw new Error("User not found");
-    await tx.update(users).set({ status }).where(eq(users.id, userId));
-    if (status === "suspended") await tx.delete(sessions).where(eq(sessions.userId, userId));
+    await repo.update(tx, userId, { status });
+    if (status === "suspended") await repo.deleteSessionsOf(tx, userId);
     await audit(tx, actor, "user.set_status", userId, before, { status });
   });
 }
-
-const roleInput = z.enum(roles);
 
 export async function setRole(db: Db, actor: Actor | null, userId: string, roleRaw: unknown, granted: boolean) {
   assertCan(actor, "users.manage_roles");
   const role = roleInput.parse(roleRaw);
   if (userId === actor.id && role === "super_admin" && !granted) throw new ForbiddenError("self");
   await db.transaction(async (tx) => {
-    const before = (await tx.select().from(userRoles).where(eq(userRoles.userId, userId))).map((r) => r.role);
-    if (granted) {
-      await tx.insert(userRoles).values({ userId, role, grantedBy: actor.id }).onConflictDoNothing();
-    } else {
-      await tx.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
-    }
+    const before = await repo.roles(tx, userId);
+    if (granted) await repo.insertRoles(tx, userId, [role], actor.id);
+    else await repo.deleteRole(tx, userId, role);
     const after = granted ? [...new Set([...before, role])] : before.filter((r) => r !== role);
     await audit(
       tx,
