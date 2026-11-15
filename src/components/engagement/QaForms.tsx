@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { answerQuestion, askQuestion, setQaHidden } from "@/server/controllers/engagement.controller";
+import { answerQuestion, askQuestion, setQaHidden } from "@/server/modules/engagement/controller/engagement.controller";
 
 const errorText = (code: string, ar: boolean) =>
   code === "qa.too_many"

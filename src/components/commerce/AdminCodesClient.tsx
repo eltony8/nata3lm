@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { generateCodesAction } from "@/server/controllers/commerce.controller";
+import { generateCodesAction } from "@/server/modules/commerce/controller/commerce.controller";
 
 export type AdminBatchItem = {
   id: string;

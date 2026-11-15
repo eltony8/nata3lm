@@ -5,9 +5,9 @@
  */
 import PgBoss from "pg-boss";
 import { createDb } from "@/server/db/client";
-import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job.service";
-import { autoSubmitExpired } from "@/server/services/assessments.service";
-import { deliverPending } from "@/server/services/notifications.service";
+import { expireEnrollments, runInstallmentsJob } from "@/server/modules/commerce/service/installments-job.service";
+import { autoSubmitExpired } from "@/server/modules/assessments/service/assessments.service";
+import { deliverPending } from "@/server/modules/notifications/service/notifications.service";
 
 try {
   process.loadEnvFile(".env.local");

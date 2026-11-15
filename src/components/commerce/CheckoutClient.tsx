@@ -5,10 +5,14 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@/lib/money";
-import type { ProductWithItems } from "@/server/services/products.service";
-import type { Quote } from "@/server/services/orders.service";
-import { previewCheckout, startCheckout, payByBankTransfer } from "@/server/controllers/commerce.controller";
-import { startUpload, finishUpload } from "@/server/controllers/lessons.controller";
+import type { ProductWithItems } from "@/server/modules/commerce/service/products.service";
+import type { Quote } from "@/server/modules/commerce/service/orders.service";
+import {
+  previewCheckout,
+  startCheckout,
+  payByBankTransfer,
+} from "@/server/modules/commerce/controller/commerce.controller";
+import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 
 type CheckoutClientProps = {
   locale: Locale;

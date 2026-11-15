@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { saveResponsesAction, submitAttemptAction } from "@/server/controllers/assessments.controller";
+import {
+  saveResponsesAction,
+  submitAttemptAction,
+} from "@/server/modules/assessments/controller/assessments.controller";
 import { isAnswered, QuestionInput, type StudentQuestion } from "./QuestionInput";
 import { assessmentText, errorText } from "./text";
 

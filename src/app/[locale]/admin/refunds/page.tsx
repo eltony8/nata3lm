@@ -5,7 +5,7 @@ import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, isForbidden, PageTitle, sar } from "@/components/admin-reports/ui";
 import Link from "next/link";
-import { loadRefunds } from "@/server/controllers/admin-commerce.queries";
+import { loadRefunds } from "@/server/modules/commerce/controller/admin-commerce.queries";
 import { RefundDecision } from "@/components/admin-commerce/forms";
 import { formatDateTime } from "@/components/assessment/format";
 

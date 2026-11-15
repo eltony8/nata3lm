@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { authEmail } from "@/server/auth/emails";
-import { can, deviceLimitApplies, roles } from "@/server/permissions";
-import { profileInputSchema } from "@/server/services/profiles.service";
-import { initialRoles } from "@/server/services/users.service";
+import { can, deviceLimitApplies, roles } from "@/server/common/permissions";
+import { profileInputSchema } from "@/server/modules/users/service/profiles.service";
+import { initialRoles } from "@/server/modules/users/service/users.service";
 
 describe("initialRoles", () => {
   it("gives everyone student, and super_admin only to listed emails (case-insensitive)", () => {

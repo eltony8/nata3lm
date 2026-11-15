@@ -20,7 +20,7 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import {
   addLesson,
   addUnit,
@@ -28,21 +28,21 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses.service";
+} from "@/server/modules/catalog/service/courses.service";
 import {
   DiscountError,
   getOrCreateReferralCode,
   recordAttribution,
   saveCoupon,
   saveMarketerCode,
-} from "@/server/services/discounts.service";
-import { handleMoyasarWebhook } from "@/server/services/gateway.service";
-import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job.service";
-import { creditBalance, earningsBalance, recordPayout } from "@/server/services/ledger.service";
-import { hasActiveEnrollment } from "@/server/services/lessons.service";
-import { approvePayment, createOrder, submitBankTransfer } from "@/server/services/orders.service";
-import { saveProduct } from "@/server/services/products.service";
-import { decideRefund, refundEligibility, requestRefund } from "@/server/services/refunds.service";
+} from "@/server/modules/commerce/service/discounts.service";
+import { handleMoyasarWebhook } from "@/server/modules/commerce/service/gateway.service";
+import { expireEnrollments, runInstallmentsJob } from "@/server/modules/commerce/service/installments-job.service";
+import { creditBalance, earningsBalance, recordPayout } from "@/server/modules/commerce/service/ledger.service";
+import { hasActiveEnrollment } from "@/server/modules/lessons/service/lessons.service";
+import { approvePayment, createOrder, submitBankTransfer } from "@/server/modules/commerce/service/orders.service";
+import { saveProduct } from "@/server/modules/commerce/service/products.service";
+import { decideRefund, refundEligibility, requestRefund } from "@/server/modules/commerce/service/refunds.service";
 import { files } from "@/server/db/schema";
 
 const db = createDb(process.env.DATABASE_URL!);

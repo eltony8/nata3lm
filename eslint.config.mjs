@@ -3,21 +3,22 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Layered backend (ADR-014): page → controller → service → repository → entity.
- * Each layer may only import the layers below it; these rules make a wrong import a lint error.
+ * Backend modules (ADR-014): src/server/modules/<module>/{controller,service,repository,dto,mapper,entity}.
+ * Calls go page → controller → service → repository → entity; each layer may only import the layers
+ * below it (in any module). These rules make a wrong import a lint error.
  */
-const sql = { group: ["drizzle-orm", "drizzle-orm/*"], message: "SQL lives in src/server/repositories." };
+const sql = { group: ["drizzle-orm", "drizzle-orm/*"], message: "SQL lives in a module's repository/ folder." };
 const tables = {
-  group: ["@/server/entities", "@/server/entities/*", "@/server/db/schema"],
-  message: "Tables are queried only in src/server/repositories (use a repository).",
+  group: ["@/server/modules/*/entity/*", "@/server/db/schema"],
+  message: "Tables are queried only by repositories (call the module's repository from a service).",
 };
 const repos = {
-  group: ["@/server/repositories/*", "!@/server/repositories/types"],
+  group: ["@/server/modules/*/repository/*"],
   message: "Only services call repositories.",
 };
 const services = {
-  group: ["@/server/services/*"],
-  message: "Pages and components call src/server/controllers, not services (types come from src/server/dto).",
+  group: ["@/server/modules/*/service/*"],
+  message: "Pages and components call a module's controller, not its service (types come from its dto).",
   allowTypeImports: true,
 };
 
@@ -25,11 +26,11 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["src/server/services/**/*.ts"],
+    files: ["src/server/modules/*/service/**/*.ts"],
     rules: { "no-restricted-imports": ["error", { patterns: [sql, tables] }] },
   },
   {
-    files: ["src/server/controllers/**/*.ts"],
+    files: ["src/server/modules/*/controller/**/*.ts"],
     rules: { "no-restricted-imports": ["error", { patterns: [sql, tables, repos] }] },
   },
   {

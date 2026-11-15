@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { manualActivateAction } from "@/server/controllers/commerce.controller";
+import { manualActivateAction } from "@/server/modules/commerce/controller/commerce.controller";
 
 type UserOption = {
   id: string;

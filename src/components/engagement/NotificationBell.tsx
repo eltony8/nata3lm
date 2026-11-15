@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { listNotifications, markNotificationsRead } from "@/server/controllers/engagement.controller";
+import { listNotifications, markNotificationsRead } from "@/server/modules/engagement/controller/engagement.controller";
 
 type Item = {
   id: number;

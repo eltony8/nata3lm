@@ -15,10 +15,10 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
-import { createCourse } from "@/server/services/courses.service";
-import { DELETED_NAME, deleteAccount, deletedEmail } from "@/server/services/account-deletion.service";
-import { notify } from "@/server/services/notifications.service";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
+import { createCourse } from "@/server/modules/catalog/service/courses.service";
+import { DELETED_NAME, deleteAccount, deletedEmail } from "@/server/modules/users/service/account-deletion.service";
+import { notify } from "@/server/modules/notifications/service/notifications.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itd-";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dirOf, negotiateLocale } from "@/i18n/config";
-import { assertCan, can, ForbiddenError, roles } from "@/server/permissions";
+import { assertCan, can, ForbiddenError, roles } from "@/server/common/permissions";
 
 describe("negotiateLocale", () => {
   it("defaults to Arabic", () => {

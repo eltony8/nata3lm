@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { redeemPointsAction } from "@/server/controllers/loyalty.controller";
+import { redeemPointsAction } from "@/server/modules/loyalty/controller/loyalty.controller";
 
 /** Convert points to checkout credit. Whole SAR only; shows the credit before confirming. */
 export function RedeemForm({

@@ -17,7 +17,7 @@ _Last updated: 2026-11-10._
 | ORM / migrations | **Drizzle ORM** + drizzle-kit migrations                                                                                                                        | Typed SQL, no heavy runtime, readable migrations                                                                                                                                                                                                                                                                           |
 | Auth             | **Better Auth** (email/password, Google, sessions in DB)                                                                                                        | Self-hosted, free, TS-native; the sessions table drives the 2-device limit                                                                                                                                                                                                                                                 |
 | Validation       | **zod** at every boundary (forms, actions, webhooks, editor JSON)                                                                                               | One schema → types + runtime checks                                                                                                                                                                                                                                                                                        |
-| Business logic   | `src/server/services/*`: pure functions + DB access, **every permission check here**                                                                            | Thin routes; a future mobile API reuses the services                                                                                                                                                                                                                                                                       |
+| Business logic   | `src/server/modules/*/service/*`: business rules, **every permission check here**; SQL in `repository/`                                                         | Thin routes; a future mobile API reuses the services                                                                                                                                                                                                                                                                       |
 | Background jobs  | **pg-boss** (queue + cron on Postgres) running inside a separate `worker` process of the same image                                                             | Installment reminders/locks, emails, push, video webhooks. No Redis needed                                                                                                                                                                                                                                                 |
 | File storage     | **Ghaymah S3 bucket** (S3 API) via `@aws-sdk/client-s3`; private objects + short-lived signed URLs                                                              | Receipts, attachments, assignment uploads, hosted video                                                                                                                                                                                                                                                                    |
 | PDF watermark    | `pdf-lib` on the server, streams a stamped copy (student email + date)                                                                                          | View-only and download both stamped                                                                                                                                                                                                                                                                                        |
@@ -79,7 +79,7 @@ Layering inside the app:
 ```
 route / server action / route handler   (thin: parse input with zod, get session, call service)
         │
-src/server/services/*                     (business rules + authorization + transactions)
+src/server/modules/*/service/*            (business rules + authorization + transactions; SQL in repository/)
         │
 src/server/db (Drizzle schema, queries)   src/server/integrations/* (s3, email, push, payments, video)
 ```
@@ -215,17 +215,20 @@ edu-platform/
       editor/          Tiptap editor + custom node views
       blocks/          lesson renderers (callout, quiz, viz, lab, video, attachment)
       viz/  labs/      ported from eltony-learning
-    server/            layered backend (ADR-014), one file per domain in each layer:
-      controllers/     <d>.controller.ts  server actions ("use server"): mutations from the UI
-                       <d>.queries.ts     page loaders (reads, caching with `use cache`)
-                       <d>.handlers.ts    called by app/api route handlers (webhooks)
-                       result.ts          ActionResult + error → code mapping
-      services/        <d>.service.ts     business rules, permissions, transactions; no SQL
-      repositories/    <d>.repository.ts  the only layer that queries the database (Drizzle)
-      dto/             <d>.dto.ts         zod input schemas + output types the service returns
-      mappers/         <d>.mapper.ts      repository rows → DTOs
-      entities/        <d>.entity.ts      Drizzle tables (db/schema.ts re-exports them)
-      db/              client.ts, schema.ts (entry for drizzle-kit), migrations/
+    server/            backend packaged by module (ADR-014)
+      modules/<module>/  users, catalog, lessons, engagement, notifications, assessments, commerce,
+                         loyalty, reports, settings. Inside every module, one folder per layer:
+        controller/      <d>.controller.ts  server actions ("use server"): mutations from the UI
+                         <d>.queries.ts     page loaders (reads, `use cache`)
+                         <d>.handlers.ts    called by app/api route handlers (webhooks)
+        service/         <d>.service.ts     business rules, permissions, transactions; no SQL
+        repository/      <d>.repository.ts  the only code that queries the database (Drizzle)
+        dto/             <d>.dto.ts         zod input schemas + the output types services return
+        mapper/          <d>.mapper.ts      repository rows → DTOs
+        entity/          <d>.entity.ts      the module's tables (Drizzle)
+      common/            executor.ts (db or transaction type), audit.repository.ts,
+                         action-result.ts (errors → codes), permissions.ts, columns.ts
+      db/                client.ts, schema.ts (re-exports every entity; drizzle-kit reads it), migrations/
       auth/            better-auth config, session helpers, device limit
       integrations/    s3.ts, email.ts, push.ts, video/, payments/ (manual, transfer, code, moyasar)
       jobs/            pg-boss worker + job handlers
@@ -267,5 +270,5 @@ One-off or later: Moyasar fees per transaction (~2.75% + 1 SAR on cards, lower o
 - 2026-11-10 · S3: course status machine `draft → in_review → published → archived (→ draft)`; a teacher edits only drafts, admins anytime; units/lessons can't be deleted from a published course. Public catalog reads use `use cache` + tag `catalog`, refreshed by every catalog action.
 - 2026-11-10 · S4: local and CI object storage is **SeaweedFS** (S3 API); MinIO stopped publishing public images. Production stays the Ghaymah bucket. Video ids only (never URLs) are stored; Bunny URLs are token-signed for 10 minutes.
 - 2026-11-12 · **Console is the main theme** (owner: "كمل ع الثيم دا مش بوصلة"). Active theme set to `console` in `settings` (audited); `DEFAULT_THEME` moves from `bosla` to `console` (T-012). Bosla and Market stay installed as alternatives in the Theme Studio. Impact: new UI tasks are designed and screenshotted in Console first.
-- 2026-11-15 · **ADR-014 Layered backend** (owner: "controller - services - repository - dto - mapper - entity"). Request flow: page / client form → **controller** (`controllers/<d>.controller.ts` server action or `<d>.queries.ts` loader) → **service** (permissions with `assertCan`, rules, `db.transaction`) → **repository** (Drizzle queries on **entities**) → rows → **mapper** → **DTO** back to the controller. Inputs are validated in the service with the zod schemas in `dto/`. Rules: controllers never import repositories, entities or drizzle; services never import drizzle or entities (they call repositories); repositories hold no business rules or permission checks. Next.js forces two controller files per domain: mutations must live in a `"use server"` file, and cached reads must not (they'd become public endpoints). The import rules are enforced by ESLint (`no-restricted-imports` in `eslint.config.mjs`): a wrong import fails `pnpm lint`. Pages and components may import DTO types and `import type` from services, nothing else below controllers.
+- 2026-11-15 · **ADR-014 Backend packaged by module, layered inside** (owner: "controller - services - repository - dto - mapper - entity", then "every module in one package, e.g. users, with controller, service and repo packages inside"). Each module is `src/server/modules/<module>/` with `controller/ service/ repository/ dto/ mapper/ entity/`. Request flow: page / client form → **controller** (`<d>.controller.ts` server action or `<d>.queries.ts` loader) → **service** (permissions with `assertCan`, rules, `db.transaction`) → **repository** (Drizzle queries on **entities**) → rows → **mapper** → **DTO** back to the controller. A service may call another module's service (e.g. orders → loyalty), never another module's repository directly unless it owns the data. Inputs are validated in the service with the zod schemas in `dto/`. Rules: controllers never import repositories, entities or drizzle; services never import drizzle or entities (they call repositories); repositories hold no business rules or permission checks. Next.js forces two controller files per domain: mutations must live in a `"use server"` file, and cached reads must not (they'd become public endpoints). The import rules are enforced by ESLint (`no-restricted-imports` in `eslint.config.mjs`): a wrong import fails `pnpm lint`. Pages and components may import DTO types and `import type` from services, nothing else below controllers.
 - Resolved: hosted video backend → Bunny Stream (ADR-009) (bucket HLS vs Bunny Stream): decided in S4 after measuring bucket egress pricing.

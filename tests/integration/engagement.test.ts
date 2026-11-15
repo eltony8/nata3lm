@@ -13,7 +13,7 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import {
   addLesson,
   addUnit,
@@ -21,7 +21,7 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses.service";
+} from "@/server/modules/catalog/service/courses.service";
 import {
   getCourseProgress,
   listFavorites,
@@ -30,7 +30,7 @@ import {
   pickContinueLesson,
   recordProgress,
   setFavorite,
-} from "@/server/services/engagement.service";
+} from "@/server/modules/engagement/service/engagement.service";
 import {
   broadcast,
   deliverPending,
@@ -40,15 +40,15 @@ import {
   savePushSubscription,
   setPreferences,
   unreadCount,
-} from "@/server/services/notifications.service";
+} from "@/server/modules/notifications/service/notifications.service";
 import {
   answerQuestion,
   askQuestion,
   listLessonQuestions,
   listQaInbox,
   setQaHidden,
-} from "@/server/services/qa.service";
-import { saveAssessment } from "@/server/services/assessments.service";
+} from "@/server/modules/engagement/service/qa.service";
+import { saveAssessment } from "@/server/modules/assessments/service/assessments.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "ite-";

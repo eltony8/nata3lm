@@ -19,7 +19,7 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import {
   addLesson,
   addUnit,
@@ -27,8 +27,8 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses.service";
-import { saveAssessment, saveQuestion } from "@/server/services/assessments.service";
+} from "@/server/modules/catalog/service/courses.service";
+import { saveAssessment, saveQuestion } from "@/server/modules/assessments/service/assessments.service";
 import {
   adminOverview,
   auditFacets,
@@ -40,8 +40,8 @@ import {
   studentsReport,
   teacherDashboard,
   videoReport,
-} from "@/server/services/reports.service";
-import { getThemeStudioState } from "@/server/services/themes.service";
+} from "@/server/modules/reports/service/reports.service";
+import { getThemeStudioState } from "@/server/modules/settings/service/themes.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itr-";

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadNotifications } from "@/server/controllers/engagement.queries";
+import { loadNotifications } from "@/server/modules/engagement/controller/engagement.queries";
 import { formatDateTime } from "@/components/assessment/format";
 import { MarkAllReadButton } from "@/components/engagement/MarkAllReadButton";
 

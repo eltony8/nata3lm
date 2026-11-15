@@ -7,7 +7,7 @@ import {
   deleteQuestionAction,
   saveAssessmentAction,
   saveQuestionAction,
-} from "@/server/controllers/assessments.controller";
+} from "@/server/modules/assessments/controller/assessments.controller";
 import { assessmentText, errorText } from "./text";
 
 const input =

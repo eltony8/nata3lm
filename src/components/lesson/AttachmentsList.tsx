@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getAttachmentUrl } from "@/server/controllers/lessons.controller";
+import { getAttachmentUrl } from "@/server/modules/lessons/controller/lessons.controller";
 
 export type AttachmentItem = {
   id: string;

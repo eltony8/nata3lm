@@ -3,10 +3,16 @@ import { and, eq, inArray, like } from "drizzle-orm";
 import { PDFDocument } from "pdf-lib";
 import { createDb } from "@/server/db/client";
 import { auditLog, courses, enrollments, files, lessons, units, userRoles, users } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import { ensureBucket, headObject } from "@/server/integrations/storage";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
-import { confirmUpload, createUpload, UploadRejectedError } from "@/server/services/files.service";
+import {
+  addLesson,
+  addUnit,
+  createCourse,
+  decideReview,
+  submitForReview,
+} from "@/server/modules/catalog/service/courses.service";
+import { confirmUpload, createUpload, UploadRejectedError } from "@/server/modules/lessons/service/files.service";
 import {
   addAttachment,
   decideRevision,
@@ -14,7 +20,7 @@ import {
   getLessonForEditor,
   getLessonForPlayer,
   saveLessonContent,
-} from "@/server/services/lessons.service";
+} from "@/server/modules/lessons/service/lessons.service";
 import { tracks } from "@/server/db/schema";
 
 const db = createDb(process.env.DATABASE_URL!);

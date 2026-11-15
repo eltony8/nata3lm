@@ -2,9 +2,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, inArray, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, courses, enrollments, lessons, settings, tracks, userRoles, users } from "@/server/db/schema";
-import type { Actor } from "@/server/permissions";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
-import { getLessonForPlayer } from "@/server/services/lessons.service";
+import type { Actor } from "@/server/common/permissions";
+import {
+  addLesson,
+  addUnit,
+  createCourse,
+  decideReview,
+  submitForReview,
+} from "@/server/modules/catalog/service/courses.service";
+import { getLessonForPlayer } from "@/server/modules/lessons/service/lessons.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itv-";

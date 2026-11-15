@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadFavorites } from "@/server/controllers/engagement.queries";
+import { loadFavorites } from "@/server/modules/engagement/controller/engagement.queries";
 import { LessonLinkList } from "@/components/engagement/LessonLinkList";
 
 export const instant = false;

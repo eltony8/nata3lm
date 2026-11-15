@@ -4,9 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { adminResetDevices, adminSetRole, adminSetStatus } from "@/server/controllers/admin-users.controller";
-import { roles, type Role } from "@/server/permissions";
-import type { UserRow } from "@/server/services/users.service";
+import {
+  adminResetDevices,
+  adminSetRole,
+  adminSetStatus,
+} from "@/server/modules/users/controller/admin-users.controller";
+import { roles, type Role } from "@/server/common/permissions";
+import type { UserRow } from "@/server/modules/users/service/users.service";
 
 export function UsersTable({
   users: initialUsers,

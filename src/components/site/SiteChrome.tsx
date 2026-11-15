@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
-import { loadSiteSettings } from "@/server/controllers/site.queries";
+import { loadSiteSettings } from "@/server/modules/settings/controller/site.queries";
 
 /**
  * Site-wide pieces controlled from /admin/site: the announcement bar on top and the floating

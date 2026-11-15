@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, settings } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import {
   ACTIVE_THEME_KEY,
   activateTheme,
@@ -10,7 +10,7 @@ import {
   overridesKey,
   resetThemeOverrides,
   saveThemeOverrides,
-} from "@/server/services/themes.service";
+} from "@/server/modules/settings/service/themes.service";
 import { DEFAULT_THEME } from "@/themes/registry";
 
 const db = createDb(process.env.DATABASE_URL!);

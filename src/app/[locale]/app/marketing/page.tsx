@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadMarketerDashboard } from "@/server/controllers/admin.queries";
+import { loadMarketerDashboard } from "@/server/modules/reports/controller/admin.queries";
 import { Card, Forbidden, num, pct, PageTitle, sar, Stat, StatGrid, Table } from "@/components/admin-reports/ui";
 
 export const instant = false;

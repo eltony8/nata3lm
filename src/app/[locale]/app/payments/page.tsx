@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadMyOrders, loadBankDetails, loadReceiptUrl } from "@/server/controllers/commerce.queries";
+import { loadMyOrders, loadBankDetails, loadReceiptUrl } from "@/server/modules/commerce/controller/commerce.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../../nav-helper";

@@ -1,5 +1,5 @@
 import type { Db } from "@/server/db/client";
-import { emailRepository } from "@/server/repositories/email.repository";
+import { emailRepository } from "@/server/modules/notifications/repository/email.repository";
 
 export type OutgoingEmail = { to: string; kind: string; subject: string; text: string; html: string };
 

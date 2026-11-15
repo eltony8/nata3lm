@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { removeCourseStaff, setCourseStaff, setCourseStatus } from "@/server/controllers/catalog.controller";
+import {
+  removeCourseStaff,
+  setCourseStaff,
+  setCourseStatus,
+} from "@/server/modules/catalog/controller/catalog.controller";
 import { getCourseStaffList, lookupUserByEmail } from "./actions";
 
 export type AdminCourseItem = {

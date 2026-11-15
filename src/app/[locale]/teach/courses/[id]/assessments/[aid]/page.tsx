@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadAssessmentEditor } from "@/server/controllers/assessments.queries";
+import { loadAssessmentEditor } from "@/server/modules/assessments/controller/assessments.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import {
   AssessmentSettingsForm,

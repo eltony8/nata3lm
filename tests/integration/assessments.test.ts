@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, inArray, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, courses, enrollments, files, tracks, userRoles, users } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import {
   AssessmentError,
   autoSubmitExpired,
@@ -16,7 +16,7 @@ import {
   startAttempt,
   submitAssignment,
   submitAttempt,
-} from "@/server/services/assessments.service";
+} from "@/server/modules/assessments/service/assessments.service";
 import {
   addLesson,
   addUnit,
@@ -24,7 +24,7 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses.service";
+} from "@/server/modules/catalog/service/courses.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "ita-";

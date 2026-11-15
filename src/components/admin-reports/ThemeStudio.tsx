@@ -9,7 +9,7 @@ import {
   activateThemeAction,
   resetThemeOverridesAction,
   saveThemeOverridesAction,
-} from "@/server/controllers/admin.controller";
+} from "@/server/modules/reports/controller/admin.controller";
 
 export type StudioTheme = {
   id: string;

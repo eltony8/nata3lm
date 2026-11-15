@@ -1,7 +1,7 @@
 import type { CurrentUser } from "@/server/auth/session";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { can, canEnterAdmin } from "@/server/permissions";
+import { can, canEnterAdmin } from "@/server/common/permissions";
 
 export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, currentPath: string) {
   const nav = [{ href: `/${locale}/app`, label: dict.app.nav.home, current: currentPath === `/${locale}/app` }];

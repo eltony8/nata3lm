@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
 import type { CourseCardProps, SlotBase } from "@/themes/contracts";
-import { loadHomeShowcase } from "@/server/controllers/catalog.queries";
+import { loadHomeShowcase } from "@/server/modules/catalog/controller/catalog.queries";
 
 /**
  * Home page sections under the theme's hero (owner request 2026-11-15: a stronger landing page

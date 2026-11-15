@@ -16,10 +16,16 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
-import { generateBatch, redeemCode } from "@/server/services/activation-codes.service";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
-import { hasActiveEnrollment } from "@/server/services/lessons.service";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
+import { generateBatch, redeemCode } from "@/server/modules/commerce/service/activation-codes.service";
+import {
+  addLesson,
+  addUnit,
+  createCourse,
+  decideReview,
+  submitForReview,
+} from "@/server/modules/catalog/service/courses.service";
+import { hasActiveEnrollment } from "@/server/modules/lessons/service/lessons.service";
 import {
   approvePayment,
   createOrder,
@@ -28,9 +34,9 @@ import {
   quote,
   rejectPayment,
   submitBankTransfer,
-} from "@/server/services/orders.service";
-import { saveProduct } from "@/server/services/products.service";
-import { getSetting, setSetting } from "@/server/services/settings.service";
+} from "@/server/modules/commerce/service/orders.service";
+import { saveProduct } from "@/server/modules/commerce/service/products.service";
+import { getSetting, setSetting } from "@/server/modules/settings/service/settings.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itm-";

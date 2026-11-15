@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { adjustPointsAction, saveLoyaltySettingsAction } from "@/server/controllers/loyalty.controller";
+import { adjustPointsAction, saveLoyaltySettingsAction } from "@/server/modules/loyalty/controller/loyalty.controller";
 
 type Cfg = {
   enabled: boolean;

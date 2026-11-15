@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { STAFF_ROLES } from "@/server/permissions";
+import { STAFF_ROLES } from "@/server/common/permissions";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 
 export const instant = false;

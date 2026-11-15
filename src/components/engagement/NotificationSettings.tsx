@@ -5,7 +5,7 @@ import {
   removePushSubscription,
   saveNotificationPrefs,
   savePushSubscription,
-} from "@/server/controllers/engagement.controller";
+} from "@/server/modules/engagement/controller/engagement.controller";
 
 type Pref = { kind: string; email: boolean; push: boolean };
 

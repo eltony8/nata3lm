@@ -5,8 +5,8 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@/lib/money";
-import { payByBankTransfer } from "@/server/controllers/commerce.controller";
-import { startUpload, finishUpload } from "@/server/controllers/lessons.controller";
+import { payByBankTransfer } from "@/server/modules/commerce/controller/commerce.controller";
+import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 
 export type OrderItem = {
   id: string;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadAssessmentOverview } from "@/server/controllers/assessments.queries";
+import { loadAssessmentOverview } from "@/server/modules/assessments/controller/assessments.queries";
 import { assessmentText, errorText } from "@/components/assessment/text";
 import { errorCode, formatDateTime, percent } from "@/components/assessment/format";
 import { Chip, Notice, Panel } from "@/components/assessment/Panel";

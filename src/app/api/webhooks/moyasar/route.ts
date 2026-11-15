@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { handleMoyasarWebhook } from "@/server/controllers/webhooks.handlers";
+import { handleMoyasarWebhook } from "@/server/modules/commerce/controller/webhooks.handlers";
 
 /** Moyasar webhook endpoint. Request-time only; the body is verified by its secret token. */
 export async function POST(request: Request) {

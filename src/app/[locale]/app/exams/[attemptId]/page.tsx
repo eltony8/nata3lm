@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadAttemptForRunner } from "@/server/controllers/assessments.queries";
+import { loadAttemptForRunner } from "@/server/modules/assessments/controller/assessments.queries";
 import { ExamRunner } from "@/components/assessment/ExamRunner";
 import type { StudentQuestion } from "@/components/assessment/QuestionInput";
 import { assessmentText, errorText } from "@/components/assessment/text";

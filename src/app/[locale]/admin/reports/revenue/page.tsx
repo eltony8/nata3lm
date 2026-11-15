@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadRevenueReport } from "@/server/controllers/admin.queries";
+import { loadRevenueReport } from "@/server/modules/reports/controller/admin.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { CsvButton } from "@/components/admin-reports/CsvButton";
 import {

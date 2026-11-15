@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { clearHistory } from "@/server/controllers/engagement.controller";
+import { clearHistory } from "@/server/modules/engagement/controller/engagement.controller";
 
 export function ClearHistoryButton({ locale }: { locale: string }) {
   const ar = locale === "ar";

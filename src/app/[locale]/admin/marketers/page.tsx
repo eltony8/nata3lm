@@ -4,7 +4,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, isForbidden, PageTitle, Table, sar } from "@/components/admin-reports/ui";
-import { loadMarketerCodes } from "@/server/controllers/admin-commerce.queries";
+import { loadMarketerCodes } from "@/server/modules/commerce/controller/admin-commerce.queries";
 import { MarketerForm } from "@/components/admin-commerce/forms";
 
 export const instant = false;

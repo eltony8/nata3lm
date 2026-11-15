@@ -5,7 +5,7 @@
  * tooltip and each chart has a table view for screen readers and anyone who prefers numbers.
  */
 
-import type { DashboardCharts as Charts } from "@/server/services/reports.service";
+import type { DashboardCharts as Charts } from "@/server/modules/reports/service/reports.service";
 
 export function DashboardCharts({
   locale,

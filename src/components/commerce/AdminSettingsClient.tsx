@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { saveSettingAction } from "@/server/controllers/commerce.controller";
+import { saveSettingAction } from "@/server/modules/commerce/controller/commerce.controller";
 
 type BankDetails = {
   bankNameAr: string;

@@ -7,12 +7,17 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { db, type Db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { sendEmail } from "@/server/integrations/email";
-import { deviceLimitApplies } from "@/server/permissions";
-import { assignInitialRoles, countActiveSessions, getUserRoles, getUserStatus } from "@/server/services/users.service";
-import { getSetting } from "@/server/services/settings.service";
+import { deviceLimitApplies } from "@/server/common/permissions";
+import {
+  assignInitialRoles,
+  countActiveSessions,
+  getUserRoles,
+  getUserStatus,
+} from "@/server/modules/users/service/users.service";
+import { getSetting } from "@/server/modules/settings/service/settings.service";
 
 const requireVerification = process.env.AUTH_REQUIRE_EMAIL_VERIFICATION !== "false";
-import { authEmail } from "./emails";
+import { authEmail } from "@/server/auth/emails";
 
 /** Error codes the UI translates (see dictionaries → auth.errors). */
 export const AUTH_ERRORS = { deviceLimit: "DEVICE_LIMIT", suspended: "ACCOUNT_SUSPENDED" } as const;

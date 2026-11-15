@@ -7,8 +7,8 @@ import {
   startAttemptAction,
   submitAssignmentAction,
   submissionFileUrlAction,
-} from "@/server/controllers/assessments.controller";
-import { finishUpload, startUpload } from "@/server/controllers/lessons.controller";
+} from "@/server/modules/assessments/controller/assessments.controller";
+import { finishUpload, startUpload } from "@/server/modules/lessons/controller/lessons.controller";
 import { assessmentText, errorText } from "./text";
 
 const btn =

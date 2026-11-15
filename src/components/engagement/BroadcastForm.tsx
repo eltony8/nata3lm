@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { broadcast } from "@/server/controllers/engagement.controller";
+import { broadcast } from "@/server/modules/engagement/controller/engagement.controller";
 
 type Option = { id: string; name: string };
 

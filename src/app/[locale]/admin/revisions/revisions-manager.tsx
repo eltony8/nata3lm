@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { decideRevision } from "@/server/controllers/lessons.controller";
+import { decideRevision } from "@/server/modules/lessons/controller/lessons.controller";
 import { BlockRenderer } from "@/components/lesson/BlockRenderer";
 import type { LessonBody } from "@/lib/lesson-body";
 import { publicEmbedUrl, type VideoSource } from "@/lib/video";

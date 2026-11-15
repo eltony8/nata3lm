@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Block } from "@/lib/lesson-body";
 import { codeLanguages, vizNames, labKinds } from "@/lib/lesson-body";
-import { startUpload, finishUpload } from "@/server/controllers/lessons.controller";
+import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 import { InlineEditor } from "./InlineEditor";
 
 export function BlockForm({

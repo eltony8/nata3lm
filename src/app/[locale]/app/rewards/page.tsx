@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadLeaderboard, loadMyRewards } from "@/server/controllers/loyalty.queries";
+import { loadLeaderboard, loadMyRewards } from "@/server/modules/loyalty/controller/loyalty.queries";
 import { RedeemForm } from "@/components/loyalty/RedeemForm";
 import { formatDateTime } from "@/components/assessment/format";
 

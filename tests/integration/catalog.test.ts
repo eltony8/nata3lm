@@ -2,14 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, inArray, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, branches, courses, tracks, universities, userRoles, users } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
-import { upsertBranch, upsertUniversity } from "@/server/services/catalog-admin.service";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
+import { upsertBranch, upsertUniversity } from "@/server/modules/catalog/service/catalog-admin.service";
 import {
   getPublicCourse,
   getTrackCatalog,
   getUniversityCatalog,
   searchPublicCourses,
-} from "@/server/services/catalog-public.service";
+} from "@/server/modules/catalog/service/catalog-public.service";
 import {
   addLesson,
   addUnit,
@@ -26,7 +26,7 @@ import {
   setCourseStatus,
   submitForReview,
   updateCourse,
-} from "@/server/services/courses.service";
+} from "@/server/modules/catalog/service/courses.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const PREFIX = "itc-";

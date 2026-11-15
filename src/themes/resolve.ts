@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { loadActiveThemeState, type ActiveThemeState } from "@/server/controllers/themes.queries";
+import { loadActiveThemeState, type ActiveThemeState } from "@/server/modules/settings/controller/themes.queries";
 import { DEFAULT_THEME, isThemeId, loadTheme } from "./registry";
 import { mergeOptions, overridesToCssVars } from "./options";
 

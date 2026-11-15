@@ -6,14 +6,14 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
-import { loadLessonPlayer } from "@/server/controllers/lessons.queries";
+import { loadLessonPlayer } from "@/server/modules/lessons/controller/lessons.queries";
 import { BlockRenderer } from "@/components/lesson/BlockRenderer";
 import { AttachmentsList } from "@/components/lesson/AttachmentsList";
 import { LessonOutline } from "@/components/lesson/LessonOutline";
 import { ProtectedVideo } from "@/components/lesson/ProtectedVideo";
 import { LessonEngagement } from "@/components/engagement/LessonEngagement";
 import { getCurrentUser } from "@/server/auth/session";
-import { loadCourseProgress } from "@/server/controllers/engagement.queries";
+import { loadCourseProgress } from "@/server/modules/engagement/controller/engagement.queries";
 
 type Props = {
   params: Promise<{ locale: string; course: string; lesson: string }>;

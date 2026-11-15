@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { getCurrentUser } from "@/server/auth/session";
-import { loadCourseAssessments } from "@/server/controllers/assessments.queries";
+import { loadCourseAssessments } from "@/server/modules/assessments/controller/assessments.queries";
 import { assessmentText } from "./text";
 import { formatDateTime } from "./format";
 import { Chip } from "./Panel";

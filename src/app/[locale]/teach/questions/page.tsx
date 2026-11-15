@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadQaInbox } from "@/server/controllers/engagement.queries";
+import { loadQaInbox } from "@/server/modules/engagement/controller/engagement.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { formatDateTime } from "@/components/assessment/format";
 

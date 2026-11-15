@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { redeemActivationCode } from "@/server/controllers/commerce.controller";
+import { redeemActivationCode } from "@/server/modules/commerce/controller/commerce.controller";
 
 type RedeemClientProps = {
   locale: Locale;

@@ -3,9 +3,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db/client";
-import type { Actor, Role } from "@/server/permissions";
-import { getUserRoles } from "@/server/services/users.service";
-import { auth } from "./auth";
+import type { Actor, Role } from "@/server/common/permissions";
+import { getUserRoles } from "@/server/modules/users/service/users.service";
+import { auth } from "@/server/auth/auth";
 
 export type CurrentUser = Actor & {
   name: string;

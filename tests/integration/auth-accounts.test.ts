@@ -13,8 +13,8 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
-import { getReferenceData, InvalidReferenceError, saveProfile } from "@/server/services/profiles.service";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
+import { getReferenceData, InvalidReferenceError, saveProfile } from "@/server/modules/users/service/profiles.service";
 import {
   getUserRoles,
   listDevices,
@@ -23,7 +23,7 @@ import {
   revokeDevice,
   setRole,
   setUserStatus,
-} from "@/server/services/users.service";
+} from "@/server/modules/users/service/users.service";
 
 process.env.BETTER_AUTH_URL ??= "http://localhost:3000";
 process.env.BETTER_AUTH_SECRET ??= "test-secret-test-secret-test-secret-1234";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { resolveRefCode } from "@/server/controllers/referral.queries";
-import { REF_COOKIE, REF_COOKIE_MAX_AGE } from "@/server/dto/referral.dto";
+import { resolveRefCode } from "@/server/modules/commerce/controller/referral.queries";
+import { REF_COOKIE, REF_COOKIE_MAX_AGE } from "@/server/modules/commerce/dto/referral.dto";
 
 /**
  * /<locale>/r/<code>: remembers a marketer or referral code for 30 days (httpOnly cookie), then

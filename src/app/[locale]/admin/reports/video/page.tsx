@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadVideoReport } from "@/server/controllers/admin.queries";
+import { loadVideoReport } from "@/server/modules/reports/controller/admin.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { VideoReport } from "@/components/admin-reports/LearningReports";
 import { Forbidden, isForbidden, PageTitle } from "@/components/admin-reports/ui";

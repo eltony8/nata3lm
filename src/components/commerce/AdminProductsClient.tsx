@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@/lib/money";
-import { saveProductAction } from "@/server/controllers/commerce.controller";
+import { saveProductAction } from "@/server/modules/commerce/controller/commerce.controller";
 
 export type AdminProductItem = {
   id: string;

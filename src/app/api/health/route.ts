@@ -1,5 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import { checkDatabase } from "@/server/controllers/health.queries";
+import { checkDatabase } from "@/server/modules/settings/controller/health.queries";
 
 /**
  * Liveness + readiness for the host's health check and uptime monitors: 200 when the app can

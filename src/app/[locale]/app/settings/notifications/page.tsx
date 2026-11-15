@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadNotificationPrefs, loadVapidPublicKey } from "@/server/controllers/engagement.queries";
+import { loadNotificationPrefs, loadVapidPublicKey } from "@/server/modules/engagement/controller/engagement.queries";
 import { NotificationSettings } from "@/components/engagement/NotificationSettings";
 
 export const instant = false;

@@ -13,8 +13,8 @@ import {
   userRoles,
   users,
 } from "@/server/db/schema";
-import { ForbiddenError, type Actor } from "@/server/permissions";
-import { creditBalance } from "@/server/services/ledger.service";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
+import { creditBalance } from "@/server/modules/commerce/service/ledger.service";
 import {
   adjustPoints,
   award,
@@ -23,9 +23,15 @@ import {
   LoyaltyError,
   redeemPoints,
   tierFor,
-} from "@/server/services/loyalty.service";
-import { recordProgress } from "@/server/services/engagement.service";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
+} from "@/server/modules/loyalty/service/loyalty.service";
+import { recordProgress } from "@/server/modules/engagement/service/engagement.service";
+import {
+  addLesson,
+  addUnit,
+  createCourse,
+  decideReview,
+  submitForReview,
+} from "@/server/modules/catalog/service/courses.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itl-";

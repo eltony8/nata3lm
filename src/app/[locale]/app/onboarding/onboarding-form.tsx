@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { saveMyProfile } from "@/server/controllers/account.controller";
-import type { ProfileInput, ReferenceData } from "@/server/services/profiles.service";
+import { saveMyProfile } from "@/server/modules/users/controller/account.controller";
+import type { ProfileInput, ReferenceData } from "@/server/modules/users/service/profiles.service";
 
 type ExistingProfile = {
   stage: "university" | "high_school";
