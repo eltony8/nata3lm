@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Alexandria, Tajawal } from "next/font/google";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { dirOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getActiveTheme } from "@/themes/resolve";
+import { AnnouncementBar, WhatsappButton } from "@/components/site/SiteChrome";
 import "../globals.css";
 
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
@@ -46,7 +47,16 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
       className={`${alexandria.variable} ${tajawal.variable} antialiased`}
       style={theme.cssVars as CSSProperties}
     >
-      <body>{children}</body>
+      <body>
+        {/* Admin-controlled announcement bar and WhatsApp button (/admin/site). */}
+        <Suspense fallback={null}>
+          <AnnouncementBar locale={locale} />
+        </Suspense>
+        {children}
+        <Suspense fallback={null}>
+          <WhatsappButton locale={locale} />
+        </Suspense>
+      </body>
     </html>
   );
 }

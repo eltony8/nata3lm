@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/server/db/client";
 import { auditLog, branches, studentProfiles, tracks, universities } from "@/server/db/schema";
+import { award } from "./loyalty";
 import { ForbiddenError, type Actor } from "@/server/permissions";
 
 /* ───────── Reference data (universities, branches, tracks) ───────── */
@@ -113,6 +114,7 @@ export async function saveProfile(db: Db, actor: Actor | null, userId: string, i
 
   await db.transaction(async (tx) => {
     const before = await tx.select().from(studentProfiles).where(eq(studentProfiles.userId, userId));
+    if (!before.length) await award(tx, userId, "profile_completed", "profile");
     await tx
       .insert(studentProfiles)
       .values({ userId, ...row })

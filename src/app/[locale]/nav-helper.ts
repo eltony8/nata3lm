@@ -13,6 +13,11 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
       current: ["learning", "favorites", "history"].some((p) => currentPath.startsWith(`/${locale}/app/${p}`)),
     },
     {
+      href: `/${locale}/app/rewards`,
+      label: locale === "ar" ? "نقاطي" : "My rewards",
+      current: currentPath.startsWith(`/${locale}/app/rewards`),
+    },
+    {
       href: `/${locale}/app/notifications`,
       label: locale === "ar" ? "الإشعارات" : "Notifications",
       current:

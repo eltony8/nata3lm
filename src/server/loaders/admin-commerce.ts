@@ -1,0 +1,15 @@
+import "server-only";
+import { db } from "@/server/db/client";
+import type { CurrentUser } from "@/server/auth/session";
+import * as svc from "@/server/services/admin-commerce";
+import { listInstallments } from "@/server/services/installments-admin";
+import { getSetting } from "@/server/services/settings";
+
+/** Admin commerce screens (request-time, permission-checked in the services). */
+export const loadCoupons = (user: CurrentUser) => svc.listCouponsWithUse(db(), user);
+export const loadMarketerCodes = (user: CurrentUser) => svc.listMarketerCodes(db(), user);
+export const loadRefunds = (user: CurrentUser, status?: "pending" | "approved" | "rejected") =>
+  svc.listRefundsDetailed(db(), user, status);
+export const loadInstallments = (user: CurrentUser, statuses?: ("due" | "overdue" | "upcoming")[]) =>
+  listInstallments(db(), user, statuses);
+export const loadSiteSettingsForAdmin = () => getSetting(db(), "site");

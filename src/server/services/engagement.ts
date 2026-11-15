@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Db } from "@/server/db/client";
 import { courses, enrollments, favorites, lessonProgress, lessons, units } from "@/server/db/schema";
 import { ForbiddenError, type Actor } from "@/server/permissions";
+import { award, awardDailyActivity } from "./loyalty";
 import { lessonAccess, lessonContext, type Viewer } from "./lessons";
 
 /** Progress, "continue where you left off", watch history and favorites (FR-090, FR-091). */
@@ -64,6 +65,9 @@ export async function recordProgress(db: Db, viewer: Viewer, lessonId: string, i
     .insert(lessonProgress)
     .values({ userId: viewer.id, lessonId, ...row })
     .onConflictDoUpdate({ target: [lessonProgress.userId, lessonProgress.lessonId], set: row });
+  // Loyalty: once per lesson when it first completes, and once per active day.
+  if (completedAt && !prev?.completedAt) await award(db, viewer.id, "lesson_completed", lessonId);
+  await awardDailyActivity(db, viewer.id, now);
   return { completed: Boolean(completedAt), videoBps, readBps, positionSec: row.positionSec };
 }
 

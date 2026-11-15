@@ -19,6 +19,47 @@ const bankDetails = z.object({
     .or(z.literal("")),
 });
 
+const loyalty = z.object({
+  enabled: z.boolean(),
+  lessonCompleted: z.number().int().min(0).max(10_000),
+  quizPassed: z.number().int().min(0).max(10_000),
+  /** Points per 1 SAR paid. */
+  perSar: z.number().int().min(0).max(1000),
+  referralSignup: z.number().int().min(0).max(100_000),
+  profileCompleted: z.number().int().min(0).max(10_000),
+  dailyStreak: z.number().int().min(0).max(1000),
+  /** Points needed for 1 SAR of credit. */
+  pointsPerSar: z.number().int().min(1).max(100_000),
+  minRedeem: z.number().int().min(1).max(1_000_000),
+  /** Lifetime points needed for each tier: silver, gold, platinum. */
+  tiers: z.tuple([z.number().int().min(1), z.number().int().min(1), z.number().int().min(1)]),
+});
+
+const optionalUrl = z.union([z.literal(""), z.url().max(300).startsWith("https://")]);
+/** Contact, social links and a site-wide announcement bar (admin-controlled). */
+const site = z.object({
+  /** Saudi or international number, digits only with country code, e.g. 9665xxxxxxxx. */
+  whatsapp: z.string().regex(/^(\d{8,15})?$/),
+  supportEmail: z.union([z.literal(""), z.email().max(200)]),
+  instagram: optionalUrl,
+  x: optionalUrl,
+  tiktok: optionalUrl,
+  youtube: optionalUrl,
+  telegram: optionalUrl,
+  announcementAr: z.string().trim().max(200),
+  announcementEn: z.string().trim().max(200),
+  /** Site path (starts with /) or https link for the announcement. */
+  announcementLink: z.union([
+    z.literal(""),
+    z
+      .string()
+      .regex(/^\/[\w\-/?=&.%#]*$/)
+      .max(300),
+    optionalUrl,
+  ]),
+  showWhatsappButton: z.boolean(),
+});
+
 export const settingSchemas = {
   installment_grace_days: z.number().int().min(0).max(30),
   term_grace_days: z.number().int().min(0).max(90),
@@ -29,6 +70,8 @@ export const settingSchemas = {
   referral_reward_bps: z.number().int().min(0).max(5000),
   attribution_days: z.number().int().min(1).max(180),
   bank_details: bankDetails,
+  loyalty,
+  site,
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;
@@ -44,6 +87,31 @@ export const settingDefaults: { [K in SettingKey]: SettingValue<K> } = {
   referral_reward_bps: 1000,
   attribution_days: 30,
   bank_details: { bankNameAr: "", bankNameEn: "", accountName: "", iban: "" },
+  loyalty: {
+    enabled: true,
+    lessonCompleted: 10,
+    quizPassed: 25,
+    perSar: 1,
+    referralSignup: 100,
+    profileCompleted: 50,
+    dailyStreak: 5,
+    pointsPerSar: 20,
+    minRedeem: 500,
+    tiers: [1000, 5000, 15000],
+  },
+  site: {
+    whatsapp: "201200558936",
+    supportEmail: "",
+    instagram: "",
+    x: "",
+    tiktok: "",
+    youtube: "",
+    telegram: "",
+    announcementAr: "",
+    announcementEn: "",
+    announcementLink: "",
+    showWhatsappButton: true,
+  },
 };
 
 const keys = Object.keys(settingSchemas) as SettingKey[];

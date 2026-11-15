@@ -20,6 +20,7 @@ import { consumeCoupon, resolveCoupon, resolveMarketer, resolveReferral } from "
 import { alreadyOwns, grantProductAccess, unlockOrderEnrollments } from "./enrollments";
 import { creditBalance, recordPaymentEntries } from "./ledger";
 import { loadProduct } from "./products";
+import { award } from "./loyalty";
 import { getSetting } from "./settings";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -330,6 +331,12 @@ export async function applyApprovedPayment(tx: Tx, paymentId: string, actorId: s
     referralRewardBps: order.referralCodeUserId ? await getSetting(tx as unknown as Db, "referral_reward_bps") : 0,
     actorId,
   });
+  // Loyalty: points for every SAR paid; the referrer earns a bonus on the referred student's first payment.
+  const perSar = (await getSetting(tx as unknown as Db, "loyalty")).perSar;
+  if (payment.amount > 0 && perSar > 0)
+    await award(tx, order.userId, "purchase", payment.id, Math.floor(payment.amount / 100) * perSar);
+  if (firstPayment && order.referralCodeUserId)
+    await award(tx, order.referralCodeUserId, "referral_signup", order.userId);
   if (firstPayment) {
     const product = await loadProduct(tx as unknown as Db, order.productId);
     await grantProductAccess(tx, {

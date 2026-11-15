@@ -24,7 +24,7 @@ export async function balanceOf(db: DbOrTx, userId: string, kinds?: (typeof ledg
 
 /** Student platform credit (RULE-010): referral credit minus what was spent, plus refunds of spent credit. */
 export async function creditBalance(db: DbOrTx, userId: string) {
-  return balanceOf(db, userId, ["referral_credit", "credit_spent"]);
+  return balanceOf(db, userId, ["referral_credit", "credit_spent", "loyalty_credit"]);
 }
 
 /** Earnings balance for teachers/marketers: everything except student credit. */

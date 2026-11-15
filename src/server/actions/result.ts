@@ -9,6 +9,7 @@ import { RefundError } from "@/server/services/refunds";
 import { AssessmentError } from "@/server/services/assessments";
 import { QaError } from "@/server/services/qa";
 import { AccountDeletionError } from "@/server/services/account-deletion";
+import { LoyaltyError } from "@/server/services/loyalty";
 
 /**
  * Every server action returns this shape. The UI maps `error` to a message from the
@@ -29,6 +30,8 @@ export type ActionError =
   | `discount.${DiscountError["code"]}`
   /** Assessments: see AssessmentError */
   | `assessment.${AssessmentError["code"]}`
+  /** Loyalty points: see LoyaltyError */
+  | `loyalty.${LoyaltyError["code"]}`
   /** Account deletion: see AccountDeletionError */
   | `account.${AccountDeletionError["code"]}`
   /** Lesson Q&A: see QaError */
@@ -50,6 +53,7 @@ export function toActionError(error: unknown): { ok: false; error: ActionError; 
   if (error instanceof AssessmentError) return { ok: false, error: `assessment.${error.code}` };
   if (error instanceof QaError) return { ok: false, error: `qa.${error.code}` };
   if (error instanceof AccountDeletionError) return { ok: false, error: `account.${error.code}` };
+  if (error instanceof LoyaltyError) return { ok: false, error: `loyalty.${error.code}` };
   if (error instanceof InvalidReferenceError)
     return { ok: false, error: "invalid", fields: { [error.field]: "invalid" } };
   if (error instanceof ZodError) {

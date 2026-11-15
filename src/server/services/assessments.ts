@@ -16,6 +16,7 @@ import { can, ForbiddenError, type Actor } from "@/server/permissions";
 import { gradeAttempt, seededShuffle, validateQuestion, type QuestionType } from "@/lib/quiz";
 import { CourseRuleError } from "./courses";
 import { onAssessmentPublished, onSubmissionGraded } from "./notify-events";
+import { award } from "./loyalty";
 import { hasActiveEnrollment } from "./lessons";
 
 /** Quizzes, timed exams and file assignments (FR-080–FR-082, RULE-023). */
@@ -336,6 +337,13 @@ async function finalize(tx: Tx, attemptId: string, auto: boolean, now: Date) {
     .update(attempts)
     .set({ submittedAt: now, autoSubmitted: auto, score: g.score, maxScore: g.maxScore })
     .where(eq(attempts.id, attemptId));
+  // Loyalty: passing an assessment earns points once per assessment (not per attempt).
+  const [a] = await tx
+    .select({ passBps: assessments.passBps })
+    .from(assessments)
+    .where(eq(assessments.id, t.assessmentId));
+  if (a && g.maxScore > 0 && (g.score * 10_000) / g.maxScore >= a.passBps)
+    await award(tx, t.userId, "quiz_passed", t.assessmentId);
   return g;
 }
 
