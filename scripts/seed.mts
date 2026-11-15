@@ -5,7 +5,7 @@
  */
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { branches, tracks, universities } from "../src/server/db/schema.ts";
+import { branches, tracks, universities } from "../backend/db/schema.ts";
 
 try {
   process.loadEnvFile(".env.local");

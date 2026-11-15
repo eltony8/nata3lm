@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Backend modules (ADR-014): src/server/modules/<module>/{controller,service,repository,dto,mapper,entity}.
+ * Backend modules (ADR-014): backend/modules/<module>/{controller,service,repository,dto,mapper,entity}.
  * Calls go page → controller → service → repository → entity; each layer may only import the layers
  * below it (in any module). These rules make a wrong import a lint error.
  */
@@ -25,16 +25,17 @@ const services = {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  { settings: { next: { rootDir: "frontend/" } } },
   {
-    files: ["src/server/modules/*/service/**/*.ts"],
+    files: ["backend/modules/*/service/**/*.ts"],
     rules: { "no-restricted-imports": ["error", { patterns: [sql, tables] }] },
   },
   {
-    files: ["src/server/modules/*/controller/**/*.ts"],
+    files: ["backend/modules/*/controller/**/*.ts"],
     rules: { "no-restricted-imports": ["error", { patterns: [sql, tables, repos] }] },
   },
   {
-    files: ["src/app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}", "src/themes/**/*.{ts,tsx}"],
+    files: ["frontend/src/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [sql, tables, repos, services] }] },
   },
   // Override default ignores of eslint-config-next.
@@ -44,6 +45,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "frontend/.next/**",
+    "frontend/next-env.d.ts",
   ]),
 ]);
 

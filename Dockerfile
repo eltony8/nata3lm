@@ -25,13 +25,14 @@ FROM node:24-alpine AS app
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup -S app && adduser -S app -G app
-COPY --from=build --chown=app:app /app/.next/standalone ./
-COPY --from=build --chown=app:app /app/.next/static ./.next/static
-COPY --from=build --chown=app:app /app/public ./public
+# Standalone output keeps the repo layout: the server is frontend/server.js.
+COPY --from=build --chown=app:app /app/frontend/.next/standalone ./
+COPY --from=build --chown=app:app /app/frontend/.next/static ./frontend/.next/static
+COPY --from=build --chown=app:app /app/frontend/public ./frontend/public
 USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
-CMD ["node", "server.js"]
+CMD ["node", "frontend/server.js"]
 
 FROM deps AS worker
 ENV NODE_ENV=production
@@ -45,4 +46,4 @@ CMD ["sh", "-c", "pnpm db:migrate && pnpm worker"]
 FROM build AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
 EXPOSE 8080
-CMD ["sh", "-c", "pnpm db:migrate && pnpm exec next start -H 0.0.0.0 -p ${PORT}"]
+CMD ["sh", "-c", "pnpm db:migrate && pnpm exec next start frontend -H 0.0.0.0 -p ${PORT}"]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { lessonBodySchema, referencedFileIds } from "@/lib/lesson-body";
-import { parseVideoInput, publicEmbedUrl, videoSourceSchema } from "@/lib/video";
+import { lessonBodySchema, referencedFileIds } from "@shared/lesson-body";
+import { parseVideoInput, publicEmbedUrl, videoSourceSchema } from "@shared/video";
 import { bunnyToken, signedBunnyEmbedUrl } from "@/server/integrations/bunny";
 import { uploadPolicy, watermarkPdf } from "@/server/modules/lessons/service/files.service";
 

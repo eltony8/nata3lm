@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { englishLink } from "./support/ui";
 import { getInfoContent, type InfoPageId } from "@/content/pages";
-import type { Locale } from "@/i18n/config";
+import type { Locale } from "@shared/i18n";
 
 function collectConsoleErrors(page: Page) {
   const errors: string[] = [];

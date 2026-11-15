@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { accounts, userRoles, users } from "../src/server/db/schema.ts";
+import { accounts, userRoles, users } from "../backend/db/schema.ts";
 
 try {
   process.loadEnvFile(".env.local");

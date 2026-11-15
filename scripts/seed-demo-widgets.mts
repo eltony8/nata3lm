@@ -6,8 +6,8 @@
 import { and, asc, eq, max } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { courses, lessons, units } from "../src/server/db/schema.ts";
-import { lessonBodySchema } from "../src/lib/lesson-body.ts";
+import { courses, lessons, units } from "../backend/db/schema.ts";
+import { lessonBodySchema } from "../shared/lesson-body.ts";
 
 try {
   process.loadEnvFile(".env.local");

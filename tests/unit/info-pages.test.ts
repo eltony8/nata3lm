@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getInfoContent, type InfoPageId } from "@/content/pages";
-import { locales } from "@/i18n/config";
+import { locales } from "@shared/i18n";
 
 const pageIds: InfoPageId[] = ["about", "faq", "terms", "privacy", "refund"];
 const idRegex = /^[a-z0-9-]+$/;

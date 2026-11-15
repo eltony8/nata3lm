@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyBps, installmentSchedule, priceBreakdown, splitPayment } from "@/lib/money";
+import { applyBps, installmentSchedule, priceBreakdown, splitPayment } from "@shared/money";
 
 const d = (s: string) => new Date(`${s}T20:59:59Z`);
 

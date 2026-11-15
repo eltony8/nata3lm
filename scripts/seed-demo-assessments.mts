@@ -6,7 +6,7 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { assessments, courses, questions } from "../src/server/db/schema.ts";
+import { assessments, courses, questions } from "../backend/db/schema.ts";
 
 try {
   process.loadEnvFile(".env.local");

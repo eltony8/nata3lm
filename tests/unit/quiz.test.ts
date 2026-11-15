@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeAttempt, isCorrect, seededShuffle, validateQuestion } from "@/lib/quiz";
+import { gradeAttempt, isCorrect, seededShuffle, validateQuestion } from "@shared/quiz";
 
 const base = { promptEn: "Q?", promptAr: "س؟", explanationAr: "شرح" };
 

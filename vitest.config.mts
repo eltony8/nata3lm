@@ -1,11 +1,15 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-const alias = {
-  "@": fileURLToPath(new URL("./src", import.meta.url)),
+const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+// Same aliases as tsconfig.json: backend/, shared/, frontend/src/ (most specific first).
+const alias = [
+  { find: /^@\/server\//, replacement: dir("./backend/") },
+  { find: /^@shared\//, replacement: dir("./shared/") },
+  { find: /^@\//, replacement: dir("./frontend/src/") },
   // `server-only` throws outside React Server Components; tests run server code directly.
-  "server-only": fileURLToPath(new URL("./tests/support/empty.ts", import.meta.url)),
-};
+  { find: /^server-only$/, replacement: dir("./tests/support/empty.ts") },
+];
 
 export default defineConfig({
   resolve: { alias },

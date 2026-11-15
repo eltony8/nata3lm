@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { inArray, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { courses, installmentDates, productItems, products, settings } from "../src/server/db/schema.ts";
+import { courses, installmentDates, productItems, products, settings } from "../backend/db/schema.ts";
 
 try {
   process.loadEnvFile(".env.local");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { labConfigSchema, labKindWorkspaces, vizSchemas } from "@/components/blocks/schemas";
-import { vizNames, labKinds } from "@/lib/lesson-body";
+import { vizNames, labKinds } from "@shared/lesson-body";
 
 describe("lesson widget/lab props (T-011)", () => {
   it("has a schema for every widget name and lab kind in the lesson body", () => {

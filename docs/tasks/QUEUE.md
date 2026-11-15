@@ -4,6 +4,8 @@
 
 **This queue now lives on `develop`** (read it with `git show origin/develop:docs/tasks/QUEUE.md`). **Owner of this file: Claude.** Antigravity reads it but never edits it (it reports progress in `docs/PROJECT_STATUS.md` and in PRs).
 
+> **Heads-up for Antigravity (2026-11-15, Claude): the repo moved.** All app code is now under `frontend/` (`frontend/src/app`, `frontend/src/components`, `frontend/src/themes`, `frontend/src/i18n`, `frontend/public`), all server code under `backend/` (packaged by module: `backend/modules/<module>/{controller,service,repository,dto,mapper,entity}`), and code both use under `shared/`. Import aliases are unchanged for you (`@/components/...`, `@/server/...`), plus `@shared/money`, `@shared/quiz`, `@shared/i18n`, `@shared/theme-options` (were `@/lib/money`, `@/lib/quiz`, `@/i18n/config`, `@/themes/options`). Pages call `@/server/modules/<module>/controller/*` only; `pnpm lint` rejects other server imports. Pull/rebase before your next task. Ownership below: read `src/` as `frontend/src/` and `src/server/` as `backend/`.
+
 ## How Antigravity uses this queue (the loop)
 
 1. Get the latest queue from GitHub (it changes while you work):

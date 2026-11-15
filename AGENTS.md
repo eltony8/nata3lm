@@ -40,19 +40,21 @@ Copy `.env.example` to `.env.local` first.
 
 ## 3. Architecture rules (don't break)
 
-1. **Backend by module (ADR-014):** `src/server/modules/<module>/{controller,service,repository,dto,mapper,entity}/`. Page → controller → service → repository → entity; rows become DTOs through mappers. Pages call controllers only; services never write SQL; repositories hold no business rules. `pnpm lint` fails on a wrong import. See `docs/TECHNICAL_DECISIONS.md` §4 (ADR-014).
-2. **Every service checks permissions itself** with `assertCan(actor, capability)` from `src/server/permissions.ts`.
+**Repo layout (2026-11-15):** `backend/` = all server code (modules, db, auth, jobs); `frontend/` = the Next.js app (`frontend/src/app`, components, themes, i18n, `frontend/public`); `shared/` = pure code both use (money, quiz checking, lesson format, video links, locales, theme options). Aliases: `@/server/*` → `backend/*`, `@shared/*` → `shared/*`, `@/*` → `frontend/src/*`. `shared/` imports nothing from either side. Commands are unchanged (`pnpm dev`, `pnpm build`, …) and run from the repo root.
+
+1. **Backend by module (ADR-014):** `backend/modules/<module>/{controller,service,repository,dto,mapper,entity}/`. Page → controller → service → repository → entity; rows become DTOs through mappers. Pages call controllers only; services never write SQL; repositories hold no business rules. `pnpm lint` fails on a wrong import. See `docs/TECHNICAL_DECISIONS.md` §4 (ADR-014).
+2. **Every service checks permissions itself** with `assertCan(actor, capability)` from `backend/common/permissions.ts`.
 3. Money is integer halalas; percentages are basis points. No floats.
 4. Every change to settings/orders/enrollments/payments/ledger writes `audit_log` in the same transaction.
-5. **Themes change presentation only.** Pages get their components from `loadSlots(theme.id)` and pass the props typed in `src/themes/contracts.ts`. No data fetching or business logic inside `src/themes/**`.
-6. **No raw hex in components.** Use token utilities (`bg-surface`, `text-ink`, `bg-primary`, `text-signal-ink`, `rounded-[var(--radius-card)]` …). Tokens live in `src/app/globals.css` and each theme's `tokens.css`.
-7. All UI text comes from `src/i18n/dictionaries/{ar,en}.json` (same keys in both). Arabic is the default locale (RTL).
+5. **Themes change presentation only.** Pages get their components from `loadSlots(theme.id)` and pass the props typed in `frontend/src/themes/contracts.ts`. No data fetching or business logic inside `frontend/src/themes/**`.
+6. **No raw hex in components.** Use token utilities (`bg-surface`, `text-ink`, `bg-primary`, `text-signal-ink`, `rounded-[var(--radius-card)]` …). Tokens live in `frontend/src/app/globals.css` and each theme's `tokens.css`.
+7. All UI text comes from `frontend/src/i18n/dictionaries/{ar,en}.json` (same keys in both). Arabic is the default locale (RTL).
 8. Exam answers never reach the browser before submission (S7).
 9. **No Ghaymah (or any cloud) resources until launch (S11)**: owner's decision. Code on GitHub only.
 
 ## 4. Themes
 
-- Add a theme: `src/themes/<id>/{manifest.ts,tokens.css,index.ts,components/*}`, one line in `src/themes/registry.ts`, `@import` its tokens in `globals.css`. Unit tests check every theme automatically.
+- Add a theme: `frontend/src/themes/<id>/{manifest.ts,tokens.css,index.ts,components/*}`, its id in `shared/themes.ts` and one line in `frontend/src/themes/registry.ts`, `@import` its tokens in `globals.css`. Unit tests check every theme automatically.
 - A theme may implement only some slots; missing ones fall back to `bosla`.
 - Active theme + overrides live in the `settings` table (`theme.active`, `theme.overrides.<id>`), read through `getActiveTheme()` (cached, tag `theme`). Only `super_admin` may change them.
 

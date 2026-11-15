@@ -19,10 +19,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/server/*": ["./backend/*"],
+      "@shared/*": ["./shared/*"],
+      "@/*": ["./frontend/src/*"]
     },
     "allowImportingTsExtensions": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "**/*.mts"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "frontend/.next/types/**/*.ts", "frontend/.next/dev/types/**/*.ts"],
   "exclude": ["node_modules"]
 }

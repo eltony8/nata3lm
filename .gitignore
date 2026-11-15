@@ -52,3 +52,5 @@ next-env.d.ts
 
 # Isolated E2E runs (playwright.isolated.config.ts)
 /test-results-*
+/frontend/.next/
+/frontend/next-env.d.ts

@@ -18,7 +18,7 @@ import {
   universities,
   userRoles,
   users,
-} from "../src/server/db/schema.ts";
+} from "../backend/db/schema.ts";
 
 try {
   process.loadEnvFile(".env.local");

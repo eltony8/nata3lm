@@ -7,7 +7,7 @@
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { auditLog, roleValues, userRoles, users } from "../src/server/db/schema.ts";
+import { auditLog, roleValues, userRoles, users } from "../backend/db/schema.ts";
 
 try {
   process.loadEnvFile(".env.local");

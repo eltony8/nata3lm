@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeOptions, overridesToCssVars, themeOverridesSchema } from "@/themes/options";
+import { mergeOptions, overridesToCssVars, themeOverridesSchema } from "@shared/theme-options";
 import { DEFAULT_THEME, isThemeId, loadSlots, loadTheme, themeIds } from "@/themes/registry";
 
 describe("theme options", () => {
