@@ -91,6 +91,10 @@ test.describe("Lesson editor (T-008)", () => {
         .getByRole("button", { name: decision === "approve" ? "قبول واعتماد التعديل" : /رفض/ })
         .first()
         .click();
+      // Wait until the decision is saved before anyone reloads.
+      await expect(
+        aPage.getByText(decision === "approve" ? "تم قبول واعتماد التعديل" : "تم رفض التعديل"),
+      ).toBeVisible();
     };
     await decide("نسخة أولى", "reject");
     await tPage.goto(editor);

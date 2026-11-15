@@ -1,6 +1,5 @@
 import { connection } from "next/server";
-import { db } from "@/server/db/client";
-import { handleMoyasarWebhook } from "@/server/services/gateway.service";
+import { handleMoyasarWebhook } from "@/server/controllers/webhooks.handlers";
 
 /** Moyasar webhook endpoint. Request-time only; the body is verified by its secret token. */
 export async function POST(request: Request) {
@@ -11,6 +10,6 @@ export async function POST(request: Request) {
   } catch {
     return new Response("bad json", { status: 400 });
   }
-  const outcome = await handleMoyasarWebhook(db(), body);
+  const outcome = await handleMoyasarWebhook(body);
   return new Response(outcome.body, { status: outcome.status });
 }

@@ -1,7 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { db } from "@/server/db/client";
-import { getActiveThemeState, type ActiveThemeState } from "@/server/services/themes.service";
+import { loadActiveThemeState, type ActiveThemeState } from "@/server/controllers/themes.queries";
 import { DEFAULT_THEME, isThemeId, loadTheme } from "./registry";
 import { mergeOptions, overridesToCssVars } from "./options";
 
@@ -14,7 +13,7 @@ async function cachedThemeState(): Promise<ActiveThemeState> {
   // Short life so a build-time fallback (DB unreachable while prerendering) heals quickly.
   cacheLife("minutes");
   try {
-    return await getActiveThemeState(db());
+    return await loadActiveThemeState();
   } catch (error) {
     // The site must still render if the DB is unreachable; log so it doesn't go unnoticed.
     console.error("[theme] falling back to default theme:", error);

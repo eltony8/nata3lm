@@ -24,7 +24,8 @@ export const loadLessonQuestions = (user: CurrentUser, lessonId: string) =>
 /** `/teach/questions`: unanswered questions in the user's courses. */
 export const loadQaInbox = (user: CurrentUser) => qa.listQaInbox(db(), user);
 
-export const loadNotifications = (user: CurrentUser) => notifications.listNotifications(db(), user);
+export const loadNotifications = (user: CurrentUser, opts?: { before?: number; limit?: number }) =>
+  notifications.listNotifications(db(), user, opts);
 export const loadUnreadCount = (user: CurrentUser | null) => notifications.unreadCount(db(), user);
 export const loadNotificationPrefs = (user: CurrentUser) => notifications.getPreferences(db(), user);
 export const loadVapidPublicKey = () => notifications.vapidPublicKey();

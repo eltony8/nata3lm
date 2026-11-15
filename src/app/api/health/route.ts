@@ -1,6 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import { sql } from "drizzle-orm";
-import { db } from "@/server/db/client";
+import { checkDatabase } from "@/server/controllers/health.queries";
 
 /**
  * Liveness + readiness for the host's health check and uptime monitors: 200 when the app can
@@ -11,7 +10,7 @@ export async function GET() {
   const started = Date.now();
   try {
     await Promise.race([
-      db().execute(sql`select 1`),
+      checkDatabase(),
       new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000)),
     ]);
     return NextResponse.json(

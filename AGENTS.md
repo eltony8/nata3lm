@@ -40,7 +40,7 @@ Copy `.env.example` to `.env.local` first.
 
 ## 3. Architecture rules (don't break)
 
-1. **Layered backend (ADR-014):** page → `src/server/controllers/*` → `services/*` → `repositories/*` → `entities/*`; rows become DTOs (`dto/*`) through `mappers/*`. Pages call controllers only; services never write SQL; repositories hold no business rules. See `docs/TECHNICAL_DECISIONS.md` §4.
+1. **Layered backend (ADR-014):** page → `src/server/controllers/*` → `services/*` → `repositories/*` → `entities/*`; rows become DTOs (`dto/*`) through `mappers/*`. Pages call controllers only; services never write SQL; repositories hold no business rules. `pnpm lint` fails on a wrong import. See `docs/TECHNICAL_DECISIONS.md` §4 (ADR-014).
 2. **Every service checks permissions itself** with `assertCan(actor, capability)` from `src/server/permissions.ts`.
 3. Money is integer halalas; percentages are basis points. No floats.
 4. Every change to settings/orders/enrollments/payments/ledger writes `audit_log` in the same transaction.

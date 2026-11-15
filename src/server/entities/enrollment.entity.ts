@@ -1,9 +1,8 @@
-import { index, pgTable, primaryKey, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { ts, createdAt, updatedAt } from "./columns.ts";
 import { users } from "./auth.entity.ts";
-import { courses, lessons } from "./catalog.entity.ts";
-import { orders, products } from "./commerce.entity.ts";
+import { courses } from "./catalog.entity.ts";
 
 /* ───────────── Access (S4 minimal, extended by commerce in S5) ───────────── */
 export const enrollmentStatuses = ["active", "locked", "expired", "refunded", "revoked"] as const;

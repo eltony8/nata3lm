@@ -15,6 +15,9 @@ const PAGE_SIZE = 20;
 
 export const getUserRoles = (db: Db, userId: string): Promise<Role[]> => repo.roles(db, userId);
 
+/** Account status (active / suspended), or null for an unknown user. */
+export const getUserStatus = (db: Db, userId: string) => repo.findStatus(db, userId);
+
 export const countActiveSessions = (db: Db, userId: string, now = new Date()): Promise<number> =>
   repo.countActiveSessions(db, userId, now);
 

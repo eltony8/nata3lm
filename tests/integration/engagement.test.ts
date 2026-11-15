@@ -41,7 +41,13 @@ import {
   setPreferences,
   unreadCount,
 } from "@/server/services/notifications.service";
-import { answerQuestion, askQuestion, listLessonQuestions, listQaInbox, setQaHidden } from "@/server/services/qa.service";
+import {
+  answerQuestion,
+  askQuestion,
+  listLessonQuestions,
+  listQaInbox,
+  setQaHidden,
+} from "@/server/services/qa.service";
 import { saveAssessment } from "@/server/services/assessments.service";
 
 const db = createDb(process.env.DATABASE_URL!);

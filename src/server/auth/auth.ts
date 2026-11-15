@@ -3,13 +3,12 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { eq } from "drizzle-orm";
 import { isLocale, type Locale } from "@/i18n/config";
 import { db, type Db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { sendEmail } from "@/server/integrations/email";
 import { deviceLimitApplies } from "@/server/permissions";
-import { assignInitialRoles, countActiveSessions, getUserRoles } from "@/server/services/users.service";
+import { assignInitialRoles, countActiveSessions, getUserRoles, getUserStatus } from "@/server/services/users.service";
 import { getSetting } from "@/server/services/settings.service";
 
 const requireVerification = process.env.AUTH_REQUIRE_EMAIL_VERIFICATION !== "false";
@@ -104,10 +103,7 @@ export function createAuth(database: Db, options: { nextJs?: boolean } = { nextJ
       session: {
         create: {
           before: async (session) => {
-            const [user] = await database
-              .select({ status: schema.users.status })
-              .from(schema.users)
-              .where(eq(schema.users.id, session.userId));
+            const user = await getUserStatus(database, session.userId);
             if (user?.status === "suspended") {
               throw new APIError("FORBIDDEN", { message: AUTH_ERRORS.suspended, code: AUTH_ERRORS.suspended });
             }

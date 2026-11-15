@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { ts, createdAt, updatedAt } from "./columns.ts";
 import { users } from "./auth.entity.ts";
 import { courses, lessons } from "./catalog.entity.ts";

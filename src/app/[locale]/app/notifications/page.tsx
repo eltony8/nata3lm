@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { listNotifications } from "@/server/services/notifications.service";
-import { db } from "@/server/db/client";
+import { loadNotifications } from "@/server/controllers/engagement.queries";
 import { formatDateTime } from "@/components/assessment/format";
 import { MarkAllReadButton } from "@/components/engagement/MarkAllReadButton";
 
@@ -26,7 +25,7 @@ async function Content({ locale, searchParams }: { locale: Locale; searchParams:
   const ar = locale === "ar";
   const user = await requireUser(locale, `/${locale}/app/notifications`);
   const { before } = await searchParams;
-  const page = await listNotifications(db(), user, {
+  const page = await loadNotifications(user, {
     before: before && /^\d+$/.test(before) ? Number(before) : undefined,
     limit: 30,
   });

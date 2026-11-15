@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text } from "drizzle-orm/pg-core";
 import { ts, createdAt, updatedAt } from "./columns.ts";
 
 /* ───────────── Auth (Better Auth core tables, plural names) ───────────── */

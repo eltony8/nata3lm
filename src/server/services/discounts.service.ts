@@ -137,6 +137,14 @@ export async function saveMarketerCode(db: Db, actor: Actor | null, input: unkno
 
 export const findMarketerCode = (db: DbOrTx, codeRaw: string) => repo.findActiveMarketerCode(db, normalize(codeRaw));
 
+/** What a /r/<code> link is: a marketer code ("m"), a student's referral code ("r"), or nothing. */
+export async function resolveRefCode(db: DbOrTx, codeRaw: string): Promise<"m" | "r" | null> {
+  const code = normalize(codeRaw);
+  if (await repo.findActiveMarketerCode(db, code)) return "m";
+  if (await repo.findReferralByCode(db, code)) return "r";
+  return null;
+}
+
 /** Stores a 30-day attribution for a signed-in user who arrived through /r/<code>. */
 export async function recordAttribution(db: Db, userId: string, codeRaw: string, now = new Date()) {
   const code = await findMarketerCode(db, codeRaw);

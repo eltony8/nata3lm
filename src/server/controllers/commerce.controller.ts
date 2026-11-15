@@ -19,7 +19,7 @@ import { getOrCreateReferralCode, saveCoupon, saveMarketerCode } from "@/server/
 import { recordPayout } from "@/server/services/ledger.service";
 import { decideRefund, requestRefund } from "@/server/services/refunds.service";
 import { adminUnlockOrder, extendDue, waiveDue } from "@/server/services/installments-admin.service";
-import { REF_COOKIE } from "@/server/services/referral-cookie.service";
+import { REF_COOKIE } from "@/server/dto/referral.dto";
 import { saveProduct } from "@/server/services/products.service";
 import { setSetting, type SettingKey } from "@/server/services/settings.service";
 import { toActionError, type ActionResult } from "./result";

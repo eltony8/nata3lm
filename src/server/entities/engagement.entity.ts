@@ -3,7 +3,6 @@ import { sql } from "drizzle-orm";
 import { ts, createdAt, updatedAt } from "./columns.ts";
 import { users } from "./auth.entity.ts";
 import { courses, lessons } from "./catalog.entity.ts";
-import { orders } from "./commerce.entity.ts";
 
 /* ───────────── Engagement (S9) ───────────── */
 /** Favorite lessons (FR-091). */

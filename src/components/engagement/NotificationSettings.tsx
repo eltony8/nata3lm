@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { removePushSubscription, saveNotificationPrefs, savePushSubscription } from "@/server/controllers/engagement.controller";
+import {
+  removePushSubscription,
+  saveNotificationPrefs,
+  savePushSubscription,
+} from "@/server/controllers/engagement.controller";
 
 type Pref = { kind: string; email: boolean; push: boolean };
 

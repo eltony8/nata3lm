@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { ThemeManifest } from "@/themes/contracts";
 import { fontPairIds, overridesToCssVars, type ThemeOptions, type ThemeOverrides } from "@/themes/options";
-import { activateThemeAction, resetThemeOverridesAction, saveThemeOverridesAction } from "@/server/controllers/admin.controller";
+import {
+  activateThemeAction,
+  resetThemeOverridesAction,
+  saveThemeOverridesAction,
+} from "@/server/controllers/admin.controller";
 
 export type StudioTheme = {
   id: string;

@@ -1,28 +1,23 @@
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
-import { z } from "zod";
 import type { Db } from "@/server/db/client";
-import {
-  assessments,
-  attempts,
-  auditLog,
-  courseStaff,
-  courses,
-  files,
-  questions,
-  submissions,
-  users,
-} from "@/server/db/schema";
 import { can, ForbiddenError, type Actor } from "@/server/permissions";
 import { gradeAttempt, seededShuffle, validateQuestion, type QuestionType } from "@/lib/quiz";
+import {
+  assessmentInput,
+  gradeInput,
+  responsesInput,
+  submissionInput,
+  type WindowState,
+} from "@/server/dto/assessments.dto";
+import { assessmentsMapper } from "@/server/mappers/assessments.mapper";
+import { assessmentsRepository as repo, type AssessmentRow } from "@/server/repositories/assessments.repository";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import type { Executor, Tx } from "@/server/repositories/types";
 import { CourseRuleError } from "./courses.service";
 import { onAssessmentPublished, onSubmissionGraded } from "./notify-events.service";
 import { award } from "./loyalty.service";
 import { hasActiveEnrollment } from "./lessons.service";
 
 /** Quizzes, timed exams and file assignments (FR-080–FR-082, RULE-023). */
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-type DbOrTx = Db | Tx;
 
 export class AssessmentError extends Error {
   constructor(
@@ -41,43 +36,31 @@ export class AssessmentError extends Error {
   }
 }
 
-async function staffRole(db: DbOrTx, courseId: string, userId: string) {
-  const [row] = await db
-    .select({ role: courseStaff.role })
-    .from(courseStaff)
-    .where(and(eq(courseStaff.courseId, courseId), eq(courseStaff.userId, userId)));
-  return row?.role ?? null;
-}
-
-async function loadAssessment(db: DbOrTx, id: string) {
-  const [a] = await db.select().from(assessments).where(eq(assessments.id, id));
+async function loadAssessment(db: Executor, id: string) {
+  const a = await repo.findById(db, id);
   if (!a) throw new CourseRuleError("not_found");
   return a;
 }
 
 /** Authors: admins and the course's teachers. Graders: also the course's assistants. */
-async function assertCanAuthor(db: DbOrTx, actor: Actor | null, courseId: string): Promise<Actor> {
+async function assertCanAuthor(db: Executor, actor: Actor | null, courseId: string): Promise<Actor> {
   if (!actor) throw new ForbiddenError("self");
   if (can(actor, "courses.manage_any")) return actor;
-  if ((await staffRole(db, courseId, actor.id)) !== "teacher") throw new ForbiddenError("courses.manage_any");
+  if ((await repo.staffRole(db, courseId, actor.id)) !== "teacher") throw new ForbiddenError("courses.manage_any");
   return actor;
 }
-async function assertCanGrade(db: DbOrTx, actor: Actor | null, courseId: string): Promise<Actor> {
+async function assertCanGrade(db: Executor, actor: Actor | null, courseId: string): Promise<Actor> {
   if (!actor) throw new ForbiddenError("self");
   if (can(actor, "courses.manage_any")) return actor;
-  if (!(await staffRole(db, courseId, actor.id))) throw new ForbiddenError("courses.manage_any");
+  if (!(await repo.staffRole(db, courseId, actor.id))) throw new ForbiddenError("courses.manage_any");
   return actor;
 }
 
-async function assertStudentAccess(
-  db: DbOrTx,
-  actor: Actor | null,
-  a: typeof assessments.$inferSelect,
-): Promise<Actor> {
+async function assertStudentAccess(db: Executor, actor: Actor | null, a: AssessmentRow): Promise<Actor> {
   if (!actor) throw new ForbiddenError("self");
-  if (can(actor, "courses.manage_any") || (await staffRole(db, a.courseId, actor.id))) return actor;
-  const [course] = await db.select({ status: courses.status }).from(courses).where(eq(courses.id, a.courseId));
-  if (course?.status !== "published" || !a.published) throw new AssessmentError("not_published");
+  if (can(actor, "courses.manage_any") || (await repo.staffRole(db, a.courseId, actor.id))) return actor;
+  if ((await repo.courseStatus(db, a.courseId)) !== "published" || !a.published)
+    throw new AssessmentError("not_published");
   if (!(await hasActiveEnrollment(db, actor.id, a.courseId, a.lessonId ?? undefined)))
     throw new AssessmentError("no_access");
   return actor;
@@ -85,64 +68,22 @@ async function assertStudentAccess(
 
 /* ───────────── Authoring ───────────── */
 
-const assessmentInput = z
-  .object({
-    courseId: z.string().uuid(),
-    lessonId: z.string().uuid().nullish(),
-    kind: z.enum(["quiz", "exam", "assignment"]),
-    titleAr: z.string().trim().min(2).max(200),
-    titleEn: z.string().trim().min(2).max(200),
-    instructionsAr: z.string().trim().max(4000).default(""),
-    timeLimitSec: z.coerce
-      .number()
-      .int()
-      .min(60)
-      .max(6 * 3600)
-      .nullish(),
-    maxAttempts: z.coerce.number().int().min(1).max(20).nullish(),
-    opensAt: z.coerce.date().nullish(),
-    closesAt: z.coerce.date().nullish(),
-    passBps: z.coerce.number().int().min(0).max(10_000).default(5000),
-    showAnswers: z.enum(["never", "after_submit", "after_close"]).default("after_submit"),
-    maxScore: z.coerce.number().int().min(1).max(1000).nullish(),
-    published: z.boolean().default(false),
-  })
-  .superRefine((a, ctx) => {
-    if (a.kind === "exam" && !a.timeLimitSec)
-      ctx.addIssue({ code: "custom", path: ["timeLimitSec"], message: "exams need a time limit" });
-    if (a.kind === "assignment" && !a.maxScore)
-      ctx.addIssue({ code: "custom", path: ["maxScore"], message: "required" });
-    if (a.opensAt && a.closesAt && a.closesAt <= a.opensAt)
-      ctx.addIssue({ code: "custom", path: ["closesAt"], message: "after opensAt" });
-  });
-
 export async function saveAssessment(db: Db, actor: Actor | null, input: unknown, id?: string) {
   const data = assessmentInput.parse(input);
   return db.transaction(async (tx) => {
     const author = await assertCanAuthor(tx, actor, data.courseId);
-    const values = {
-      ...data,
-      lessonId: data.lessonId ?? null,
-      timeLimitSec: data.timeLimitSec ?? null,
-      maxAttempts: data.maxAttempts ?? null,
-      opensAt: data.opensAt ?? null,
-      closesAt: data.closesAt ?? null,
-      maxScore: data.maxScore ?? null,
-    };
+    const values = assessmentsMapper.toValues(data);
     let row;
     let wasPublished = false;
     if (id) {
       const before = await loadAssessment(tx, id);
       if (before.courseId !== data.courseId) throw new CourseRuleError("invalid_reference");
       wasPublished = before.published;
-      [row] = await tx.update(assessments).set(values).where(eq(assessments.id, id)).returning();
+      row = await repo.update(tx, id, values);
     } else {
-      [row] = await tx
-        .insert(assessments)
-        .values({ ...values, createdBy: author.id })
-        .returning();
+      row = await repo.insert(tx, { ...values, createdBy: author.id });
     }
-    await tx.insert(auditLog).values({
+    await auditRepository.insert(tx, {
       actorId: author.id,
       action: id ? "assessment.update" : "assessment.create",
       entity: "assessments",
@@ -167,11 +108,8 @@ export async function saveQuestion(
     if (a.kind === "assignment") throw new CourseRuleError("invalid_reference");
     const q = validateQuestion(input as Parameters<typeof validateQuestion>[0]);
     if (questionId) {
-      await tx
-        .update(questions)
-        .set(q)
-        .where(and(eq(questions.id, questionId), eq(questions.assessmentId, assessmentId)));
-      await tx.insert(auditLog).values({
+      await repo.updateQuestion(tx, assessmentId, questionId, q);
+      await auditRepository.insert(tx, {
         actorId: author.id,
         action: "question.update",
         entity: "assessments",
@@ -180,12 +118,12 @@ export async function saveQuestion(
       });
       return { id: questionId };
     }
-    const [{ n }] = await tx.select({ n: count() }).from(questions).where(eq(questions.assessmentId, assessmentId));
-    const [row] = await tx
-      .insert(questions)
-      .values({ ...q, assessmentId, position: n })
-      .returning({ id: questions.id });
-    await tx.insert(auditLog).values({
+    const row = await repo.insertQuestion(tx, {
+      ...q,
+      assessmentId,
+      position: await repo.countQuestions(tx, assessmentId),
+    });
+    await auditRepository.insert(tx, {
       actorId: author.id,
       action: "question.add",
       entity: "assessments",
@@ -198,14 +136,18 @@ export async function saveQuestion(
 
 export async function deleteQuestion(db: Db, actor: Actor | null, questionId: string) {
   await db.transaction(async (tx) => {
-    const [q] = await tx.select().from(questions).where(eq(questions.id, questionId));
+    const q = await repo.findQuestion(tx, questionId);
     if (!q) throw new CourseRuleError("not_found");
     const a = await loadAssessment(tx, q.assessmentId);
     const author = await assertCanAuthor(tx, actor, a.courseId);
-    await tx.delete(questions).where(eq(questions.id, questionId));
-    await tx
-      .insert(auditLog)
-      .values({ actorId: author.id, action: "question.delete", entity: "assessments", entityId: a.id, before: q });
+    await repo.deleteQuestion(tx, questionId);
+    await auditRepository.insert(tx, {
+      actorId: author.id,
+      action: "question.delete",
+      entity: "assessments",
+      entityId: a.id,
+      before: q,
+    });
   });
 }
 
@@ -213,37 +155,22 @@ export async function deleteQuestion(db: Db, actor: Actor | null, questionId: st
 export async function getAssessmentForEditor(db: Db, actor: Actor | null, assessmentId: string) {
   const a = await loadAssessment(db, assessmentId);
   await assertCanAuthor(db, actor, a.courseId);
-  const qs = await db
-    .select()
-    .from(questions)
-    .where(eq(questions.assessmentId, assessmentId))
-    .orderBy(asc(questions.position));
-  return { assessment: a, questions: qs };
+  return { assessment: a, questions: await repo.questionsOf(db, assessmentId) };
 }
 
 /* ───────────── Attempts (quizzes and exams) ───────────── */
 
 /** Student-safe question payload: never contains `answer` or the explanation before results (INV-9). */
-async function studentQuestions(db: DbOrTx, assessmentId: string, order: string[]) {
-  const rows = await db
-    .select({
-      id: questions.id,
-      type: questions.type,
-      promptEn: questions.promptEn,
-      promptAr: questions.promptAr,
-      data: questions.data,
-      points: questions.points,
-    })
-    .from(questions)
-    .where(eq(questions.assessmentId, assessmentId));
+async function studentQuestions(db: Executor, assessmentId: string, order: string[]) {
+  const rows = await repo.safeQuestionsOf(db, assessmentId);
   const byId = new Map(rows.map((r) => [r.id, r]));
   return order.map((id) => byId.get(id)).filter((q): q is NonNullable<typeof q> => Boolean(q));
 }
 
-function windowState(a: typeof assessments.$inferSelect, now: Date) {
-  if (a.opensAt && a.opensAt > now) return "not_open" as const;
-  if (a.closesAt && a.closesAt <= now) return "closed" as const;
-  return "open" as const;
+function windowState(a: AssessmentRow, now: Date): WindowState {
+  if (a.opensAt && a.opensAt > now) return "not_open";
+  if (a.closesAt && a.closesAt <= now) return "closed";
+  return "open";
 }
 
 /** Starts (or resumes) an attempt. The deadline is the time limit, capped by the closing time. */
@@ -254,11 +181,7 @@ export async function startAttempt(db: Db, actor: Actor | null, assessmentId: st
     if (a.kind === "assignment") throw new CourseRuleError("invalid_reference");
     const state = windowState(a, now);
     if (state !== "open") throw new AssessmentError(state);
-    const mine = await tx
-      .select()
-      .from(attempts)
-      .where(and(eq(attempts.assessmentId, a.id), eq(attempts.userId, student.id)))
-      .orderBy(desc(attempts.startedAt));
+    const mine = await repo.attemptsOf(tx, a.id, student.id);
     const open = mine.find((t) => !t.submittedAt && (!t.deadlineAt || t.deadlineAt > now));
     if (open)
       return {
@@ -269,13 +192,7 @@ export async function startAttempt(db: Db, actor: Actor | null, assessmentId: st
         resumed: true,
       };
     if (a.maxAttempts && mine.length >= a.maxAttempts) throw new AssessmentError("no_attempts_left");
-    const ids = (
-      await tx
-        .select({ id: questions.id })
-        .from(questions)
-        .where(eq(questions.assessmentId, a.id))
-        .orderBy(asc(questions.position))
-    ).map((q) => q.id);
+    const ids = (await repo.questionsOf(tx, a.id)).map((q) => q.id);
     const limitDeadline = a.timeLimitSec ? new Date(now.getTime() + a.timeLimitSec * 1000) : null;
     const deadlineAt =
       limitDeadline && a.closesAt
@@ -283,14 +200,17 @@ export async function startAttempt(db: Db, actor: Actor | null, assessmentId: st
           ? limitDeadline
           : a.closesAt
         : (limitDeadline ?? a.closesAt ?? null);
-    const [row] = await tx
-      .insert(attempts)
-      .values({ assessmentId: a.id, userId: student.id, startedAt: now, deadlineAt, questionOrder: [] })
-      .returning({ id: attempts.id });
-    const order = a.kind === "exam" ? seededShuffle(ids, row.id) : ids;
-    await tx.update(attempts).set({ questionOrder: order }).where(eq(attempts.id, row.id));
+    const attemptId = await repo.insertAttempt(tx, {
+      assessmentId: a.id,
+      userId: student.id,
+      startedAt: now,
+      deadlineAt,
+      questionOrder: [],
+    });
+    const order = a.kind === "exam" ? seededShuffle(ids, attemptId) : ids;
+    await repo.updateAttempt(tx, attemptId, { questionOrder: order });
     return {
-      attemptId: row.id,
+      attemptId,
       deadlineAt,
       questions: await studentQuestions(tx, a.id, order),
       responses: {},
@@ -299,11 +219,9 @@ export async function startAttempt(db: Db, actor: Actor | null, assessmentId: st
   });
 }
 
-const responsesInput = z.record(z.string().uuid(), z.unknown());
-
-async function loadOwnAttempt(db: DbOrTx, actor: Actor | null, attemptId: string) {
+async function loadOwnAttempt(db: Executor, actor: Actor | null, attemptId: string) {
   if (!actor) throw new ForbiddenError("self");
-  const [t] = await db.select().from(attempts).where(eq(attempts.id, attemptId));
+  const t = await repo.findAttempt(db, attemptId);
   if (!t || t.userId !== actor.id) throw new ForbiddenError("self");
   return t;
 }
@@ -316,33 +234,26 @@ export async function saveResponses(db: Db, actor: Actor | null, attemptId: stri
   if (t.deadlineAt && t.deadlineAt <= now) throw new AssessmentError("deadline_passed");
   const allowed = new Set(t.questionOrder);
   const clean = Object.fromEntries(Object.entries(responses).filter(([id]) => allowed.has(id)));
-  await db
-    .update(attempts)
-    .set({ responses: { ...t.responses, ...clean } })
-    .where(eq(attempts.id, attemptId));
+  await repo.updateAttempt(db, attemptId, { responses: { ...t.responses, ...clean } });
 }
 
 async function finalize(tx: Tx, attemptId: string, auto: boolean, now: Date) {
-  const [t] = await tx.select().from(attempts).where(eq(attempts.id, attemptId)).for("update");
+  const t = await repo.findAttemptForUpdate(tx, attemptId);
   if (!t || t.submittedAt) return null;
-  const qs = await tx
-    .select({ id: questions.id, type: questions.type, answer: questions.answer, points: questions.points })
-    .from(questions)
-    .where(inArray(questions.id, t.questionOrder.length ? t.questionOrder : ["00000000-0000-0000-0000-000000000000"]));
+  const qs = await repo.questionsByIds(tx, t.questionOrder);
   const g = gradeAttempt(
-    qs.map((q) => ({ ...q, type: q.type as QuestionType })),
+    qs.map((q) => ({ id: q.id, type: q.type as QuestionType, answer: q.answer, points: q.points })),
     t.responses,
   );
-  await tx
-    .update(attempts)
-    .set({ submittedAt: now, autoSubmitted: auto, score: g.score, maxScore: g.maxScore })
-    .where(eq(attempts.id, attemptId));
+  await repo.updateAttempt(tx, attemptId, {
+    submittedAt: now,
+    autoSubmitted: auto,
+    score: g.score,
+    maxScore: g.maxScore,
+  });
   // Loyalty: passing an assessment earns points once per assessment (not per attempt).
-  const [a] = await tx
-    .select({ passBps: assessments.passBps })
-    .from(assessments)
-    .where(eq(assessments.id, t.assessmentId));
-  if (a && g.maxScore > 0 && (g.score * 10_000) / g.maxScore >= a.passBps)
+  const passBps = await repo.passBps(tx, t.assessmentId);
+  if (passBps !== null && g.maxScore > 0 && (g.score * 10_000) / g.maxScore >= passBps)
     await award(tx, t.userId, "quiz_passed", t.assessmentId);
   return g;
 }
@@ -368,12 +279,9 @@ export async function submitAttempt(
 
 /** Worker job: auto-submits every attempt whose deadline has passed (idempotent). */
 export async function autoSubmitExpired(db: Db, now = new Date()) {
-  const due = await db
-    .select({ id: attempts.id })
-    .from(attempts)
-    .where(and(isNull(attempts.submittedAt), isNotNull(attempts.deadlineAt), lte(attempts.deadlineAt, now)));
   let n = 0;
-  for (const { id } of due) if (await db.transaction((tx) => finalize(tx, id, true, now))) n++;
+  for (const id of await repo.expiredOpenAttemptIds(db, now))
+    if (await db.transaction((tx) => finalize(tx, id, true, now))) n++;
   return n;
 }
 
@@ -384,61 +292,33 @@ export async function getAttemptResult(db: Db, actor: Actor | null, attemptId: s
   const a = await loadAssessment(db, t.assessmentId);
   const reveal =
     a.showAnswers === "after_submit" || (a.showAnswers === "after_close" && Boolean(a.closesAt && a.closesAt <= now));
-  const qs = await db
-    .select()
-    .from(questions)
-    .where(inArray(questions.id, t.questionOrder.length ? t.questionOrder : ["00000000-0000-0000-0000-000000000000"]));
+  const qs = await repo.questionsByIds(db, t.questionOrder);
   const g = gradeAttempt(
     qs.map((q) => ({ id: q.id, type: q.type as QuestionType, answer: q.answer, points: q.points })),
     t.responses,
   );
-  const byId = new Map(qs.map((q) => [q.id, q]));
+  const score = t.score ?? g.score;
+  const maxScore = t.maxScore ?? g.maxScore;
   return {
-    score: t.score ?? g.score,
-    maxScore: t.maxScore ?? g.maxScore,
-    passed: (t.maxScore ?? g.maxScore) > 0 && ((t.score ?? g.score) * 10_000) / (t.maxScore ?? g.maxScore) >= a.passBps,
+    score,
+    maxScore,
+    passed: maxScore > 0 && (score * 10_000) / maxScore >= a.passBps,
     autoSubmitted: t.autoSubmitted,
-    questions: t.questionOrder.map((id) => {
-      const q = byId.get(id)!;
-      const r = g.results.find((x) => x.questionId === id)!;
-      return {
-        id,
-        type: q.type,
-        promptEn: q.promptEn,
-        promptAr: q.promptAr,
-        data: q.data,
-        response: t.responses[id] ?? null,
-        correct: r.correct,
-        explanationAr: reveal ? q.explanationAr : null,
-        answer: reveal ? q.answer : null,
-      };
-    }),
+    questions: assessmentsMapper.toResultQuestions(t, qs, g, reveal),
   };
 }
 
 /** Published assessments of a course for an enrolled student, with their attempt summary. */
 export async function listCourseAssessments(db: Db, actor: Actor | null, courseId: string) {
   if (!actor) throw new ForbiddenError("self");
-  const list = await db
-    .select()
-    .from(assessments)
-    .where(and(eq(assessments.courseId, courseId), eq(assessments.published, true)))
-    .orderBy(asc(assessments.createdAt));
   const out = [];
-  for (const a of list) {
+  for (const a of await repo.publishedOfCourse(db, courseId)) {
     try {
       await assertStudentAccess(db, actor, a);
     } catch {
       continue;
     }
-    const mine = await db
-      .select()
-      .from(attempts)
-      .where(and(eq(attempts.assessmentId, a.id), eq(attempts.userId, actor.id)));
-    const [sub] = await db
-      .select()
-      .from(submissions)
-      .where(and(eq(submissions.assessmentId, a.id), eq(submissions.userId, actor.id)));
+    const [mine, sub] = await Promise.all([repo.attemptsOf(db, a.id, actor.id), repo.submissionOf(db, a.id, actor.id)]);
     out.push({
       id: a.id,
       kind: a.kind,
@@ -459,10 +339,6 @@ export async function listCourseAssessments(db: Db, actor: Actor | null, courseI
 
 /* ───────────── File assignments (FR-082) ───────────── */
 
-const submissionInput = z
-  .object({ fileId: z.string().uuid().nullish(), text: z.string().trim().max(20_000).nullish() })
-  .refine((s) => s.fileId || s.text, "file or text");
-
 export async function submitAssignment(
   db: Db,
   actor: Actor | null,
@@ -478,27 +354,17 @@ export async function submitAssignment(
     const state = windowState(a, now);
     if (state !== "open") throw new AssessmentError(state);
     if (data.fileId) {
-      const [f] = await tx.select().from(files).where(eq(files.id, data.fileId));
+      const f = await repo.findFile(tx, data.fileId);
       if (!f || f.ownerId !== student.id || f.purpose !== "submission" || !f.uploaded)
         throw new CourseRuleError("invalid_reference");
     }
-    const [existing] = await tx
-      .select()
-      .from(submissions)
-      .where(and(eq(submissions.assessmentId, a.id), eq(submissions.userId, student.id)));
+    const existing = await repo.submissionOf(tx, a.id, student.id);
     if (existing?.gradedAt) throw new AssessmentError("already_graded");
     const values = { fileId: data.fileId ?? null, text: data.text ?? null, submittedAt: now };
-    const [row] = existing
-      ? await tx
-          .update(submissions)
-          .set(values)
-          .where(eq(submissions.id, existing.id))
-          .returning({ id: submissions.id })
-      : await tx
-          .insert(submissions)
-          .values({ ...values, assessmentId: a.id, userId: student.id })
-          .returning({ id: submissions.id });
-    await tx.insert(auditLog).values({
+    const row = existing
+      ? await repo.updateSubmission(tx, existing.id, values)
+      : await repo.insertSubmission(tx, { ...values, assessmentId: a.id, userId: student.id });
+    await auditRepository.insert(tx, {
       actorId: student.id,
       action: "submission.submit",
       entity: "submissions",
@@ -509,24 +375,21 @@ export async function submitAssignment(
   });
 }
 
-const gradeInput = z.object({
-  score: z.coerce.number().int().min(0),
-  feedback: z.string().trim().max(4000).default(""),
-});
-
 export async function gradeSubmission(db: Db, actor: Actor | null, submissionId: string, input: unknown) {
   const data = gradeInput.parse(input);
   return db.transaction(async (tx) => {
-    const [s] = await tx.select().from(submissions).where(eq(submissions.id, submissionId));
+    const s = await repo.findSubmission(tx, submissionId);
     if (!s) throw new CourseRuleError("not_found");
     const a = await loadAssessment(tx, s.assessmentId);
     const grader = await assertCanGrade(tx, actor, a.courseId);
     if (a.maxScore !== null && data.score > a.maxScore) throw new CourseRuleError("invalid_reference");
-    await tx
-      .update(submissions)
-      .set({ score: data.score, feedback: data.feedback, gradedBy: grader.id, gradedAt: new Date() })
-      .where(eq(submissions.id, submissionId));
-    await tx.insert(auditLog).values({
+    await repo.updateSubmission(tx, submissionId, {
+      score: data.score,
+      feedback: data.feedback,
+      gradedBy: grader.id,
+      gradedAt: new Date(),
+    });
+    await auditRepository.insert(tx, {
       actorId: grader.id,
       action: "submission.grade",
       entity: "submissions",
@@ -541,50 +404,27 @@ export async function gradeSubmission(db: Db, actor: Actor | null, submissionId:
 /** Ungraded submissions for courses the actor grades (admins: all). */
 export async function listSubmissionsToGrade(db: Db, actor: Actor | null) {
   if (!actor) throw new ForbiddenError("self");
-  const courseIds = can(actor, "courses.manage_any")
-    ? null
-    : (await db.select({ id: courseStaff.courseId }).from(courseStaff).where(eq(courseStaff.userId, actor.id))).map(
-        (r) => r.id,
-      );
+  const courseIds = can(actor, "courses.manage_any") ? null : await repo.staffCourseIds(db, actor.id);
   if (courseIds && !courseIds.length) return [];
-  return db
-    .select({
-      submission: submissions,
-      assessment: {
-        id: assessments.id,
-        titleAr: assessments.titleAr,
-        titleEn: assessments.titleEn,
-        maxScore: assessments.maxScore,
-        courseId: assessments.courseId,
-      },
-      studentName: users.name,
-      courseTitleAr: courses.titleAr,
-      courseTitleEn: courses.titleEn,
-      fileName: files.originalName,
-    })
-    .from(submissions)
-    .innerJoin(assessments, eq(assessments.id, submissions.assessmentId))
-    .innerJoin(users, eq(users.id, submissions.userId))
-    .innerJoin(courses, eq(courses.id, assessments.courseId))
-    .leftJoin(files, eq(files.id, submissions.fileId))
-    .where(and(isNull(submissions.gradedAt), courseIds ? inArray(assessments.courseId, courseIds) : undefined))
-    .orderBy(asc(submissions.submittedAt))
-    .limit(200);
+  return repo.toGrade(db, courseIds);
 }
 
 /** Signed (10 min) URL of a submission's file: the student who submitted it, or the course's staff/admins. Audited. */
 export async function getSubmissionFileUrl(db: Db, actor: Actor | null, submissionId: string) {
   if (!actor) throw new ForbiddenError("self");
-  const [s] = await db.select().from(submissions).where(eq(submissions.id, submissionId));
+  const s = await repo.findSubmission(db, submissionId);
   if (!s?.fileId) throw new CourseRuleError("not_found");
   if (s.userId !== actor.id) {
     const a = await loadAssessment(db, s.assessmentId);
     await assertCanGrade(db, actor, a.courseId);
   }
-  const [file] = await db.select().from(files).where(eq(files.id, s.fileId));
-  await db
-    .insert(auditLog)
-    .values({ actorId: actor.id, action: "submission.file_view", entity: "submissions", entityId: submissionId });
+  const file = (await repo.findFile(db, s.fileId))!;
+  await auditRepository.insert(db, {
+    actorId: actor.id,
+    action: "submission.file_view",
+    entity: "submissions",
+    entityId: submissionId,
+  });
   const { signDownload } = await import("@/server/integrations/storage");
   return signDownload(file.bucketKey, { filename: file.originalName, inline: true });
 }
@@ -598,31 +438,20 @@ export async function getSubmissionFileUrl(db: Db, actor: Actor | null, submissi
 export async function getAssessmentOverview(db: Db, actor: Actor | null, assessmentId: string, now = new Date()) {
   const a = await loadAssessment(db, assessmentId);
   const viewer = await assertStudentAccess(db, actor, a);
-  const [course] = await db
-    .select({ id: courses.id, slug: courses.slug, titleAr: courses.titleAr, titleEn: courses.titleEn })
-    .from(courses)
-    .where(eq(courses.id, a.courseId));
-  const [{ n: questionCount }] = await db
-    .select({ n: count() })
-    .from(questions)
-    .where(eq(questions.assessmentId, a.id));
-  const mine = await db
-    .select({
-      id: attempts.id,
-      startedAt: attempts.startedAt,
-      deadlineAt: attempts.deadlineAt,
-      submittedAt: attempts.submittedAt,
-      score: attempts.score,
-      maxScore: attempts.maxScore,
-    })
-    .from(attempts)
-    .where(and(eq(attempts.assessmentId, a.id), eq(attempts.userId, viewer.id)))
-    .orderBy(desc(attempts.startedAt));
-  const [sub] = await db
-    .select({ s: submissions, fileName: files.originalName })
-    .from(submissions)
-    .leftJoin(files, eq(files.id, submissions.fileId))
-    .where(and(eq(submissions.assessmentId, a.id), eq(submissions.userId, viewer.id)));
+  const [course, questionCount, attemptRows, sub] = await Promise.all([
+    repo.courseSummary(db, a.courseId),
+    repo.countQuestions(db, a.id),
+    repo.attemptsOf(db, a.id, viewer.id),
+    repo.submissionWithFileName(db, a.id, viewer.id),
+  ]);
+  const mine = attemptRows.map((t) => ({
+    id: t.id,
+    startedAt: t.startedAt,
+    deadlineAt: t.deadlineAt,
+    submittedAt: t.submittedAt,
+    score: t.score,
+    maxScore: t.maxScore,
+  }));
   const open = mine.find((t) => !t.submittedAt && (!t.deadlineAt || t.deadlineAt > now));
   return {
     assessment: {
@@ -679,19 +508,10 @@ export async function getAttemptForRunner(db: Db, actor: Actor | null, attemptId
 /** Every assessment of a course for its authors (drafts included), with question and pending counts. */
 export async function listAssessmentsForAuthor(db: Db, actor: Actor | null, courseId: string) {
   await assertCanAuthor(db, actor, courseId);
-  const list = await db
-    .select()
-    .from(assessments)
-    .where(eq(assessments.courseId, courseId))
-    .orderBy(asc(assessments.createdAt));
   const out = [];
-  for (const a of list) {
-    const [{ n }] = await db.select({ n: count() }).from(questions).where(eq(questions.assessmentId, a.id));
-    const [{ p }] = await db
-      .select({ p: count() })
-      .from(submissions)
-      .where(and(eq(submissions.assessmentId, a.id), isNull(submissions.gradedAt)));
-    out.push({ ...a, questionCount: n, ungraded: p });
+  for (const a of await repo.allOfCourse(db, courseId)) {
+    const [questionCount, ungraded] = await Promise.all([repo.countQuestions(db, a.id), repo.countUngraded(db, a.id)]);
+    out.push({ ...a, questionCount, ungraded });
   }
   return out;
 }
