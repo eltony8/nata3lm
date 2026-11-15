@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
-import type { Db } from "@/server/db/client";
-import { assessments, courses, orders, products } from "@/server/db/schema";
 import { formatSar } from "@/lib/money";
+import { assessmentsRepository, type CourseRow } from "@/server/repositories/assessments.repository";
+import { ordersRepository, type ProductRow } from "@/server/repositories/orders.repository";
+import type { Executor } from "@/server/repositories/types";
 import { enrolledUserIds, notify } from "./notifications.service";
 
 /**
@@ -9,17 +9,9 @@ import { enrolledUserIds, notify } from "./notifications.service";
  * so a rolled-back action never notifies. Links are site paths without the locale.
  */
 
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-type DbOrTx = Db | Tx;
+type DbOrTx = Executor;
 
-async function orderWithProduct(db: DbOrTx, orderId: string) {
-  const [row] = await db
-    .select({ order: orders, product: products })
-    .from(orders)
-    .innerJoin(products, eq(products.id, orders.productId))
-    .where(eq(orders.id, orderId));
-  return row ?? null;
-}
+const orderWithProduct = (db: DbOrTx, orderId: string) => ordersRepository.findWithProduct(db, orderId);
 
 export async function onPaymentApproved(db: DbOrTx, orderId: string, firstPayment: boolean) {
   const row = await orderWithProduct(db, orderId);
@@ -50,7 +42,7 @@ export async function onPaymentRejected(db: DbOrTx, orderId: string, reason: str
 
 export async function onInstallmentReminder(
   db: DbOrTx,
-  input: { userId: string; product: typeof products.$inferSelect; seq: number; amount: number; dueAt: Date },
+  input: { userId: string; product: ProductRow; seq: number; amount: number; dueAt: Date },
 ) {
   const date = input.dueAt.toISOString().slice(0, 10);
   await notify(db, [input.userId], {
@@ -103,12 +95,9 @@ export async function onRefundDecided(db: DbOrTx, orderId: string, approved: boo
 }
 
 export async function onSubmissionGraded(db: DbOrTx, userId: string, assessmentId: string, score: number) {
-  const [a] = await db
-    .select({ a: assessments, slug: courses.slug })
-    .from(assessments)
-    .innerJoin(courses, eq(courses.id, assessments.courseId))
-    .where(eq(assessments.id, assessmentId));
-  if (!a) return;
+  const row = await assessmentsRepository.findWithCourse(db, assessmentId);
+  if (!row) return;
+  const a = { a: row.a, slug: row.course.slug };
   const max = a.a.maxScore !== null ? `/${a.a.maxScore}` : "";
   await notify(db, [userId], {
     kind: "assignment_graded",
@@ -119,11 +108,7 @@ export async function onSubmissionGraded(db: DbOrTx, userId: string, assessmentI
 }
 
 export async function onAssessmentPublished(db: DbOrTx, assessmentId: string) {
-  const [a] = await db
-    .select({ a: assessments, course: courses })
-    .from(assessments)
-    .innerJoin(courses, eq(courses.id, assessments.courseId))
-    .where(eq(assessments.id, assessmentId));
+  const a = await assessmentsRepository.findWithCourse(db, assessmentId);
   if (!a || a.course.status !== "published") return;
   const kindAr = { quiz: "كويز", exam: "امتحان", assignment: "واجب" }[a.a.kind];
   const kindEn = { quiz: "quiz", exam: "exam", assignment: "assignment" }[a.a.kind];
@@ -140,7 +125,7 @@ export async function onAssessmentPublished(db: DbOrTx, assessmentId: string) {
 
 export async function onLessonAdded(
   db: DbOrTx,
-  course: typeof courses.$inferSelect,
+  course: CourseRow,
   lesson: { slug: string; titleAr: string; titleEn: string },
 ) {
   if (course.status !== "published") return;
