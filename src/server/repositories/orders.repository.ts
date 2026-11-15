@@ -4,6 +4,7 @@ import type { Executor } from "./types";
 
 export type OrderRow = typeof orders.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
+export type NewOrder = typeof orders.$inferInsert;
 
 /** Orders (a purchase of a product, paid in full or in installments). */
 export const ordersRepository = {
@@ -14,5 +15,10 @@ export const ordersRepository = {
       .innerJoin(products, eq(products.id, orders.productId))
       .where(eq(orders.id, orderId));
     return row ?? null;
+  },
+
+  async insert(db: Executor, data: NewOrder) {
+    const [row] = await db.insert(orders).values(data).returning({ id: orders.id });
+    return row.id;
   },
 };
