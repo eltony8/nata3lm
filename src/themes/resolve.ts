@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
-import { getActiveThemeState, type ActiveThemeState } from "@/server/services/themes";
+import { getActiveThemeState, type ActiveThemeState } from "@/server/services/themes.service";
 import { DEFAULT_THEME, isThemeId, loadTheme } from "./registry";
 import { mergeOptions, overridesToCssVars } from "./options";
 
