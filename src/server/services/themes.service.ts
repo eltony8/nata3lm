@@ -1,20 +1,19 @@
-import { eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
-import { auditLog, settings } from "@/server/db/schema";
 import { assertCan, type Actor } from "@/server/permissions";
+import { auditRepository } from "@/server/repositories/audit.repository";
+import { settingsRepository } from "@/server/repositories/settings.repository";
 import { DEFAULT_THEME, isThemeId, themeIds, type ThemeId } from "@/themes/registry";
 import { themeOverridesSchema, type ThemeOverrides } from "@/themes/options";
+import type { ActiveThemeState, ThemeStudioDto } from "@/server/dto/themes.dto";
 
 /** Settings keys owned by this service. */
 export const ACTIVE_THEME_KEY = "theme.active";
 export const overridesKey = (id: ThemeId) => `theme.overrides.${id}`;
 
-export type ActiveThemeState = { id: ThemeId; overrides: ThemeOverrides | null };
+export type { ActiveThemeState, ThemeStudioDto } from "@/server/dto/themes.dto";
 
-async function readSetting(db: Db, key: string): Promise<unknown> {
-  const rows = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, key)).limit(1);
-  return rows[0]?.value ?? null;
-}
+const readSetting = async (db: Db, key: string): Promise<unknown> =>
+  (await settingsRepository.findValue(db, key)) ?? null;
 
 /**
  * Active theme + its overrides. Anything invalid in the DB (a removed theme, a bad override)
@@ -29,21 +28,15 @@ export async function getActiveThemeState(db: Db): Promise<ActiveThemeState> {
 
 async function writeSetting(db: Db, actor: Actor, key: string, value: unknown, action: string) {
   await db.transaction(async (tx) => {
-    const before = await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, key)).limit(1);
-    if (value === null) {
-      await tx.delete(settings).where(eq(settings.key, key));
-    } else {
-      await tx
-        .insert(settings)
-        .values({ key, value, updatedBy: actor.id })
-        .onConflictDoUpdate({ target: settings.key, set: { value, updatedBy: actor.id, updatedAt: new Date() } });
-    }
-    await tx.insert(auditLog).values({
+    const before = await settingsRepository.findValue(tx, key);
+    if (value === null) await settingsRepository.delete(tx, key);
+    else await settingsRepository.upsert(tx, key, value, actor.id);
+    await auditRepository.insert(tx, {
       actorId: actor.id,
       action,
       entity: "settings",
       entityId: key,
-      before: before[0]?.value ?? null,
+      before: before ?? null,
       after: value,
     });
   });
@@ -75,10 +68,10 @@ export async function resetThemeOverrides(db: Db, actor: Actor | null, id: strin
 }
 
 /** Theme Studio data (FR-121): the active theme and the saved overrides of every installed theme. */
-export async function getThemeStudioState(db: Db, actor: Actor | null) {
+export async function getThemeStudioState(db: Db, actor: Actor | null): Promise<ThemeStudioDto> {
   assertCan(actor, "theme.manage");
   const active = await getActiveThemeState(db);
-  const themes = [];
+  const themes: ThemeStudioDto["themes"] = [];
   for (const id of themeIds) {
     const parsed = themeOverridesSchema.safeParse(await readSetting(db, overridesKey(id)));
     themes.push({ id, active: id === active.id, overrides: parsed.success ? parsed.data : null });
