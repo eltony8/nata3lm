@@ -139,14 +139,15 @@ async function CourseEditorContent({
         )}
 
         {/* Tab Navigation */}
-        <div className="border-line flex border-b">
+        {/* Scrolls sideways on phones (5 tabs don't fit in 375 px). */}
+        <div className="border-line -mx-1 flex overflow-x-auto border-b px-1">
           {tabs.map((t) => {
             const active = tab === t.id;
             return (
               <Link
                 key={t.id}
                 href={t.href}
-                className={`relative inline-flex min-h-[44px] items-center px-5 text-sm font-bold no-underline transition-colors ${
+                className={`relative inline-flex min-h-[44px] shrink-0 items-center px-4 text-sm font-bold whitespace-nowrap no-underline transition-colors sm:px-5 ${
                   active ? "text-primary border-b-2 border-[var(--color-primary)]" : "text-muted hover:text-ink"
                 }`}
               >
