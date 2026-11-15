@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { db } from "@/server/db/client";
 import type { Actor, Role } from "@/server/permissions";
-import { getUserRoles } from "@/server/services/users";
+import { getUserRoles } from "@/server/services/users.service";
 import { auth } from "./auth";
 
 export type CurrentUser = Actor & {

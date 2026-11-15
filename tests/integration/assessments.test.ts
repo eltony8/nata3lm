@@ -16,7 +16,7 @@ import {
   startAttempt,
   submitAssignment,
   submitAttempt,
-} from "@/server/services/assessments";
+} from "@/server/services/assessments.service";
 import {
   addLesson,
   addUnit,
@@ -24,7 +24,7 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses";
+} from "@/server/services/courses.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "ita-";

@@ -1,0 +1,59 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/server/db/client";
+import type { CurrentUser } from "@/server/auth/session";
+import { getSignedReceiptUrl } from "@/server/services/receipts.service";
+import { listBatches } from "@/server/services/activation-codes.service";
+import { listMyOrders, listPaymentsForReview, quote } from "@/server/services/orders.service";
+import {
+  listProductsForAdmin,
+  listProductsForCourse,
+  loadProduct as loadProductService,
+} from "@/server/services/products.service";
+import { getAllSettings, getSetting } from "@/server/services/settings.service";
+import { CATALOG_TAG } from "./catalog.queries";
+
+/** Products shown on a public course page. Cached with the catalog (prices change through actions). */
+export async function loadCourseProducts(courseId: string) {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+  return listProductsForCourse(db(), courseId);
+}
+
+/** Checkout preview: authoritative server quote for a plan (request-time, never cached). */
+export async function loadQuote(productId: string, plan: "full" | "installments") {
+  return quote(db(), productId, plan);
+}
+
+export async function loadProduct(productId: string) {
+  return loadProductService(db(), productId);
+}
+
+export async function loadBankDetails() {
+  return getSetting(db(), "bank_details");
+}
+
+export async function loadMyOrders(user: CurrentUser) {
+  return listMyOrders(db(), user);
+}
+
+export async function loadPaymentsInbox(user: CurrentUser, status?: "pending_review" | "approved" | "rejected") {
+  return listPaymentsForReview(db(), user, status);
+}
+
+export async function loadReceiptUrl(user: CurrentUser, paymentId: string) {
+  return getSignedReceiptUrl(db(), user, paymentId);
+}
+
+export async function loadAdminProducts(user: CurrentUser) {
+  return listProductsForAdmin(db(), user);
+}
+
+export async function loadCodeBatches(user: CurrentUser) {
+  return listBatches(db(), user);
+}
+
+export async function loadSettings() {
+  return getAllSettings(db());
+}

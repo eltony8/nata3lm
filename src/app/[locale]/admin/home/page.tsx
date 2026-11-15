@@ -5,7 +5,7 @@ import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, isForbidden, PageTitle } from "@/components/admin-reports/ui";
 import { can } from "@/server/permissions";
-import { loadHomeSettingsForAdmin } from "@/server/loaders/admin-commerce";
+import { loadHomeSettingsForAdmin } from "@/server/controllers/admin-commerce.queries";
 import { HomeSettingsForm } from "@/components/admin-commerce/HomeSettingsForm";
 
 export const instant = false;

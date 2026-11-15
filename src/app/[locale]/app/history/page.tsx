@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadHistory } from "@/server/loaders/engagement";
+import { loadHistory } from "@/server/controllers/engagement.queries";
 import { LessonLinkList } from "@/components/engagement/LessonLinkList";
 import { ClearHistoryButton } from "@/components/engagement/ClearHistoryButton";
 import { formatDateTime } from "@/components/assessment/format";

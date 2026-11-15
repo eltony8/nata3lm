@@ -14,7 +14,7 @@ import {
   reorderUnits,
   updateLesson,
   updateUnit,
-} from "@/server/actions/catalog";
+} from "@/server/controllers/catalog.controller";
 
 export type EditorLesson = {
   id: string;

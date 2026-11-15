@@ -27,8 +27,8 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses";
-import { saveAssessment, saveQuestion } from "@/server/services/assessments";
+} from "@/server/services/courses.service";
+import { saveAssessment, saveQuestion } from "@/server/services/assessments.service";
 import {
   adminOverview,
   auditFacets,
@@ -40,8 +40,8 @@ import {
   studentsReport,
   teacherDashboard,
   videoReport,
-} from "@/server/services/reports";
-import { getThemeStudioState } from "@/server/services/themes";
+} from "@/server/services/reports.service";
+import { getThemeStudioState } from "@/server/services/themes.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itr-";

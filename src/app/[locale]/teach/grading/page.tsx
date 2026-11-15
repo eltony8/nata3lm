@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadGradingQueue } from "@/server/loaders/assessments";
+import { loadGradingQueue } from "@/server/controllers/assessments.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { GradeForm } from "@/components/assessment/GradeForm";
 import { SubmissionFileButton } from "@/components/assessment/StudentActions";

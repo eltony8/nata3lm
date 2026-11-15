@@ -1,8 +1,8 @@
 "use server";
 
 import { getCurrentUser } from "@/server/auth/session";
-import { loadAdminUsers } from "@/server/loaders/account";
-import { loadCourseEditor } from "@/server/loaders/catalog";
+import { loadAdminUsers } from "@/server/controllers/account.queries";
+import { loadCourseEditor } from "@/server/controllers/catalog.queries";
 
 export async function lookupUserByEmail(email: string) {
   const actor = await getCurrentUser();

@@ -4,7 +4,7 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
 import { can } from "@/server/permissions";
-import { loadPaymentsInbox, loadReceiptUrl } from "@/server/loaders/commerce";
+import { loadPaymentsInbox, loadReceiptUrl } from "@/server/controllers/commerce.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../../nav-helper";

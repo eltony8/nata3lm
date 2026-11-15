@@ -5,7 +5,7 @@ import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, isForbidden, PageTitle } from "@/components/admin-reports/ui";
 import { can } from "@/server/permissions";
-import { loadSiteSettingsForAdmin, loadVideoSecurity } from "@/server/loaders/admin-commerce";
+import { loadSiteSettingsForAdmin, loadVideoSecurity } from "@/server/controllers/admin-commerce.queries";
 import { SiteSettingsForm, VideoSecurityForm } from "@/components/admin-commerce/forms";
 
 export const instant = false;

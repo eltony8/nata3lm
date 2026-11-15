@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { deleteMyAccount } from "@/server/actions/account";
-import { adminDeleteAccount } from "@/server/actions/admin-users";
+import { deleteMyAccount } from "@/server/controllers/account.controller";
+import { adminDeleteAccount } from "@/server/controllers/admin-users.controller";
 
 const errorText = (code: string, ar: boolean) =>
   ({

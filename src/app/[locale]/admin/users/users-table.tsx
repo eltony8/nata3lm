@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { adminResetDevices, adminSetRole, adminSetStatus } from "@/server/actions/admin-users";
+import { adminResetDevices, adminSetRole, adminSetStatus } from "@/server/controllers/admin-users.controller";
 import { roles, type Role } from "@/server/permissions";
-import type { UserRow } from "@/server/services/users";
+import type { UserRow } from "@/server/services/users.service";
 
 export function UsersTable({
   users: initialUsers,

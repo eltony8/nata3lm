@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { markNotificationsRead } from "@/server/actions/engagement";
+import { markNotificationsRead } from "@/server/controllers/engagement.controller";
 
 export function MarkAllReadButton({ locale }: { locale: string }) {
   const router = useRouter();

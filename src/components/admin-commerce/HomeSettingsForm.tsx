@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveHomeSettingsAction } from "@/server/actions/admin-commerce";
+import { saveHomeSettingsAction } from "@/server/controllers/admin-commerce.controller";
 
 /** Admin: pick the home page subjects and their order. */
 

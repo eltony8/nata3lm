@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadMyDevices } from "@/server/loaders/account";
+import { loadMyDevices } from "@/server/controllers/account.queries";
 import { DevicesList } from "./devices-list";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/app/devices">): Promise<Metadata> {

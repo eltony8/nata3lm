@@ -10,7 +10,7 @@ import {
   overridesKey,
   resetThemeOverrides,
   saveThemeOverrides,
-} from "@/server/services/themes";
+} from "@/server/services/themes.service";
 import { DEFAULT_THEME } from "@/themes/registry";
 
 const db = createDb(process.env.DATABASE_URL!);

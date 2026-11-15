@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { decideReview } from "@/server/actions/catalog";
+import { decideReview } from "@/server/controllers/catalog.controller";
 
 export type QueueItem = {
   courseId: string;

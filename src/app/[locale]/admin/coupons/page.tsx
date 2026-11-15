@@ -4,7 +4,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, isForbidden, PageTitle, Table, sar } from "@/components/admin-reports/ui";
-import { loadCoupons } from "@/server/loaders/admin-commerce";
+import { loadCoupons } from "@/server/controllers/admin-commerce.queries";
 import { CouponForm, CouponToggle } from "@/components/admin-commerce/forms";
 import { formatDateTime } from "@/components/assessment/format";
 

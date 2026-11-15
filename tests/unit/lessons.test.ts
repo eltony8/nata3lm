@@ -3,7 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { lessonBodySchema, referencedFileIds } from "@/lib/lesson-body";
 import { parseVideoInput, publicEmbedUrl, videoSourceSchema } from "@/lib/video";
 import { bunnyToken, signedBunnyEmbedUrl } from "@/server/integrations/bunny";
-import { uploadPolicy, watermarkPdf } from "@/server/services/files";
+import { uploadPolicy, watermarkPdf } from "@/server/services/files.service";
 
 const uuid = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
 

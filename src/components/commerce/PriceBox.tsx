@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@/lib/money";
-import type { ProductWithItems } from "@/server/services/products";
+import type { ProductWithItems } from "@/server/services/products.service";
 
 type PriceBoxProps = {
   products: ProductWithItems[];

@@ -5,14 +5,14 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadManagedCourses } from "@/server/loaders/catalog";
+import { loadManagedCourses } from "@/server/controllers/catalog.queries";
 import { can } from "@/server/permissions";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../nav-helper";
 import { TeacherSummary } from "@/components/admin-reports/TeacherSummary";
 import { DashboardCharts } from "@/components/admin-reports/DashboardCharts";
-import { loadTeacherCharts } from "@/server/loaders/admin";
+import { loadTeacherCharts } from "@/server/controllers/admin.queries";
 
 export const instant = false;
 

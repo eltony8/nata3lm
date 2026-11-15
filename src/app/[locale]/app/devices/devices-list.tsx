@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatUserAgent } from "@/lib/user-agent";
-import { signOutDevice } from "@/server/actions/account";
+import { signOutDevice } from "@/server/controllers/account.controller";
 
 type DeviceItem = {
   id: string;

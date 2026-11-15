@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { can, roles } from "@/server/permissions";
-import { courseInputSchema } from "@/server/services/courses";
+import { courseInputSchema } from "@/server/services/courses.service";
 
 const id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
 const base = { slug: "data-structures", titleAr: "تراكيب", titleEn: "DS" };

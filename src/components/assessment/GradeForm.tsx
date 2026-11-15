@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { gradeSubmissionAction } from "@/server/actions/assessments";
+import { gradeSubmissionAction } from "@/server/controllers/assessments.controller";
 import { assessmentText, errorText } from "./text";
 
 /** Score (≤ max) + feedback for one submission; the student is notified by the server. */

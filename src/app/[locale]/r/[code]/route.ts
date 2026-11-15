@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/server/db/client";
-import { findMarketerCode } from "@/server/services/discounts";
-import { REF_COOKIE, REF_COOKIE_MAX_AGE } from "@/server/services/referral-cookie";
+import { findMarketerCode } from "@/server/services/discounts.service";
+import { REF_COOKIE, REF_COOKIE_MAX_AGE } from "@/server/services/referral-cookie.service";
 import { referralCodes } from "@/server/db/schema";
 import { eq } from "drizzle-orm";
 

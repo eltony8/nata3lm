@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadAdminUsers } from "@/server/loaders/account";
+import { loadAdminUsers } from "@/server/controllers/account.queries";
 import { canEnterAdmin } from "@/server/permissions";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";

@@ -3,13 +3,13 @@ import { eq, inArray, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, branches, courses, tracks, universities, userRoles, users } from "@/server/db/schema";
 import { ForbiddenError, type Actor } from "@/server/permissions";
-import { upsertBranch, upsertUniversity } from "@/server/services/catalog-admin";
+import { upsertBranch, upsertUniversity } from "@/server/services/catalog-admin.service";
 import {
   getPublicCourse,
   getTrackCatalog,
   getUniversityCatalog,
   searchPublicCourses,
-} from "@/server/services/catalog-public";
+} from "@/server/services/catalog-public.service";
 import {
   addLesson,
   addUnit,
@@ -26,7 +26,7 @@ import {
   setCourseStatus,
   submitForReview,
   updateCourse,
-} from "@/server/services/courses";
+} from "@/server/services/courses.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const PREFIX = "itc-";

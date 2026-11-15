@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
 import { can, canEnterAdmin } from "@/server/permissions";
-import { loadAdminOverview, loadPlatformCharts } from "@/server/loaders/admin";
+import { loadAdminOverview, loadPlatformCharts } from "@/server/controllers/admin.queries";
 import { DashboardCharts } from "@/components/admin-reports/DashboardCharts";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { Card, Forbidden, num, PageTitle, sar, Stat, StatGrid } from "@/components/admin-reports/ui";

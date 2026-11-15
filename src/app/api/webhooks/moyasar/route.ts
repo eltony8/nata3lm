@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { db } from "@/server/db/client";
-import { handleMoyasarWebhook } from "@/server/services/gateway";
+import { handleMoyasarWebhook } from "@/server/services/gateway.service";
 
 /** Moyasar webhook endpoint. Request-time only; the body is verified by its secret token. */
 export async function POST(request: Request) {

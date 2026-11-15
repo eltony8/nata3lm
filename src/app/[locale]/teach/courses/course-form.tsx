@@ -4,8 +4,8 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { createCourse, updateCourse } from "@/server/actions/catalog";
-import type { ReferenceData } from "@/server/services/profiles";
+import { createCourse, updateCourse } from "@/server/controllers/catalog.controller";
+import type { ReferenceData } from "@/server/services/profiles.service";
 
 const PRESET_COLORS = ["#4338CA", "#0E7490", "#B45309", "#047857", "#B91C1C", "#6D28D9"];
 

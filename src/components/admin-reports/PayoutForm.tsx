@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { recordPayoutAction } from "@/server/actions/commerce";
+import { recordPayoutAction } from "@/server/controllers/commerce.controller";
 
 /** Records money sent to a teacher/marketer (super admin). Amount in SAR, stored as halalas. */
 export function PayoutForm({ locale, userId, owed }: { locale: Locale; userId: string; owed: number }) {

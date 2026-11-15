@@ -5,8 +5,8 @@ import { createDb } from "@/server/db/client";
 import { auditLog, courses, enrollments, files, lessons, units, userRoles, users } from "@/server/db/schema";
 import { ForbiddenError, type Actor } from "@/server/permissions";
 import { ensureBucket, headObject } from "@/server/integrations/storage";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses";
-import { confirmUpload, createUpload, UploadRejectedError } from "@/server/services/files";
+import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
+import { confirmUpload, createUpload, UploadRejectedError } from "@/server/services/files.service";
 import {
   addAttachment,
   decideRevision,
@@ -14,7 +14,7 @@ import {
   getLessonForEditor,
   getLessonForPlayer,
   saveLessonContent,
-} from "@/server/services/lessons";
+} from "@/server/services/lessons.service";
 import { tracks } from "@/server/db/schema";
 
 const db = createDb(process.env.DATABASE_URL!);

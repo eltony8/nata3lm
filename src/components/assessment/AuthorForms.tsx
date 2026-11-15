@@ -3,7 +3,7 @@
 import { createContext, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { deleteQuestionAction, saveAssessmentAction, saveQuestionAction } from "@/server/actions/assessments";
+import { deleteQuestionAction, saveAssessmentAction, saveQuestionAction } from "@/server/controllers/assessments.controller";
 import { assessmentText, errorText } from "./text";
 
 const input =

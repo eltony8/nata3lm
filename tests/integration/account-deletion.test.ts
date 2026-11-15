@@ -16,9 +16,9 @@ import {
   users,
 } from "@/server/db/schema";
 import { ForbiddenError, type Actor } from "@/server/permissions";
-import { createCourse } from "@/server/services/courses";
-import { DELETED_NAME, deleteAccount, deletedEmail } from "@/server/services/account-deletion";
-import { notify } from "@/server/services/notifications";
+import { createCourse } from "@/server/services/courses.service";
+import { DELETED_NAME, deleteAccount, deletedEmail } from "@/server/services/account-deletion.service";
+import { notify } from "@/server/services/notifications.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itd-";

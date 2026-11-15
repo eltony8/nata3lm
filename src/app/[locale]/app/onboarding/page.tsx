@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadOnboarding } from "@/server/loaders/account";
+import { loadOnboarding } from "@/server/controllers/account.queries";
 import { OnboardingForm } from "./onboarding-form";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/app/onboarding">): Promise<Metadata> {

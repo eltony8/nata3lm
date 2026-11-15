@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteLinks } from "@/lib/site-links";
-import { loadUniversities } from "@/server/loaders/catalog";
+import { loadUniversities } from "@/server/controllers/catalog.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 

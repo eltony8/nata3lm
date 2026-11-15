@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
 import { can } from "@/server/permissions";
-import { loadLeaderboard, loadLoyaltySettings } from "@/server/loaders/loyalty";
+import { loadLeaderboard, loadLoyaltySettings } from "@/server/controllers/loyalty.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { AdjustPointsForm, LoyaltySettingsForm } from "@/components/loyalty/LoyaltyAdmin";
 import { Card, Forbidden, PageTitle, Table } from "@/components/admin-reports/ui";

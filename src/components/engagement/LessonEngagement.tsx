@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { getCurrentUser } from "@/server/auth/session";
-import { loadCourseProgress, loadIsFavorite, loadLessonQuestions } from "@/server/loaders/engagement";
+import { loadCourseProgress, loadIsFavorite, loadLessonQuestions } from "@/server/controllers/engagement.queries";
 import { formatDateTime } from "@/components/assessment/format";
 import { LessonProgressBar } from "./LessonProgressBar";
 import { HideButton, QaForm } from "./QaForms";

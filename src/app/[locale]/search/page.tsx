@@ -5,7 +5,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteLinks } from "@/lib/site-links";
-import { loadSearch } from "@/server/loaders/catalog";
+import { loadSearch } from "@/server/controllers/catalog.queries";
 import type { ThemeOptions } from "@/themes/options";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";

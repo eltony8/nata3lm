@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { lessonBodySchema, type Block, type LessonBody } from "@/lib/lesson-body";
 import { publicEmbedUrl, type VideoSource } from "@/lib/video";
-import { saveLessonContent } from "@/server/actions/lessons";
+import { saveLessonContent } from "@/server/controllers/lessons.controller";
 import { BlockRenderer } from "@/components/lesson/BlockRenderer";
 import { VideoEditor } from "./VideoEditor";
 import { AttachmentsEditor, type AttachmentItem } from "./AttachmentsEditor";

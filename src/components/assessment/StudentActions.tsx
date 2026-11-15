@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { startAttemptAction, submitAssignmentAction, submissionFileUrlAction } from "@/server/actions/assessments";
-import { finishUpload, startUpload } from "@/server/actions/lessons";
+import { startAttemptAction, submitAssignmentAction, submissionFileUrlAction } from "@/server/controllers/assessments.controller";
+import { finishUpload, startUpload } from "@/server/controllers/lessons.controller";
 import { assessmentText, errorText } from "./text";
 
 const btn =

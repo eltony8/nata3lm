@@ -14,7 +14,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { ForbiddenError, type Actor } from "@/server/permissions";
-import { creditBalance } from "@/server/services/ledger";
+import { creditBalance } from "@/server/services/ledger.service";
 import {
   adjustPoints,
   award,
@@ -23,9 +23,9 @@ import {
   LoyaltyError,
   redeemPoints,
   tierFor,
-} from "@/server/services/loyalty";
-import { recordProgress } from "@/server/services/engagement";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses";
+} from "@/server/services/loyalty.service";
+import { recordProgress } from "@/server/services/engagement.service";
+import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itl-";

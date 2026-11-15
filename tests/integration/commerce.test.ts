@@ -17,9 +17,9 @@ import {
   users,
 } from "@/server/db/schema";
 import { ForbiddenError, type Actor } from "@/server/permissions";
-import { generateBatch, redeemCode } from "@/server/services/activation-codes";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses";
-import { hasActiveEnrollment } from "@/server/services/lessons";
+import { generateBatch, redeemCode } from "@/server/services/activation-codes.service";
+import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
+import { hasActiveEnrollment } from "@/server/services/lessons.service";
 import {
   approvePayment,
   createOrder,
@@ -28,9 +28,9 @@ import {
   quote,
   rejectPayment,
   submitBankTransfer,
-} from "@/server/services/orders";
-import { saveProduct } from "@/server/services/products";
-import { getSetting, setSetting } from "@/server/services/settings";
+} from "@/server/services/orders.service";
+import { saveProduct } from "@/server/services/products.service";
+import { getSetting, setSetting } from "@/server/services/settings.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itm-";

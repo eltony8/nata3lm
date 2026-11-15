@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { saveBranch, saveTrack, saveUniversity } from "@/server/actions/catalog";
+import { saveBranch, saveTrack, saveUniversity } from "@/server/controllers/catalog.controller";
 
 export type AdminBranch = {
   id: string;

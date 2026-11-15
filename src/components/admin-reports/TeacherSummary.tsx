@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { CurrentUser } from "@/server/auth/session";
-import { loadTeacherDashboard } from "@/server/loaders/admin";
+import { loadTeacherDashboard } from "@/server/controllers/admin.queries";
 import { num, sar, Stat, StatGrid } from "./ui";
 
 /**

@@ -21,7 +21,7 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses";
+} from "@/server/services/courses.service";
 import {
   getCourseProgress,
   listFavorites,
@@ -30,7 +30,7 @@ import {
   pickContinueLesson,
   recordProgress,
   setFavorite,
-} from "@/server/services/engagement";
+} from "@/server/services/engagement.service";
 import {
   broadcast,
   deliverPending,
@@ -40,9 +40,9 @@ import {
   savePushSubscription,
   setPreferences,
   unreadCount,
-} from "@/server/services/notifications";
-import { answerQuestion, askQuestion, listLessonQuestions, listQaInbox, setQaHidden } from "@/server/services/qa";
-import { saveAssessment } from "@/server/services/assessments";
+} from "@/server/services/notifications.service";
+import { answerQuestion, askQuestion, listLessonQuestions, listQaInbox, setQaHidden } from "@/server/services/qa.service";
+import { saveAssessment } from "@/server/services/assessments.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "ite-";

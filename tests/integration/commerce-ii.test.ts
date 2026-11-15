@@ -28,21 +28,21 @@ import {
   decideReview,
   setCourseStaff,
   submitForReview,
-} from "@/server/services/courses";
+} from "@/server/services/courses.service";
 import {
   DiscountError,
   getOrCreateReferralCode,
   recordAttribution,
   saveCoupon,
   saveMarketerCode,
-} from "@/server/services/discounts";
-import { handleMoyasarWebhook } from "@/server/services/gateway";
-import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job";
-import { creditBalance, earningsBalance, recordPayout } from "@/server/services/ledger";
-import { hasActiveEnrollment } from "@/server/services/lessons";
-import { approvePayment, createOrder, submitBankTransfer } from "@/server/services/orders";
-import { saveProduct } from "@/server/services/products";
-import { decideRefund, refundEligibility, requestRefund } from "@/server/services/refunds";
+} from "@/server/services/discounts.service";
+import { handleMoyasarWebhook } from "@/server/services/gateway.service";
+import { expireEnrollments, runInstallmentsJob } from "@/server/services/installments-job.service";
+import { creditBalance, earningsBalance, recordPayout } from "@/server/services/ledger.service";
+import { hasActiveEnrollment } from "@/server/services/lessons.service";
+import { approvePayment, createOrder, submitBankTransfer } from "@/server/services/orders.service";
+import { saveProduct } from "@/server/services/products.service";
+import { decideRefund, refundEligibility, requestRefund } from "@/server/services/refunds.service";
 import { files } from "@/server/db/schema";
 
 const db = createDb(process.env.DATABASE_URL!);

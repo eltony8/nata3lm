@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@/lib/money";
-import { approvePaymentAction, rejectPaymentAction } from "@/server/actions/commerce";
+import { approvePaymentAction, rejectPaymentAction } from "@/server/controllers/commerce.controller";
 
 export type AdminPaymentItem = {
   id: string;

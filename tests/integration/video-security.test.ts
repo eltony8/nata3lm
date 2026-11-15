@@ -3,8 +3,8 @@ import { eq, inArray, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, courses, enrollments, lessons, settings, tracks, userRoles, users } from "@/server/db/schema";
 import type { Actor } from "@/server/permissions";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses";
-import { getLessonForPlayer } from "@/server/services/lessons";
+import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
+import { getLessonForPlayer } from "@/server/services/lessons.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "itv-";

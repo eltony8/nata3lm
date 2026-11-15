@@ -9,8 +9,8 @@ import { db, type Db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
 import { sendEmail } from "@/server/integrations/email";
 import { deviceLimitApplies } from "@/server/permissions";
-import { assignInitialRoles, countActiveSessions, getUserRoles } from "@/server/services/users";
-import { getSetting } from "@/server/services/settings";
+import { assignInitialRoles, countActiveSessions, getUserRoles } from "@/server/services/users.service";
+import { getSetting } from "@/server/services/settings.service";
 
 const requireVerification = process.env.AUTH_REQUIRE_EMAIL_VERIFICATION !== "false";
 import { authEmail } from "./emails";

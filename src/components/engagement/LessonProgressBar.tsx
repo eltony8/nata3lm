@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveProgress, setFavorite } from "@/server/actions/engagement";
+import { saveProgress, setFavorite } from "@/server/controllers/engagement.controller";
 
 /**
  * Lesson progress (FR-090) and favorite (FR-091) for a signed-in viewer. Records the visit on open

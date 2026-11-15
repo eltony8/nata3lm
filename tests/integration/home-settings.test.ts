@@ -3,10 +3,10 @@ import { eq, inArray, like } from "drizzle-orm";
 import { createDb } from "@/server/db/client";
 import { auditLog, courses, settings, tracks, userRoles, users } from "@/server/db/schema";
 import type { Actor } from "@/server/permissions";
-import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses";
-import { listHomeCourses } from "@/server/services/catalog-public";
-import { lastMonths, platformCharts, teacherCharts } from "@/server/services/reports";
-import { getSetting, setSetting } from "@/server/services/settings";
+import { addLesson, addUnit, createCourse, decideReview, submitForReview } from "@/server/services/courses.service";
+import { listHomeCourses } from "@/server/services/catalog-public.service";
+import { lastMonths, platformCharts, teacherCharts } from "@/server/services/reports.service";
+import { getSetting, setSetting } from "@/server/services/settings.service";
 
 const db = createDb(process.env.DATABASE_URL!);
 const P = "ith-";

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadCourseProgressReport, loadVideoReport } from "@/server/loaders/admin";
+import { loadCourseProgressReport, loadVideoReport } from "@/server/controllers/admin.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
 import { ProgressReport, VideoReport } from "@/components/admin-reports/LearningReports";
 import { Forbidden, isForbidden, PageTitle } from "@/components/admin-reports/ui";

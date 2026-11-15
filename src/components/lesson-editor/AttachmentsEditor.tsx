@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { startUpload, finishUpload, addAttachment, removeAttachment } from "@/server/actions/lessons";
+import { startUpload, finishUpload, addAttachment, removeAttachment } from "@/server/controllers/lessons.controller";
 
 export type AttachmentItem = {
   id: string;

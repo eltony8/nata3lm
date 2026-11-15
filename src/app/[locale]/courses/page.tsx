@@ -5,7 +5,7 @@ import { Suspense, type ComponentType } from "react";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteLinks } from "@/lib/site-links";
-import { loadPublicCourses } from "@/server/loaders/catalog";
+import { loadPublicCourses } from "@/server/controllers/catalog.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import type { CourseCardProps, SlotBase } from "@/themes/contracts";

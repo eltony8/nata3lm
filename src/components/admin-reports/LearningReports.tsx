@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { courseProgressReport, videoReport } from "@/server/services/reports";
+import type { courseProgressReport, videoReport } from "@/server/services/reports.service";
 import { CsvButton } from "./CsvButton";
 import { Card, num, pct, Stat, StatGrid, Table } from "./ui";
 

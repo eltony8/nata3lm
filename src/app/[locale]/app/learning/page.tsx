@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/server/auth/session";
-import { loadMyLearning } from "@/server/loaders/engagement";
+import { loadMyLearning } from "@/server/controllers/engagement.queries";
 
 export const instant = false;
 
