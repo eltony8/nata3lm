@@ -16,9 +16,12 @@ type DbOrTx = Executor;
 
 export const balanceOf = (db: DbOrTx, userId: string, kinds?: LedgerKind[]) => repo.sum(db, userId, kinds);
 
+/** Ledger kinds that make up a student's wallet (credit) balance. */
+export const CREDIT_KINDS = ["referral_credit", "credit_spent", "loyalty_credit", "wallet_topup"] as const;
+
 /** Student platform credit (RULE-010): referral credit minus what was spent, plus refunds of spent credit. */
 export async function creditBalance(db: DbOrTx, userId: string) {
-  return balanceOf(db, userId, ["referral_credit", "credit_spent", "loyalty_credit"]);
+  return balanceOf(db, userId, [...CREDIT_KINDS]);
 }
 
 /** Earnings balance for teachers/marketers: everything except student credit. */

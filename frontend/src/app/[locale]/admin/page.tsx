@@ -45,6 +45,7 @@ async function Content({ locale }: { locale: Locale }) {
       icon: "💰",
       links: [
         { href: a("/payments"), ar: "مراجعة المدفوعات", en: "Payments to review", show: can(user, "commerce.manage") },
+        { href: a("/topups"), ar: "شحن المحافظ", en: "Wallet top-ups", show: can(user, "commerce.manage") },
         {
           href: a("/products"),
           ar: "المنتجات والأسعار",

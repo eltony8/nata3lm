@@ -40,6 +40,11 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
       label: locale === "ar" ? "التصحيح" : "Grading",
       current: currentPath.startsWith(`/${locale}/teach/grading`),
     });
+    nav.push({
+      href: `/${locale}/teach/packages`,
+      label: locale === "ar" ? "باكدجات موادي" : "My packages",
+      current: currentPath.startsWith(`/${locale}/teach/packages`),
+    });
     // T-013: questions waiting for an answer.
     nav.push({
       href: `/${locale}/teach/questions`,
@@ -53,6 +58,11 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
       href: `/${locale}/app/payments`,
       label: dict.payments.title,
       current: currentPath === `/${locale}/app/payments`,
+    },
+    {
+      href: `/${locale}/app/wallet`,
+      label: locale === "ar" ? "محفظتي" : "My wallet",
+      current: currentPath === `/${locale}/app/wallet`,
     },
     {
       href: `/${locale}/app/redeem`,

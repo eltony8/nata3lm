@@ -15,7 +15,9 @@ export class CommerceError extends Error {
       | "code_expired"
       | "rate_limited"
       | "term_missing"
-      | "invalid_items",
+      | "invalid_items"
+      | "amount_invalid"
+      | "topup_closed",
   ) {
     super(code);
     this.name = "CommerceError";

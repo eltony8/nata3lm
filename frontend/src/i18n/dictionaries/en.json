@@ -414,7 +414,9 @@
       "code_expired": "This activation code has expired.",
       "rate_limited": "Too many attempts. Please try again later.",
       "term_missing": "The selected course lacks a term end date.",
-      "invalid_items": "Invalid product items."
+      "invalid_items": "Invalid product items.",
+      "amount_invalid": "The amount is outside the allowed wallet top-up range.",
+      "topup_closed": "This top-up request was already closed."
     },
     "upload": {
       "type": "Unsupported file type. Please upload a PNG, JPG, WebP or PDF.",

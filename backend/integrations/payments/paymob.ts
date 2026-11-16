@@ -147,9 +147,21 @@ export function verifyPaymobHmac(
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Our reference sent as `special_reference`, read back from the callback. */
-export function paymobReference(obj: PaymobCallback["obj"]) {
+/**
+ * Our reference sent as `special_reference`, read back from the callback: an installment due
+ * ("<order>:<due>[:<ts>]") or a wallet top-up ("topup:<id>").
+ */
+export type PaymobRef = { kind: "due"; orderId: string; dueId: string } | { kind: "topup"; topupId: string };
+
+export function paymobReference(obj: PaymobCallback["obj"]): PaymobRef | null {
   const ref = obj.order.merchant_order_id ?? obj.special_reference ?? "";
-  const m = /^([0-9a-f-]{36}):([0-9a-f-]{36})(?::\d+)?$/.exec(ref);
-  return m ? { orderId: m[1], dueId: m[2] } : null;
+  const topup = /^topup:([0-9a-f-]{36})$/.exec(ref);
+  if (topup) return { kind: "topup", topupId: topup[1] };
+  const due = /^([0-9a-f-]{36}):([0-9a-f-]{36})(?::\d+)?$/.exec(ref);
+  return due ? { kind: "due", orderId: due[1], dueId: due[2] } : null;
+}
+
+/** The site's public address (callbacks and return pages). */
+export function appBaseUrl() {
+  return (process.env.BETTER_AUTH_URL ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 }

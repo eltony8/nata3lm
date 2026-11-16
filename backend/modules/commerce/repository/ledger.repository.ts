@@ -53,6 +53,16 @@ export const ledgerRepository = {
     return db.select().from(ledgerEntries).where(eq(ledgerEntries.orderId, orderId));
   },
 
+  /** The student's wallet history: credit kinds only, newest first. */
+  creditEntriesOf(db: Executor, userId: string, kinds: LedgerKind[], limit: number) {
+    return db
+      .select()
+      .from(ledgerEntries)
+      .where(and(eq(ledgerEntries.beneficiaryId, userId), inArray(ledgerEntries.kind, kinds)))
+      .orderBy(desc(ledgerEntries.createdAt))
+      .limit(limit);
+  },
+
   entriesOf(db: Executor, userId: string, limit: number) {
     return db
       .select()

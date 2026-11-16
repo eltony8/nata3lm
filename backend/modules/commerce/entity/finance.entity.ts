@@ -88,6 +88,8 @@ export const ledgerKinds = [
   "adjustment",
   /** Loyalty points converted to platform credit (counts in the student's credit balance). */
   "loyalty_credit",
+  /** Money the student added to their wallet (bank transfer, card, or the admin). Counts in the credit balance. */
+  "wallet_topup",
 ] as const;
 
 /** Money owed to people. Append-only (INV-3): corrections are new rows, never updates. Balance = sum. */

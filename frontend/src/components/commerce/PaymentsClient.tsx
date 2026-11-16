@@ -447,22 +447,26 @@ export function PaymentsClient({ locale, dict, orders, bankDetails, paymobEnable
                             : "You have an installment to pay now by bank transfer."}
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {paymobEnabled && (
+                        {
                           <button
                             type="button"
                             onClick={() => payByCard(order.id)}
-                            disabled={cardOrderId === order.id}
+                            disabled={!paymobEnabled || cardOrderId === order.id}
                             className="border-primary text-primary flex min-h-[40px] items-center justify-center rounded-[var(--radius-control)] border px-4 py-2 text-sm font-bold disabled:opacity-50"
                           >
                             {cardOrderId === order.id
                               ? locale === "ar"
                                 ? "بنجهّز صفحة الدفع..."
                                 : "Preparing..."
-                              : locale === "ar"
-                                ? "ادفع بالبطاقة"
-                                : "Pay by card"}
+                              : !paymobEnabled
+                                ? locale === "ar"
+                                  ? "البطاقة قريبًا"
+                                  : "Card: soon"
+                                : locale === "ar"
+                                  ? "ادفع بالبطاقة"
+                                  : "Pay by card"}
                           </button>
-                        )}
+                        }
                         <button
                           type="button"
                           onClick={() => {

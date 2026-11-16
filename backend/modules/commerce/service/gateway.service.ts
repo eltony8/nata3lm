@@ -1,6 +1,7 @@
 import type { Db } from "@/server/db/client";
 import { ForbiddenError, type Actor } from "@/server/common/permissions";
 import {
+  appBaseUrl,
   createPaymobCheckout,
   paymobCallbackSchema,
   paymobEnabled,
@@ -9,6 +10,7 @@ import {
 } from "@/server/integrations/payments/paymob";
 import { ordersRepository } from "@/server/modules/commerce/repository/orders.repository";
 import { usersRepository } from "@/server/modules/users/repository/users.repository";
+import { confirmPaymobTopup } from "@/server/modules/commerce/service/wallet.service";
 import { CommerceError } from "@/server/modules/commerce/service/commerce-errors.service";
 import { auditRepository } from "@/server/common/audit.repository";
 import { paymentsRepository as repo } from "@/server/modules/commerce/repository/payments.repository";
@@ -64,10 +66,6 @@ export async function handleMoyasarWebhook(db: Db, body: unknown): Promise<Webho
 
 /* ───────────── Paymob (owner request 2026-11-16) ───────────── */
 
-function siteUrl() {
-  return (process.env.BETTER_AUTH_URL ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-}
-
 /**
  * Starts a Paymob card payment for the order's next unpaid installment (or the full amount) and
  * returns the hosted checkout URL. Nothing is approved here: only the verified webhook approves.
@@ -97,8 +95,8 @@ export async function startPaymobPayment(
     reference: `${orderId}:${due.id}:${Date.now()}`,
     itemName: locale === "ar" ? row.product.titleAr : row.product.titleEn,
     customer: { firstName: firstName ?? "", lastName: rest.join(" "), email: user?.email ?? "" },
-    notificationUrl: `${siteUrl()}/api/webhooks/paymob`,
-    redirectionUrl: `${siteUrl()}/${locale}/app/payments?paid=paymob`,
+    notificationUrl: `${appBaseUrl()}/api/webhooks/paymob`,
+    redirectionUrl: `${appBaseUrl()}/${locale}/app/payments?paid=paymob`,
   });
   await auditRepository.insert(db, {
     actorId: actor.id,
@@ -127,6 +125,12 @@ export async function handlePaymobWebhook(db: Db, body: unknown, hmac: string | 
   const ref = paymobReference(obj);
   if (!ref) return { status: 200, body: "ignored" };
   const providerRef = `paymob:${obj.id}`;
+
+  if (ref.kind === "topup")
+    return db.transaction(async (tx) => {
+      const outcome = await confirmPaymobTopup(tx, ref.topupId, obj.amount_cents, obj.currency, providerRef);
+      return { status: 200, body: outcome } as const;
+    });
 
   return db.transaction(async (tx) => {
     if (await repo.findByProviderRef(tx, providerRef)) return { status: 200, body: "duplicate" } as const;

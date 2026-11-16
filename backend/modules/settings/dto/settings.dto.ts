@@ -75,6 +75,14 @@ const home = z.object({
   limit: z.number().int().min(3).max(12),
 });
 
+/** Wallet top-ups (halalas): the smallest and largest single top-up a student can request. */
+const wallet = z
+  .object({
+    minTopup: z.number().int().min(100).max(10_000_000),
+    maxTopup: z.number().int().min(100).max(10_000_000),
+  })
+  .refine((w) => w.minTopup <= w.maxTopup, "min above max");
+
 export const settingSchemas = {
   installment_grace_days: z.number().int().min(0).max(30),
   term_grace_days: z.number().int().min(0).max(90),
@@ -89,6 +97,7 @@ export const settingSchemas = {
   site,
   video_security: videoSecurity,
   home,
+  wallet,
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;
@@ -131,4 +140,5 @@ export const settingDefaults: { [K in SettingKey]: SettingValue<K> } = {
   },
   video_security: { watermark: true, watermarkOpacity: 22, paidRequiresProtected: false },
   home: { mode: "auto", featuredIds: [], limit: 6 },
+  wallet: { minTopup: 1_000, maxTopup: 500_000 },
 };

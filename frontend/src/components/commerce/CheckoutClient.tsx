@@ -15,6 +15,7 @@ import {
   payWithPaymob,
 } from "@/server/modules/commerce/controller/commerce.controller";
 import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
+import { redeemPointsAction } from "@/server/modules/loyalty/controller/loyalty.controller";
 
 type CheckoutClientProps = {
   locale: Locale;
@@ -29,6 +30,9 @@ type CheckoutClientProps = {
   };
   /** Paymob is configured: offer card payment as a second method. */
   paymobEnabled?: boolean;
+  /** The student's wallet balance (halalas) and loyalty points, for paying with them. */
+  walletBalance?: number;
+  points?: { enabled: boolean; balance: number; minRedeem: number; pointsPerSar: number };
 };
 
 export function CheckoutClient({
@@ -38,6 +42,8 @@ export function CheckoutClient({
   initialQuote,
   bankDetails,
   paymobEnabled = false,
+  walletBalance = 0,
+  points,
 }: CheckoutClientProps) {
   const router = useRouter();
   const ar = locale === "ar";
@@ -57,6 +63,10 @@ export function CheckoutClient({
   const [isSuccess, setIsSuccess] = useState(false);
   const [method, setMethod] = useState<"bank" | "paymob">("bank");
   const [copiedIban, setCopiedIban] = useState(false);
+  const [useCredit, setUseCredit] = useState(false);
+  const [wallet, setWallet] = useState(walletBalance);
+  const [pts, setPts] = useState(points?.balance ?? 0);
+  const [redeeming, setRedeeming] = useState(false);
 
   const productTitle = locale === "ar" ? product.titleAr : product.titleEn;
   const bankName = locale === "ar" ? bankDetails.bankNameAr : bankDetails.bankNameEn;
@@ -68,6 +78,7 @@ export function CheckoutClient({
     try {
       const res = await previewCheckout(product.id, newPlan, {
         couponCode: couponCode.trim() || undefined,
+        useCredit,
       });
       if (res.ok && res.data) {
         setQuote(res.data);
@@ -85,6 +96,7 @@ export function CheckoutClient({
     try {
       const res = await previewCheckout(product.id, plan, {
         couponCode: couponCode.trim(),
+        useCredit,
       });
       if (res.ok && res.data) {
         setQuote(res.data);
@@ -98,6 +110,43 @@ export function CheckoutClient({
       setCouponError(locale === "ar" ? "تعذر تطبيق الكوبون" : "Failed to apply coupon");
     } finally {
       setApplyingCoupon(false);
+    }
+  }
+
+  async function refreshQuote(nextUseCredit: boolean) {
+    try {
+      const res = await previewCheckout(product.id, plan, {
+        couponCode: couponCode.trim() || undefined,
+        useCredit: nextUseCredit,
+      });
+      if (res.ok && res.data) setQuote(res.data);
+    } catch {
+      // keep the current numbers
+    }
+  }
+
+  async function toggleCredit(on: boolean) {
+    setUseCredit(on);
+    await refreshQuote(on);
+  }
+
+  // Turn loyalty points into wallet balance (the admin sets the minimum), then spend it here.
+  async function redeemAllPoints() {
+    if (!points) return;
+    setRedeeming(true);
+    setErrorMessage(null);
+    try {
+      const res = await redeemPointsAction(pts);
+      if (!res.ok) {
+        setErrorMessage(ar ? "مقدرناش نحوّل النقاط دلوقتي." : "Could not convert the points right now.");
+        return;
+      }
+      setWallet((w) => w + res.data.creditHalalas);
+      setPts(res.data.balance);
+      setUseCredit(true);
+      await refreshQuote(true);
+    } finally {
+      setRedeeming(false);
     }
   }
 
@@ -155,7 +204,7 @@ export function CheckoutClient({
 
     try {
       // 1. Create the order (the server prices it again; the browser's numbers are never trusted).
-      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined });
+      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined, useCredit });
       if (!orderRes.ok) {
         setErrorMessage(commerceError(orderRes.error));
         return;
@@ -208,7 +257,7 @@ export function CheckoutClient({
     setSubmitting(true);
     setErrorMessage(null);
     try {
-      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined });
+      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined, useCredit });
       if (!orderRes.ok) {
         const key = orderRes.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
         setErrorMessage(dict.errors.commerce[key] || dict.errors.server);
@@ -369,6 +418,54 @@ export function CheckoutClient({
                 )}
               </div>
 
+              {/* Wallet and points */}
+              {(wallet > 0 || (points?.enabled ?? false)) && (
+                <div className="border-line bg-surface space-y-4 rounded-[var(--radius-card)] border p-6">
+                  {wallet > 0 && (
+                    <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={useCredit}
+                        onChange={(e) => void toggleCredit(e.target.checked)}
+                        className="size-5"
+                      />
+                      <span className="text-sm">
+                        <span className="text-ink block font-bold">
+                          {ar ? "ادفع من رصيد محفظتي" : "Pay from my wallet"}
+                        </span>
+                        <span className="text-muted block text-xs">
+                          {ar ? "الرصيد المتاح: " : "Available: "}
+                          {formatSar(wallet, locale)}
+                        </span>
+                      </span>
+                    </label>
+                  )}
+                  {points?.enabled && (
+                    <div className="bg-surface-2 rounded-[var(--radius-control)] p-3 text-sm">
+                      <p className="text-ink font-bold">{ar ? `نقاطك: ${pts}` : `Your points: ${pts}`}</p>
+                      {pts >= points.minRedeem && Math.floor(pts / points.pointsPerSar) >= 1 ? (
+                        <button
+                          type="button"
+                          onClick={redeemAllPoints}
+                          disabled={redeeming}
+                          className="text-primary mt-1 min-h-[44px] text-start text-sm font-bold hover:underline disabled:opacity-50"
+                        >
+                          {ar
+                            ? `حوّل النقاط لخصم ${formatSar(Math.floor(pts / points.pointsPerSar) * 100, locale)}`
+                            : `Convert points to ${formatSar(Math.floor(pts / points.pointsPerSar) * 100, locale)} discount`}
+                        </button>
+                      ) : (
+                        <p className="text-muted mt-1 text-xs">
+                          {ar
+                            ? `تقدر تستخدم نقاطك في الدفع لما توصل ${points.minRedeem} نقطة، فاضل ${Math.max(points.minRedeem - pts, 0)}.`
+                            : `You can use points at checkout from ${points.minRedeem} points; ${Math.max(points.minRedeem - pts, 0)} to go.`}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => setStep("payment")}
@@ -381,7 +478,7 @@ export function CheckoutClient({
 
           {step === "payment" && (
             <>
-              {paymobEnabled && (
+              {
                 <fieldset className="border-line bg-surface rounded-[var(--radius-card)] border p-4">
                   <legend className="text-ink px-1 text-sm font-bold">{ar ? "طريقة الدفع" : "Payment method"}</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -395,9 +492,13 @@ export function CheckoutClient({
                         [
                           "paymob",
                           ar ? "بطاقة (Paymob)" : "Card (Paymob)",
-                          ar
-                            ? "مدى، فيزا، ماستركارد، Apple Pay: تفعيل فوري"
-                            : "mada, Visa, Mastercard, Apple Pay: instant",
+                          !paymobEnabled
+                            ? ar
+                              ? "هتتفعّل قريب"
+                              : "Coming soon"
+                            : ar
+                              ? "مدى، فيزا، ماستركارد، Apple Pay: تفعيل فوري"
+                              : "mada, Visa, Mastercard, Apple Pay: instant",
                         ],
                       ] as const
                     ).map(([value, label, hint]) => (
@@ -410,6 +511,7 @@ export function CheckoutClient({
                           name="method"
                           value={value}
                           checked={method === value}
+                          disabled={value === "paymob" && !paymobEnabled}
                           onChange={() => setMethod(value)}
                           className="mt-1 size-4"
                         />
@@ -421,7 +523,7 @@ export function CheckoutClient({
                     ))}
                   </div>
                 </fieldset>
-              )}
+              }
 
               {method === "paymob" ? (
                 <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
@@ -583,6 +685,13 @@ export function CheckoutClient({
                 <div className="text-signal-ink flex justify-between py-2.5 font-semibold">
                   <span>{dict.checkout.discount}</span>
                   <span>-{formatSar(quote.couponDiscount, locale)}</span>
+                </div>
+              )}
+
+              {quote.creditUsed > 0 && (
+                <div className="text-signal-ink flex justify-between py-2.5 font-semibold">
+                  <span>{ar ? "من رصيد المحفظة" : "From wallet"}</span>
+                  <span>-{formatSar(quote.creditUsed, locale)}</span>
                 </div>
               )}
 

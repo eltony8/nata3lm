@@ -9,9 +9,6 @@ import {
   loadReceiptUrl,
   loadPaymobAvailable,
 } from "@/server/modules/commerce/controller/commerce.queries";
-import { loadSlots } from "@/themes/registry";
-import { getActiveTheme } from "@/themes/resolve";
-import { getAppNav } from "../../nav-helper";
 import { PaymentsClient, type OrderItem } from "@/components/commerce/PaymentsClient";
 
 type Props = {
@@ -34,9 +31,8 @@ export default async function PaymentsPage({ params }: Props) {
   if (!isLocale(locale)) notFound();
 
   const user = await requireUser(locale, `/${locale}/app/payments`);
-  const [dict, theme, rawOrders, bankDetails] = await Promise.all([
+  const [dict, rawOrders, bankDetails] = await Promise.all([
     getDictionary(locale),
-    getActiveTheme(),
     loadMyOrders(user),
     loadBankDetails(),
   ]);
@@ -60,12 +56,8 @@ export default async function PaymentsPage({ params }: Props) {
     }),
   );
 
-  const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/app/payments`);
-
   return (
-    <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>
+    <>
       <div className="py-6 sm:py-8">
         <PaymentsClient
           locale={locale}
@@ -75,6 +67,6 @@ export default async function PaymentsPage({ params }: Props) {
           paymobEnabled={loadPaymobAvailable()}
         />
       </div>
-    </AppShell>
+    </>
   );
 }

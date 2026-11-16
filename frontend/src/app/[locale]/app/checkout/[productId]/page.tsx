@@ -9,9 +9,8 @@ import {
   loadQuote,
   loadPaymobAvailable,
 } from "@/server/modules/commerce/controller/commerce.queries";
-import { loadSlots } from "@/themes/registry";
-import { getActiveTheme } from "@/themes/resolve";
-import { getAppNav } from "../../../nav-helper";
+import { loadMyWallet } from "@/server/modules/commerce/controller/wallet.queries";
+import { loadMyRewards } from "@/server/modules/loyalty/controller/loyalty.queries";
 import { CheckoutClient } from "@/components/commerce/CheckoutClient";
 
 type Props = {
@@ -36,25 +35,23 @@ export default async function CheckoutPage({ params }: Props) {
   if (!isLocale(locale)) notFound();
 
   const user = await requireUser(locale, `/${locale}/app/checkout/${productId}`);
-  const [dict, theme, product, bankDetails, quoteRes] = await Promise.all([
+  const [dict, product, bankDetails, quoteRes, wallet, rewards] = await Promise.all([
     getDictionary(locale),
-    getActiveTheme(),
     loadProduct(productId),
     loadBankDetails(),
     loadQuote(productId, "full").catch(() => null),
+    loadMyWallet(user),
+    loadMyRewards(user).catch(() => null),
   ]);
 
   if (!product || !product.active || !quoteRes) {
     notFound();
   }
 
-  const { AppShell } = await loadSlots(theme.id);
   const paymobOn = loadPaymobAvailable();
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/app/checkout/${productId}`);
 
   return (
-    <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>
+    <>
       <div className="py-6 sm:py-8">
         <CheckoutClient
           locale={locale}
@@ -63,8 +60,19 @@ export default async function CheckoutPage({ params }: Props) {
           initialQuote={quoteRes.quote}
           bankDetails={bankDetails}
           paymobEnabled={paymobOn}
+          walletBalance={Math.max(wallet.balance, 0)}
+          points={
+            rewards
+              ? {
+                  enabled: rewards.enabled,
+                  balance: rewards.balance,
+                  minRedeem: rewards.minRedeem,
+                  pointsPerSar: rewards.pointsPerSar,
+                }
+              : undefined
+          }
         />
       </div>
-    </AppShell>
+    </>
   );
 }
