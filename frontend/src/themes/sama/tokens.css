@@ -1,0 +1,67 @@
+/*
+ * Sama (سما) theme: clean white pages, a deep navy band for the hero and footer, sky-blue actions
+ * and a warm yellow accent. Calm and trustworthy, close to the study apps students already use.
+ */
+[data-theme="sama"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3f6fa;
+  --color-ink: #0f2a44;
+  --color-muted: #55657a;
+  --color-line: #e2e8f0;
+  --color-line-strong: #c9d4e2;
+  --color-primary: #1769c4;
+  --color-primary-ink: #ffffff;
+  --color-primary-soft: #e8f1fc;
+  --color-signal: #ffc940;
+  --color-signal-ink: #7a5200;
+  --color-signal-soft: #fff5d6;
+  --color-grid: #eef3f9;
+  --color-deep: #0f2a44;
+  --color-deep-ink: #ffffff;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  color-scheme: light;
+}
+
+[data-theme="sama"][data-mode="dark"] {
+  --color-bg: #0b1726;
+  --color-surface: #112236;
+  --color-surface-2: #172c44;
+  --color-ink: #eaf1f9;
+  --color-muted: #9fb0c4;
+  --color-line: #213a57;
+  --color-line-strong: #2d4b6e;
+  --color-primary: #5aa7f2;
+  --color-primary-ink: #0b1726;
+  --color-primary-soft: #16324f;
+  --color-signal: #ffd25e;
+  --color-signal-ink: #ffd25e;
+  --color-signal-soft: #3a2f10;
+  --color-grid: #0f1e30;
+  --color-deep: #081320;
+  --color-deep-ink: #ffffff;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="sama"][data-mode="system"] {
+    --color-bg: #0b1726;
+    --color-surface: #112236;
+    --color-surface-2: #172c44;
+    --color-ink: #eaf1f9;
+    --color-muted: #9fb0c4;
+    --color-line: #213a57;
+    --color-line-strong: #2d4b6e;
+    --color-primary: #5aa7f2;
+    --color-primary-ink: #0b1726;
+    --color-primary-soft: #16324f;
+    --color-signal: #ffd25e;
+    --color-signal-ink: #ffd25e;
+    --color-signal-soft: #3a2f10;
+    --color-grid: #0f1e30;
+    --color-deep: #081320;
+    --color-deep-ink: #ffffff;
+    color-scheme: dark;
+  }
+}

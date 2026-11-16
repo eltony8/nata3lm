@@ -249,7 +249,9 @@ export function LessonContentEditor({
                   >
                     {rev.status === "approved" ? "معتمد" : rev.status === "rejected" ? "مرفوض" : "قيد المراجعة"}
                   </span>
-                  <span className="text-muted text-[11px]">{new Date(rev.createdAt).toLocaleDateString("ar-SA")}</span>
+                  <span className="text-muted text-[11px]">
+                    {new Date(rev.createdAt).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn")}
+                  </span>
                   {rev.note && <p className="text-ink mt-1 text-[11px]">ملاحظة الكاتب: {rev.note}</p>}
                   {rev.adminNote && (
                     <p className="mt-0.5 text-[11px] font-semibold text-rose-700">ملاحظة المشرف: {rev.adminNote}</p>
@@ -330,7 +332,7 @@ export function LessonContentEditor({
                         onClick={() => setActiveIdx(isActive ? null : idx)}
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="flex size-6 items-center justify-center rounded-md bg-purple-100 text-xs font-bold text-purple-900 dark:bg-purple-950/60 dark:text-purple-300">
+                          <span className="bg-primary-soft text-primary flex size-6 items-center justify-center rounded-md text-xs font-bold">
                             {idx + 1}
                           </span>
                           <span className="bg-surface text-ink border-line rounded border px-2 py-0.5 text-[11px] font-bold">
@@ -519,7 +521,7 @@ export function LessonContentEditor({
           <div className="border-line bg-surface sticky top-20 space-y-6 rounded-2xl border p-5 shadow-xs sm:p-6">
             <div className="border-line flex items-center justify-between border-b pb-3">
               <span className="font-display text-ink text-sm font-bold">معاينة الطالب المباشرة (Live Preview)</span>
-              <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-bold text-purple-900 dark:bg-purple-950/60 dark:text-purple-300">
+              <span className="bg-primary-soft text-primary rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                 مشغل الدرس
               </span>
             </div>

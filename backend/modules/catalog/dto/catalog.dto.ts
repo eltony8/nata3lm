@@ -17,7 +17,19 @@ export type CourseCardBase = {
   trackId: string | null;
 };
 
-export type CourseCardDto = CourseCardBase & { lessonCount: number; hasFreePreview: boolean; branchIds: string[] };
+export type CourseCardDto = CourseCardBase & {
+  lessonCount: number;
+  hasFreePreview: boolean;
+  branchIds: string[];
+  /** First teacher's name and photo (null when no teacher is assigned yet). */
+  teacher: { name: string; image: string | null } | null;
+  /** Cheapest active whole-course product, in halalas (null: nothing on sale yet). */
+  priceHalalas: number | null;
+  oldPriceHalalas: number | null;
+  installments: boolean;
+  universityNameAr: string | null;
+  universityNameEn: string | null;
+};
 
 type Named = { id: string; slug: string; nameAr: string; nameEn: string };
 

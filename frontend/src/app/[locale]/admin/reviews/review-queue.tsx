@@ -158,10 +158,13 @@ export function ReviewQueue({ items, locale, dict }: { items: QueueItem[]; local
                     </div>
                   </td>
                   <td className="text-muted px-4 py-4 text-xs whitespace-nowrap">
-                    {new Date(item.submittedAt).toLocaleString(locale === "ar" ? "ar-SA" : "en-US", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
+                    {new Date(item.submittedAt).toLocaleString(
+                      locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                      {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      },
+                    )}
                   </td>
                   <td className="text-muted max-w-xs truncate px-4 py-4 text-xs">{item.note || "-"}</td>
                   <td className="px-4 py-4 text-end whitespace-nowrap">

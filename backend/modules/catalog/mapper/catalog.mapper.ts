@@ -14,12 +14,23 @@ type Place = { slug: string; nameAr: string; nameEn: string } | null;
 /** Catalog rows → what visitors see. */
 export const catalogMapper = {
   toCards(rows: CourseCardRow[], counts: CardCounts): CourseCardDto[] {
-    return rows.map((r) => ({
-      ...r,
-      lessonCount: counts.lessonCounts.find((c) => c.courseId === r.id)?.n ?? 0,
-      hasFreePreview: (counts.previewCounts.find((c) => c.courseId === r.id)?.n ?? 0) > 0,
-      branchIds: counts.branchRows.filter((b) => b.courseId === r.id).map((b) => b.branchId),
-    }));
+    return rows.map((r) => {
+      const teacher = counts.teachers.find((t) => t.courseId === r.id);
+      const price = counts.prices.find((p) => p.courseId === r.id);
+      const place = counts.places.find((p) => p.courseId === r.id);
+      return {
+        ...r,
+        lessonCount: counts.lessonCounts.find((c) => c.courseId === r.id)?.n ?? 0,
+        hasFreePreview: (counts.previewCounts.find((c) => c.courseId === r.id)?.n ?? 0) > 0,
+        branchIds: counts.branchRows.filter((b) => b.courseId === r.id).map((b) => b.branchId),
+        teacher: teacher ? { name: teacher.name, image: teacher.image } : null,
+        priceHalalas: price?.price ?? null,
+        oldPriceHalalas: price?.oldPrice ?? null,
+        installments: Boolean(price?.installments),
+        universityNameAr: place?.nameAr ?? null,
+        universityNameEn: place?.nameEn ?? null,
+      };
+    });
   },
 
   toPublicCourse(

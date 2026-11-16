@@ -151,10 +151,13 @@ export function ReviewTab({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="text-muted">
-                    {new Date(req.submittedAt).toLocaleString(locale === "ar" ? "ar-SA" : "en-US", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
+                    {new Date(req.submittedAt).toLocaleString(
+                      locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                      {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      },
+                    )}
                   </span>
                   {req.decision && (
                     <span

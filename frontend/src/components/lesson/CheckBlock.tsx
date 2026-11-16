@@ -46,7 +46,7 @@ export function CheckBlock({
     <div className="border-line bg-surface my-6 rounded-2xl border p-5 shadow-xs sm:p-6">
       {/* Header Badge */}
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-900 dark:bg-purple-950/60 dark:text-purple-300">
+        <span className="bg-primary-soft text-primary rounded-full px-3 py-1 text-xs font-bold">
           ⚡ {locale === "ar" ? "سؤال سريع" : "Quick Check"}
         </span>
         <span className="text-muted text-xs">

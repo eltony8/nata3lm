@@ -94,7 +94,7 @@ test.describe("Auth & Account UI E2E", () => {
     // Returns to /ar/app without "complete profile" card
     await expect(page).toHaveURL(/\/ar\/app$/);
     await expect(page.getByText("كمّل ملفك الأكاديمي")).not.toBeVisible();
-    await expect(page.getByText("موادك الدراسية")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "موادي", exact: true })).toBeVisible();
 
     // 4. Sign out
     await signOut(page);

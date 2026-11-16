@@ -126,7 +126,7 @@ export function RevisionsManager({
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <span className="text-primary truncate text-xs font-bold">{rev.courseTitleAr}</span>
                       <span className="text-muted shrink-0 text-[10px]">
-                        {new Date(rev.createdAt).toLocaleDateString("ar-SA")}
+                        {new Date(rev.createdAt).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn")}
                       </span>
                     </div>
                     <h3 className="text-ink truncate text-sm font-bold">{rev.lessonTitleAr}</h3>
@@ -192,7 +192,7 @@ export function RevisionsManager({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-ink text-sm font-bold">معاينة المحتوى المقترح:</h3>
-                  <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-bold text-purple-900 dark:bg-purple-950/60 dark:text-purple-300">
+                  <span className="bg-primary-soft text-primary rounded-full px-2.5 py-0.5 text-[10px] font-bold">
                     معاينة حية
                   </span>
                 </div>

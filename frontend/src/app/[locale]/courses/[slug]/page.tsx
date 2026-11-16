@@ -159,7 +159,14 @@ export default async function CourseLandingPage({ params }: { params: Promise<Pa
       {teachers.length > 0 && (
         <div className="text-muted flex flex-wrap items-center gap-2 text-sm">
           <span className="text-ink font-bold">{dict.catalog.teachers}:</span>
-          <span>{teachers.map((t) => t.name).join("، ")}</span>
+          <span>
+            {teachers
+              .slice(0, 3)
+              .map((t) => t.name)
+              .join(locale === "ar" ? "، " : ", ")}
+            {teachers.length > 3 &&
+              (locale === "ar" ? ` و${teachers.length - 3} كمان` : ` and ${teachers.length - 3} more`)}
+          </span>
         </div>
       )}
 

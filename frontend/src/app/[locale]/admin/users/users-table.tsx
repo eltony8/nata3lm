@@ -184,11 +184,14 @@ export function UsersTable({
               </tr>
             ) : (
               users.map((user) => {
-                const joined = new Date(user.createdAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                });
+                const joined = new Date(user.createdAt).toLocaleDateString(
+                  locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                  {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  },
+                );
 
                 return (
                   <tr key={user.id} className="hover:bg-surface-2/40 transition-colors">

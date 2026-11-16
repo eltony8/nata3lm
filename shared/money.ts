@@ -20,7 +20,7 @@ export function applyBps(amount: Halalas, bps: Bps): Halalas {
 
 export function formatSar(amount: Halalas, locale: "ar" | "en") {
   const value = amount / 100;
-  return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", {
+  return new Intl.NumberFormat(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-SA", {
     style: "currency",
     currency: "SAR",
     minimumFractionDigits: amount % 100 === 0 ? 0 : 2,

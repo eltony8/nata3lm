@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@shared/i18n";
 import { getDictionary } from "@/i18n/dictionaries";
+import { loadPublicCourse } from "@/server/modules/catalog/controller/catalog.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { loadLessonPlayer } from "@/server/modules/lessons/controller/lessons.queries";
@@ -22,12 +23,14 @@ type Props = {
 export const instant = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, course, lesson } = await params;
   if (!isLocale(locale)) return {};
-  const dict = await getDictionary(locale);
-  return {
-    title: `${dict.brand}`,
-  };
+  // Titles of published lessons are public (the outline shows them); locked content stays out.
+  const data = await loadPublicCourse(course);
+  const found = data?.units.flatMap((u) => u.lessons).find((l) => l.slug === lesson);
+  if (!data || !found) return { title: (await getDictionary(locale)).brand };
+  const ar = locale === "ar";
+  return { title: `${ar ? found.titleAr : found.titleEn} · ${ar ? data.course.titleAr : data.course.titleEn}` };
 }
 
 export default async function LessonPage({ params }: Props) {
@@ -73,7 +76,7 @@ async function LessonPlayerContent({
     return (
       <div className="bg-surface-2 flex min-h-screen flex-col items-center justify-center p-4">
         <div className="border-line bg-surface w-full max-w-lg rounded-2xl border p-8 text-center shadow-lg">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-purple-100 text-3xl text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
+          <div className="bg-primary-soft text-primary mx-auto mb-4 flex size-16 items-center justify-center rounded-full text-3xl">
             🔒
           </div>
 

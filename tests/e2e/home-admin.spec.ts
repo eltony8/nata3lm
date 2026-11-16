@@ -64,7 +64,7 @@ test.describe("Home page control (admin)", () => {
     await visitor.goto("/ar");
     const subjects = visitor.locator('[aria-labelledby="featured-title"]');
     await expect(subjects).toContainText(title);
-    await expect(subjects.getByRole("link", { name: /ابدأ/ })).toHaveCount(1);
+    await expect(subjects.locator('a[href*="/courses/"]')).toHaveCount(1);
     // Statistics live in the admin/teacher dashboards now, not on the public home page.
     await expect(visitor.getByRole("heading", { name: "المنصة بالأرقام" })).toHaveCount(0);
     await visitor.close();

@@ -65,11 +65,14 @@ export function DevicesList({
       <div className="flex flex-col gap-3">
         {devices.map((device) => {
           const { browser, os } = formatUserAgent(device.userAgent);
-          const firstSeen = new Date(device.createdAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          });
+          const firstSeen = new Date(device.createdAt).toLocaleDateString(
+            locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+            {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            },
+          );
 
           return (
             <div

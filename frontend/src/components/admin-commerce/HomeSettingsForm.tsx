@@ -78,7 +78,7 @@ export function HomeSettingsForm({
         if (res.ok) router.refresh();
       }}
     >
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-2 text-sm font-black">
           {ar ? "المواد اللي تظهر في الرئيسية" : "Subjects on the home page"}
         </legend>
@@ -128,8 +128,8 @@ export function HomeSettingsForm({
           />
         </label>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section aria-labelledby="picked-title" className="flex flex-col gap-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <section aria-labelledby="picked-title" className="flex min-w-0 flex-col gap-2">
             <h3 id="picked-title" className="text-sm font-black">
               {ar ? `بالترتيب في الرئيسية (${picked.length})` : `In home page order (${picked.length})`}
             </h3>
@@ -181,7 +181,7 @@ export function HomeSettingsForm({
               </ol>
             )}
           </section>
-          <section aria-labelledby="rest-title" className="flex flex-col gap-2">
+          <section aria-labelledby="rest-title" className="flex min-w-0 flex-col gap-2">
             <h3 id="rest-title" className="text-sm font-black">
               {ar ? "باقي المواد المنشورة" : "Other published subjects"}
             </h3>

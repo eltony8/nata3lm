@@ -110,7 +110,7 @@ function SingleBlock({
         info: "border-blue-500/30 bg-blue-500/10 text-blue-900 dark:text-blue-200",
         tip: "border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200",
         warning: "border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200",
-        exam: "border-purple-500/30 bg-purple-500/10 text-purple-900 dark:text-purple-200",
+        exam: "border-signal bg-signal-soft text-ink",
       };
       const variantIcons = {
         info: "ℹ️",

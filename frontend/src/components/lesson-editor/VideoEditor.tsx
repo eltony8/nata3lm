@@ -80,7 +80,7 @@ export function VideoEditor({
       ) : (
         <div className="space-y-3">
           <div className="text-ink flex items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-900 dark:bg-purple-950/60 dark:text-purple-300">
+            <span className="bg-primary-soft text-primary rounded-full px-2.5 py-0.5 text-[11px] font-bold">
               {value.provider.toUpperCase()}
             </span>
             <span className="text-muted font-mono text-[11px]">

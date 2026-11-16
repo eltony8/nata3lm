@@ -12,6 +12,7 @@ const themes = {
   market: () => import("./market"),
   console: () => import("./console"),
   learnx: () => import("./learnx"),
+  sama: () => import("./sama"),
 } satisfies Record<ThemeId, () => Promise<{ default: ThemeModule }>>;
 
 export async function loadTheme(id: ThemeId): Promise<ThemeModule> {

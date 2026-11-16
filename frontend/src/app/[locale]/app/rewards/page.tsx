@@ -70,7 +70,7 @@ async function Content({ locale }: { locale: Locale }) {
       <h1 className="font-display text-ink text-2xl font-black">{ar ? "نقاطي ومكافآتي" : "My rewards"}</h1>
 
       {/* Hero: balance, tier, progress */}
-      <section className="from-primary relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br to-fuchsia-700 p-6 text-white shadow-lg">
+      <section className="bg-deep text-deep-ink relative overflow-hidden rounded-[var(--radius-card)] p-6 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <p className="text-sm font-bold opacity-80">{ar ? "رصيد نقاطك" : "Your points"}</p>

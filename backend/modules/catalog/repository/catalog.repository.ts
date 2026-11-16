@@ -1,7 +1,9 @@
-import { and, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   branches,
   courseBranches,
+  productItems,
+  products,
   courseStaff,
   courses,
   lessons,
@@ -53,13 +55,20 @@ export type CardCounts = {
   lessonCounts: { courseId: string; n: number }[];
   previewCounts: { courseId: string; n: number }[];
   branchRows: { courseId: string; branchId: string }[];
+  /** First teacher of each course (by name). */
+  teachers: { courseId: string; name: string; image: string | null }[];
+  /** Cheapest active product of each course, and whether any of its products allows installments. */
+  prices: { courseId: string; price: number; oldPrice: number | null; installments: boolean }[];
+  /** University name per course (university subjects only). */
+  places: { courseId: string; nameAr: string; nameEn: string }[];
 };
 
 export const catalogRepository = {
   /** Lesson counts, free-preview counts and branch links for a set of courses (for cards). */
   async cardCounts(db: Executor, ids: string[]): Promise<CardCounts> {
-    if (!ids.length) return { lessonCounts: [], previewCounts: [], branchRows: [] };
-    const [lessonCounts, previewCounts, branchRows] = await Promise.all([
+    if (!ids.length)
+      return { lessonCounts: [], previewCounts: [], branchRows: [], teachers: [], prices: [], places: [] };
+    const [lessonCounts, previewCounts, branchRows, teachers, prices, places] = await Promise.all([
       db
         .select({ courseId: units.courseId, n: count() })
         .from(lessons)
@@ -76,8 +85,34 @@ export const catalogRepository = {
         .select({ courseId: courseBranches.courseId, branchId: courseBranches.branchId })
         .from(courseBranches)
         .where(inArray(courseBranches.courseId, ids)),
+      db
+        .selectDistinctOn([courseStaff.courseId], {
+          courseId: courseStaff.courseId,
+          name: users.name,
+          image: users.image,
+        })
+        .from(courseStaff)
+        .innerJoin(users, eq(users.id, courseStaff.userId))
+        .where(and(inArray(courseStaff.courseId, ids), eq(courseStaff.role, "teacher")))
+        .orderBy(courseStaff.courseId, asc(users.name)),
+      db
+        .select({
+          courseId: productItems.courseId,
+          price: sql<number>`min(${products.priceHalalas})::int`,
+          oldPrice: sql<number | null>`min(${products.oldPriceHalalas})::int`,
+          installments: sql<boolean>`bool_or(${products.installmentsAllowed})`,
+        })
+        .from(productItems)
+        .innerJoin(products, eq(products.id, productItems.productId))
+        .where(and(inArray(productItems.courseId, ids), eq(products.active, true), isNull(productItems.lessonId)))
+        .groupBy(productItems.courseId),
+      db
+        .select({ courseId: courses.id, nameAr: universities.nameAr, nameEn: universities.nameEn })
+        .from(courses)
+        .innerJoin(universities, eq(universities.id, courses.universityId))
+        .where(inArray(courses.id, ids)),
     ]);
-    return { lessonCounts, previewCounts, branchRows };
+    return { lessonCounts, previewCounts, branchRows, teachers, prices, places };
   },
 
   activeUniversities(db: Executor) {

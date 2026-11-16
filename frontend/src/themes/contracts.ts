@@ -32,6 +32,13 @@ export type CourseCardData = {
   lessonCount: number;
   hasFreePreview: boolean;
   branchIds: string[];
+  /** Optional extras (themes show what they have room for). */
+  teacher?: { name: string; image: string | null } | null;
+  priceHalalas?: number | null;
+  oldPriceHalalas?: number | null;
+  installments?: boolean;
+  universityNameAr?: string | null;
+  universityNameEn?: string | null;
 };
 
 export type HeaderProps = SlotBase & {

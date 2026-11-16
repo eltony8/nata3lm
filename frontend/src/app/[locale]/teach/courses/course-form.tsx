@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { createCourse, updateCourse } from "@/server/modules/catalog/controller/catalog.controller";
 import type { ReferenceData } from "@/server/modules/users/service/profiles.service";
 
-const PRESET_COLORS = ["#4338CA", "#0E7490", "#B45309", "#047857", "#B91C1C", "#6D28D9"];
+const PRESET_COLORS = ["#1769C4", "#0E7490", "#B45309", "#047857", "#B91C1C", "#6D28D9"];
 
 export type CourseFormData = {
   id?: string;
@@ -60,7 +60,7 @@ export function CourseForm({
   const [code, setCode] = useState(initialData?.code ?? "");
   const [summaryAr, setSummaryAr] = useState(initialData?.summaryAr ?? "");
   const [summaryEn, setSummaryEn] = useState(initialData?.summaryEn ?? "");
-  const [color, setColor] = useState(initialData?.color ?? "#4338CA");
+  const [color, setColor] = useState(initialData?.color ?? "#1769C4");
   const [termLabel, setTermLabel] = useState(initialData?.termLabel ?? "");
   const [termEndsAt, setTermEndsAt] = useState(
     initialData?.termEndsAt ? new Date(initialData.termEndsAt).toISOString().split("T")[0] : "",
