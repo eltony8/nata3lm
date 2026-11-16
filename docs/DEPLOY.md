@@ -66,6 +66,24 @@ Set the same values on the app and the worker. Secrets go in Ghaymah secrets, ne
 - Ours: `pnpm db:backup --keep 12` weekly (worker host cron or a scheduled job).
 - Restore: download the `.dump`, then `pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" file.dump`.
 
+## Paymob (card payments, optional)
+
+Bank transfer stays the default. When the four Paymob variables are set (see `.env.example`), checkout and
+"My payments" also offer **card (Paymob)**: mada, Visa, Mastercard, Apple Pay, depending on the integration ids.
+
+1. In the Paymob dashboard (KSA account), create the payment integrations in **SAR** and copy their ids into
+   `PAYMOB_INTEGRATION_IDS` (comma-separated).
+2. Copy the secret key, public key and HMAC secret into `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`.
+3. Set the transaction processed callback to `https://<site>/api/webhooks/paymob` (the app also sends it with every
+   payment as `notification_url`).
+4. Test with Paymob's test keys and test cards first: pay one subject, check it shows "approved" in
+   `/admin/payments?status=approved` and the student can open the lessons.
+
+Only the webhook approves a payment, after checking the HMAC (SHA-512 over the documented fields), that the
+transaction succeeded and isn't pending/refunded/voided, and that the amount and currency match the installment
+exactly. A repeated callback is ignored (same Paymob transaction id). The page Paymob redirects back to is only
+informational.
+
 ## Video protection (anti-piracy)
 
 In the app (on by default, admin page `/admin/site` → "حماية الفيديوهات"):

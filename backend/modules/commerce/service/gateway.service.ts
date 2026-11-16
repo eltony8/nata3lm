@@ -1,4 +1,15 @@
 import type { Db } from "@/server/db/client";
+import { ForbiddenError, type Actor } from "@/server/common/permissions";
+import {
+  createPaymobCheckout,
+  paymobCallbackSchema,
+  paymobEnabled,
+  paymobReference,
+  verifyPaymobHmac,
+} from "@/server/integrations/payments/paymob";
+import { ordersRepository } from "@/server/modules/commerce/repository/orders.repository";
+import { usersRepository } from "@/server/modules/users/repository/users.repository";
+import { CommerceError } from "@/server/modules/commerce/service/commerce-errors.service";
 import { auditRepository } from "@/server/common/audit.repository";
 import { paymentsRepository as repo } from "@/server/modules/commerce/repository/payments.repository";
 import { moyasarWebhookSchema, verifyMoyasarSecret } from "@/server/integrations/payments/moyasar";
@@ -50,3 +61,99 @@ export async function handleMoyasarWebhook(db: Db, body: unknown): Promise<Webho
     return { status: 200, body: "applied" } as const;
   });
 }
+
+/* ───────────── Paymob (owner request 2026-11-16) ───────────── */
+
+function siteUrl() {
+  return (process.env.BETTER_AUTH_URL ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+/**
+ * Starts a Paymob card payment for the order's next unpaid installment (or the full amount) and
+ * returns the hosted checkout URL. Nothing is approved here: only the verified webhook approves.
+ */
+export async function startPaymobPayment(
+  db: Db,
+  actor: Actor | null,
+  orderId: string,
+  locale: "ar" | "en",
+  createCheckout = createPaymobCheckout,
+) {
+  if (!actor) throw new ForbiddenError("self");
+  if (!paymobEnabled()) throw new CommerceError("inactive");
+  const row = await ordersRepository.findWithProduct(db, orderId);
+  if (!row || row.order.userId !== actor.id) throw new CommerceError("not_found");
+  if (row.order.status !== "pending_payment" && row.order.status !== "partially_paid")
+    throw new CommerceError("wrong_status");
+  const due = await ordersRepository.nextUnpaidDue(db, orderId);
+  if (!due || due.amount <= 0) throw new CommerceError("wrong_status");
+  if (await repo.hasPendingForDue(db, due.id)) throw new CommerceError("wrong_status");
+  const user = await usersRepository.findById(db, actor.id);
+  const [firstName, ...rest] = (user?.name ?? "").trim().split(/\s+/);
+  const { url, intentionId } = await createCheckout({
+    amountHalalas: due.amount,
+    currency: "SAR",
+    // A fresh suffix lets the student retry; the webhook only needs the order and the due.
+    reference: `${orderId}:${due.id}:${Date.now()}`,
+    itemName: locale === "ar" ? row.product.titleAr : row.product.titleEn,
+    customer: { firstName: firstName ?? "", lastName: rest.join(" "), email: user?.email ?? "" },
+    notificationUrl: `${siteUrl()}/api/webhooks/paymob`,
+    redirectionUrl: `${siteUrl()}/${locale}/app/payments?paid=paymob`,
+  });
+  await auditRepository.insert(db, {
+    actorId: actor.id,
+    action: "payment.paymob_started",
+    entity: "orders",
+    entityId: orderId,
+    after: { dueId: due.id, amount: due.amount, intentionId },
+  });
+  return { url };
+}
+
+/**
+ * Paymob "transaction processed" webhook. Order of checks: HMAC → shape → only successful, captured,
+ * not refunded/voided/pending transactions → idempotency by the Paymob transaction id → the due belongs
+ * to the order and is unpaid → amount and currency match exactly. Then the same approval path as a
+ * manual approval (access, ledger, loyalty, notification).
+ */
+export async function handlePaymobWebhook(db: Db, body: unknown, hmac: string | null): Promise<WebhookOutcome> {
+  const parsed = paymobCallbackSchema.safeParse(body);
+  if (!parsed.success) return { status: 400, body: "bad payload" };
+  const { obj } = parsed.data;
+  if (!verifyPaymobHmac(obj, hmac)) return { status: 401, body: "bad hmac" };
+  if (parsed.data.type !== "TRANSACTION") return { status: 200, body: "ignored" };
+  if (!obj.success || obj.pending || obj.is_refunded || obj.is_voided || obj.error_occured)
+    return { status: 200, body: "ignored" };
+  const ref = paymobReference(obj);
+  if (!ref) return { status: 200, body: "ignored" };
+  const providerRef = `paymob:${obj.id}`;
+
+  return db.transaction(async (tx) => {
+    if (await repo.findByProviderRef(tx, providerRef)) return { status: 200, body: "duplicate" } as const;
+    const due = await repo.findOpenDue(tx, ref.dueId, ref.orderId);
+    const valid = Boolean(due) && obj.currency === "SAR" && obj.amount_cents === due!.due.amount;
+    const paymentId = await repo.insert(tx, {
+      orderId: ref.orderId,
+      installmentDueId: ref.dueId,
+      provider: "paymob",
+      amount: obj.amount_cents,
+      status: valid ? "approved" : "rejected",
+      providerRef,
+      reviewedAt: new Date(),
+      rejectReason: valid ? null : "amount, currency or installment mismatch",
+    });
+    await auditRepository.insert(tx, {
+      actorId: "paymob",
+      action: valid ? "payment.gateway_approved" : "payment.gateway_rejected",
+      entity: "payments",
+      entityId: paymentId,
+      after: { providerRef, amount: obj.amount_cents, currency: obj.currency },
+    });
+    if (!valid) return { status: 200, body: "rejected" } as const;
+    const result = await applyApprovedPayment(tx, paymentId, "paymob");
+    await onPaymentApproved(tx, result.orderId, result.firstPayment);
+    return { status: 200, body: "applied" } as const;
+  });
+}
+
+export const paymobAvailable = () => paymobEnabled();

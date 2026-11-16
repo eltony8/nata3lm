@@ -12,7 +12,12 @@ import {
   decideReview,
   submitForReview,
 } from "@/server/modules/catalog/service/courses.service";
-import { confirmUpload, createUpload, UploadRejectedError } from "@/server/modules/lessons/service/files.service";
+import {
+  confirmUpload,
+  createUpload,
+  storeUploadContent,
+  UploadRejectedError,
+} from "@/server/modules/lessons/service/files.service";
 import {
   addAttachment,
   decideRevision,
@@ -38,12 +43,9 @@ let paidLessonId = "";
 
 async function upload(actor: Actor, purpose: string, name: string, mime: string, bytes: Uint8Array) {
   const { fileId, uploadUrl } = await createUpload(db, actor, { purpose, name, mime, size: bytes.length });
-  const res = await fetch(uploadUrl, {
-    method: "PUT",
-    body: new Blob([bytes as BlobPart]),
-    headers: { "Content-Type": mime },
-  });
-  expect(res.ok).toBe(true);
+  // Default path: the browser PUTs to our route (/api/uploads/<id>), which calls storeUploadContent.
+  expect(uploadUrl).toBe(`/api/uploads/${fileId}`);
+  await storeUploadContent(db, actor, fileId, mime, bytes);
   await confirmUpload(db, actor, fileId);
   return fileId;
 }
@@ -103,6 +105,29 @@ describe("uploads (real S3 API)", () => {
     const id = await upload(teacher, "attachment", "notes.pdf", "application/pdf", await samplePdf());
     const [row] = await db.select().from(files).where(eq(files.id, id));
     expect(row.uploaded).toBe(true);
+  });
+
+  it("the upload route only stores the owner's file, with the declared type and exact size", async () => {
+    const bytes = new TextEncoder().encode("%PDF-1.4 tiny");
+    const { fileId } = await createUpload(db, teacher, {
+      purpose: "attachment",
+      name: "notes.pdf",
+      mime: "application/pdf",
+      size: bytes.length,
+    });
+    await expect(storeUploadContent(db, student, fileId, "application/pdf", bytes)).rejects.toMatchObject({
+      name: "ForbiddenError",
+    });
+    await expect(storeUploadContent(db, teacher, fileId, "image/png", bytes)).rejects.toMatchObject({ code: "type" });
+    await expect(storeUploadContent(db, teacher, fileId, "application/pdf", bytes.slice(0, 3))).rejects.toMatchObject({
+      code: "mismatch",
+    });
+    await storeUploadContent(db, teacher, fileId, "application/pdf; charset=binary", bytes);
+    await confirmUpload(db, teacher, fileId);
+    // Once confirmed, the file can't be overwritten.
+    await expect(storeUploadContent(db, teacher, fileId, "application/pdf", bytes)).rejects.toMatchObject({
+      name: "ForbiddenError",
+    });
   });
 
   it("rejects wrong types and sizes, students uploading course files, and unconfirmed uploads", async () => {

@@ -173,7 +173,10 @@ test.describe("Commerce UI (T-009)", () => {
     // Admin approves
     await adminPage.goto("/ar/admin/payments?status=pending_review");
     await expect(adminPage.getByText(student.email)).toBeVisible();
-    await adminPage.getByRole("button", { name: "قبول وتفعيل" }).first().click();
+    const row = adminPage.locator("tr", { hasText: student.email });
+    await row.getByRole("button", { name: "قبول وتفعيل" }).click();
+    await row.getByRole("button", { name: "متأكد؟ اضغط للتفعيل" }).click();
+    await expect(adminPage.getByRole("status")).toContainText("اتقبل الدفع");
 
     // Student has access to paid lesson in the player
     await page.goto("/ar/learn/demo-data-structures/02-arrays");

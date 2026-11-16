@@ -397,7 +397,8 @@
       "slug_taken": "This course slug is already in use.",
       "invalid_reference": "The specified university, branch, or track reference is invalid.",
       "invalid_order": "The ordering of units or lessons is invalid.",
-      "not_a_teacher": "The selected user does not hold the platform teacher role."
+      "not_a_teacher": "The selected user does not hold the platform teacher role.",
+      "shares_over_100": "The teachers' shares on this subject would go over 100%. Lower another teacher's share first."
     },
     "commerce": {
       "not_found": "Product or order not found.",
@@ -424,7 +425,7 @@
   },
   "teach": {
     "title": "Teaching Dashboard",
-    "nav": "My courses",
+    "nav": "Teaching",
     "myCourses": "My courses",
     "newCourse": "New course",
     "noCourses": "You haven't created any courses yet.",

@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@shared/i18n";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadProduct, loadBankDetails, loadQuote } from "@/server/modules/commerce/controller/commerce.queries";
+import {
+  loadProduct,
+  loadBankDetails,
+  loadQuote,
+  loadPaymobAvailable,
+} from "@/server/modules/commerce/controller/commerce.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../../../nav-helper";
@@ -44,6 +49,7 @@ export default async function CheckoutPage({ params }: Props) {
   }
 
   const { AppShell } = await loadSlots(theme.id);
+  const paymobOn = loadPaymobAvailable();
   const base = { locale, dict, options: theme.options };
   const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/app/checkout/${productId}`);
 
@@ -56,6 +62,7 @@ export default async function CheckoutPage({ params }: Props) {
           product={product}
           initialQuote={quoteRes.quote}
           bankDetails={bankDetails}
+          paymobEnabled={paymobOn}
         />
       </div>
     </AppShell>

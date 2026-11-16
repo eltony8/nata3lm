@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Locale } from "@shared/i18n";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@shared/money";
-import { payByBankTransfer } from "@/server/modules/commerce/controller/commerce.controller";
+import { payByBankTransfer, payWithPaymob } from "@/server/modules/commerce/controller/commerce.controller";
 import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 
 export type OrderItem = {
@@ -49,9 +49,29 @@ type PaymentsClientProps = {
     accountName: string;
     iban: string;
   };
+  /** Paymob is configured: offer card payment for the next installment too. */
+  paymobEnabled?: boolean;
 };
 
-export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsClientProps) {
+export function PaymentsClient({ locale, dict, orders, bankDetails, paymobEnabled = false }: PaymentsClientProps) {
+  const [cardOrderId, setCardOrderId] = useState<string | null>(null);
+
+  async function payByCard(orderId: string) {
+    setCardOrderId(orderId);
+    setErrorMessage(null);
+    try {
+      const res = await payWithPaymob(orderId, locale);
+      if (res.ok) {
+        window.location.assign(res.data.url);
+        return;
+      }
+      const key = res.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+      setErrorMessage(dict.errors.commerce[key] || dict.errors.server);
+    } catch {
+      setErrorMessage(dict.errors.server);
+    }
+    setCardOrderId(null);
+  }
   const [activeUploadOrderId, setActiveUploadOrderId] = useState<string | null>(null);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -146,7 +166,7 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
     partially_paid: { label: dict.payments.statusPartiallyPaid, className: "bg-blue-500/10 text-blue-500" },
     paid: { label: dict.payments.statusPaid, className: "bg-emerald-500/10 text-emerald-500" },
     cancelled: { label: dict.payments.statusCancelled, className: "bg-rose-500/10 text-rose-500" },
-    refunded: { label: dict.payments.statusRefunded, className: "bg-purple-500/10 text-purple-500" },
+    refunded: { label: dict.payments.statusRefunded, className: "bg-surface-2 text-muted" },
   };
 
   const dueStatusBadge: Record<string, { label: string; className: string }> = {
@@ -165,7 +185,7 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
         <p className="text-muted mb-6 text-sm">{dict.payments.noOrders}</p>
         <Link
           href={`/${locale}`}
-          className="bg-primary hover:bg-primary-hover text-surface inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] px-6 py-2.5 text-sm font-bold no-underline transition-colors"
+          className="bg-primary text-primary-ink inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-control)] px-6 py-2.5 text-sm font-bold no-underline transition-colors"
         >
           {locale === "ar" ? "تصفح الدورات" : "Browse Courses"}
         </Link>
@@ -218,7 +238,9 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
                   </div>
                   <div className="text-muted mt-1 text-xs">
                     {dict.payments.orderNumber}: <span className="font-mono">{order.id.slice(0, 8)}</span> ·{" "}
-                    {new Date(order.createdAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                    {new Date(order.createdAt).toLocaleDateString(
+                      locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                    )}
                   </div>
                 </div>
 
@@ -268,7 +290,9 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
                               {dict.checkout.seq} {due.seq}
                             </span>
                             <span className="text-muted">
-                              {new Date(due.dueAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                              {new Date(due.dueAt).toLocaleDateString(
+                                locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                              )}
                             </span>
                           </div>
 
@@ -301,7 +325,10 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
                           <div className="flex items-center gap-2">
                             <span className="font-display text-ink font-bold">{formatSar(p.amount, locale)}</span>
                             <span className="text-muted text-xs">
-                              · {new Date(p.createdAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                              ·{" "}
+                              {new Date(p.createdAt).toLocaleDateString(
+                                locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                              )}
                             </span>
                           </div>
 
@@ -392,7 +419,7 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
                           type="button"
                           onClick={() => handlePayNext(order.id)}
                           disabled={submitting || !uploadFile}
-                          className="bg-primary hover:bg-primary-hover text-surface flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-control)] px-4 py-2 text-xs font-bold transition-colors disabled:opacity-50"
+                          className="bg-primary text-primary-ink flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-control)] px-4 py-2 text-xs font-bold transition-colors disabled:opacity-50"
                         >
                           {submitting ? dict.checkout.uploading : dict.checkout.submitPayment}
                         </button>
@@ -409,22 +436,44 @@ export function PaymentsClient({ locale, dict, orders, bankDetails }: PaymentsCl
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-muted text-sm">
                         {locale === "ar"
-                          ? "لديك دفعة مستحقة يمكنك سدادها الآن عن طريق التحويل البنكي."
-                          : "You have a due payment ready to be submitted via bank transfer."}
+                          ? paymobEnabled
+                            ? "عليك قسط تقدر تدفعه دلوقتي: بتحويل بنكي أو بالبطاقة."
+                            : "عليك قسط تقدر تدفعه دلوقتي بتحويل بنكي."
+                          : paymobEnabled
+                            ? "You have an installment to pay now: bank transfer or card."
+                            : "You have an installment to pay now by bank transfer."}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveUploadOrderId(order.id);
-                          setErrorMessage(null);
-                        }}
-                        className="bg-primary hover:bg-primary-hover text-surface flex min-h-[40px] items-center justify-center rounded-[var(--radius-control)] px-4 py-2 text-xs font-bold transition-colors"
-                      >
-                        {dict.payments.payDue}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        {paymobEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => payByCard(order.id)}
+                            disabled={cardOrderId === order.id}
+                            className="border-primary text-primary flex min-h-[40px] items-center justify-center rounded-[var(--radius-control)] border px-4 py-2 text-sm font-bold disabled:opacity-50"
+                          >
+                            {cardOrderId === order.id
+                              ? locale === "ar"
+                                ? "بنجهّز صفحة الدفع..."
+                                : "Preparing..."
+                              : locale === "ar"
+                                ? "ادفع بالبطاقة"
+                                : "Pay by card"}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveUploadOrderId(order.id);
+                            setErrorMessage(null);
+                          }}
+                          className="bg-primary text-primary-ink flex min-h-[40px] items-center justify-center rounded-[var(--radius-control)] px-4 py-2 text-sm font-bold"
+                        >
+                          {dict.payments.payDue}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

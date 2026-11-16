@@ -181,7 +181,9 @@ export function AdminCodesClient({ locale, dict, batches, products }: Props) {
                     </td>
                     <td className="text-muted p-3 text-xs">{b.note || "—"}</td>
                     <td className="text-muted p-3 text-xs">
-                      {new Date(b.createdAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                      {new Date(b.createdAt).toLocaleDateString(
+                        locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                      )}
                     </td>
                   </tr>
                 );

@@ -101,7 +101,7 @@ export const installmentDues = pgTable(
   ],
 );
 
-export const paymentProviders = ["bank_transfer", "activation_code", "manual", "moyasar"] as const;
+export const paymentProviders = ["bank_transfer", "activation_code", "manual", "moyasar", "paymob"] as const;
 export const paymentStatuses = ["pending_review", "approved", "rejected", "refunded"] as const;
 
 export const payments = pgTable(

@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@shared/i18n";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
-import { loadMyOrders, loadBankDetails, loadReceiptUrl } from "@/server/modules/commerce/controller/commerce.queries";
+import {
+  loadMyOrders,
+  loadBankDetails,
+  loadReceiptUrl,
+  loadPaymobAvailable,
+} from "@/server/modules/commerce/controller/commerce.queries";
 import { loadSlots } from "@/themes/registry";
 import { getActiveTheme } from "@/themes/resolve";
 import { getAppNav } from "../../nav-helper";
@@ -62,7 +67,13 @@ export default async function PaymentsPage({ params }: Props) {
   return (
     <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>
       <div className="py-6 sm:py-8">
-        <PaymentsClient locale={locale} dict={dict} orders={orders} bankDetails={bankDetails} />
+        <PaymentsClient
+          locale={locale}
+          dict={dict}
+          orders={orders}
+          bankDetails={bankDetails}
+          paymobEnabled={loadPaymobAvailable()}
+        />
       </div>
     </AppShell>
   );

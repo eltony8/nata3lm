@@ -40,22 +40,34 @@ export function AdminPaymentsClient({ locale, dict, payments, currentStatus }: A
   const [rejectReason, setRejectReason] = useState("");
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Two-step approve inside the page (the browser's confirm() can be blocked, which silently did nothing). */
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const message = (code?: string) => {
+    const key = code?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+    return (code && dict.errors.commerce[key]) || dict.errors.server;
+  };
 
   const t = dict.admin.payments;
 
   async function handleApprove(id: string) {
-    if (
-      !confirm(locale === "ar" ? "هل أنت متأكد من قبول هذا الإيصال وتفعيل الاشتراك؟" : "Approve payment and activate?")
-    )
+    if (confirmingId !== id) {
+      setConfirmingId(id);
       return;
+    }
+    setConfirmingId(null);
     setProcessingId(id);
     setError(null);
+    setDone(null);
     try {
       const res = await approvePaymentAction(id);
       if (res.ok) {
+        setDone(
+          locale === "ar" ? "اتقبل الدفع واتفعّل اشتراك الطالب." : "Payment approved; the student's access is on.",
+        );
         router.refresh();
       } else {
-        setError(res.error || dict.errors.server);
+        setError(message(res.error));
       }
     } catch {
       setError(dict.errors.server);
@@ -73,9 +85,10 @@ export function AdminPaymentsClient({ locale, dict, payments, currentStatus }: A
       if (res.ok) {
         setRejectingId(null);
         setRejectReason("");
+        setDone(locale === "ar" ? "اترفض الإيصال ووصل للطالب السبب." : "Receipt rejected; the student got the reason.");
         router.refresh();
       } else {
-        setError(res.error || dict.errors.server);
+        setError(message(res.error));
       }
     } catch {
       setError(dict.errors.server);
@@ -128,8 +141,19 @@ export function AdminPaymentsClient({ locale, dict, payments, currentStatus }: A
       </div>
 
       {error && (
-        <div className="rounded-[var(--radius-control)] bg-rose-500/10 p-3 text-xs font-semibold text-rose-500">
+        <div
+          role="alert"
+          className="rounded-[var(--radius-control)] bg-rose-500/10 p-3 text-sm font-semibold text-rose-700 dark:text-rose-300"
+        >
           {error}
+        </div>
+      )}
+      {done && !error && (
+        <div
+          role="status"
+          className="rounded-[var(--radius-control)] bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+        >
+          {done}
         </div>
       )}
 
@@ -178,7 +202,9 @@ export function AdminPaymentsClient({ locale, dict, payments, currentStatus }: A
                       <span className="font-display text-ink font-bold">{formatSar(p.amount, locale)}</span>
                     </td>
                     <td className="text-muted p-3 text-xs">
-                      {new Date(p.createdAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                      {new Date(p.createdAt).toLocaleDateString(
+                        locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                      )}
                     </td>
                     <td className="p-3 text-center">
                       {p.receiptUrl ? (
@@ -203,8 +229,23 @@ export function AdminPaymentsClient({ locale, dict, payments, currentStatus }: A
                             disabled={isProcessing}
                             className="flex min-h-[36px] items-center rounded-[var(--radius-control)] bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                           >
-                            {isProcessing ? "..." : t.approve}
+                            {isProcessing
+                              ? "..."
+                              : confirmingId === p.id
+                                ? locale === "ar"
+                                  ? "متأكد؟ اضغط للتفعيل"
+                                  : "Sure? Click to activate"
+                                : t.approve}
                           </button>
+                          {confirmingId === p.id && (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmingId(null)}
+                              className="text-muted min-h-[36px] px-2 text-xs font-bold"
+                            >
+                              {locale === "ar" ? "إلغاء" : "Cancel"}
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {

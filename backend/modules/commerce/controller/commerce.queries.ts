@@ -1,4 +1,5 @@
 import "server-only";
+import { paymobAvailable } from "@/server/modules/commerce/service/gateway.service";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
 import type { CurrentUser } from "@/server/auth/session";
@@ -57,3 +58,6 @@ export async function loadCodeBatches(user: CurrentUser) {
 export async function loadSettings() {
   return getAllSettings(db());
 }
+
+/** Is card payment through Paymob configured (keys and integration ids set)? */
+export const loadPaymobAvailable = () => paymobAvailable();

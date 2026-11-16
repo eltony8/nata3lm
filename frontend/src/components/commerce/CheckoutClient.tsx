@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Locale } from "@shared/i18n";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatSar } from "@shared/money";
@@ -11,6 +12,7 @@ import {
   previewCheckout,
   startCheckout,
   payByBankTransfer,
+  payWithPaymob,
 } from "@/server/modules/commerce/controller/commerce.controller";
 import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 
@@ -25,9 +27,20 @@ type CheckoutClientProps = {
     accountName: string;
     iban: string;
   };
+  /** Paymob is configured: offer card payment as a second method. */
+  paymobEnabled?: boolean;
 };
 
-export function CheckoutClient({ locale, dict, product, initialQuote, bankDetails }: CheckoutClientProps) {
+export function CheckoutClient({
+  locale,
+  dict,
+  product,
+  initialQuote,
+  bankDetails,
+  paymobEnabled = false,
+}: CheckoutClientProps) {
+  const router = useRouter();
+  const ar = locale === "ar";
   const [plan, setPlan] = useState<"full" | "installments">("full");
   const [quote, setQuote] = useState<Quote>(initialQuote);
   const [couponCode, setCouponCode] = useState("");
@@ -42,6 +55,7 @@ export function CheckoutClient({ locale, dict, product, initialQuote, bankDetail
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [method, setMethod] = useState<"bank" | "paymob">("bank");
   const [copiedIban, setCopiedIban] = useState(false);
 
   const productTitle = locale === "ar" ? product.titleAr : product.titleEn;
@@ -121,91 +135,101 @@ export function CheckoutClient({ locale, dict, product, initialQuote, bankDetail
   }
 
   // Submit Order and Payment
+  // Order first: a zero total (full coupon or credit) is paid by the server at once and needs no
+  // receipt. Otherwise the receipt is uploaded and attached to the order's first due.
   async function handleSubmitOrder() {
-    if (!file) {
+    const free = quote.total === 0;
+    if (!free && !file) {
       setErrorMessage(
-        locale === "ar" ? "يرجى رفع إيصال التحويل البنكي للمتابعة." : "Please upload the payment receipt to proceed.",
+        locale === "ar" ? "ارفع إيصال التحويل البنكي عشان نكمّل." : "Upload the bank transfer receipt to continue.",
       );
       return;
     }
 
     setSubmitting(true);
-    setUploading(true);
     setErrorMessage(null);
+    const commerceError = (code?: string) => {
+      const key = code?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+      return dict.errors.commerce[key] || dict.errors.server;
+    };
 
     try {
-      // 1. Upload receipt file
-      const upRes = await startUpload({
-        purpose: "receipt",
-        name: file.name,
-        mime: file.type,
-        size: file.size,
-      });
+      // 1. Create the order (the server prices it again; the browser's numbers are never trusted).
+      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined });
+      if (!orderRes.ok) {
+        setErrorMessage(commerceError(orderRes.error));
+        return;
+      }
+      if (orderRes.data.paid) {
+        setIsSuccess(true);
+        router.refresh();
+        return;
+      }
+      const orderId = orderRes.data.orderId;
 
+      // 2. Upload the receipt: register it, send the bytes, confirm the stored size.
+      setUploading(true);
+      const upRes = await startUpload({ purpose: "receipt", name: file!.name, mime: file!.type, size: file!.size });
       if (!upRes.ok) {
         const errKey = upRes.error?.replace("upload.", "") as keyof typeof dict.errors.upload;
         setErrorMessage(dict.errors.upload[errKey] || dict.errors.upload.missing);
-        setSubmitting(false);
-        setUploading(false);
         return;
       }
-
       const { fileId, uploadUrl } = upRes.data;
-
-      // PUT file to S3
-      const putRes = await fetch(uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-
+      const putRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file!.type }, body: file });
       if (!putRes.ok) {
         setErrorMessage(dict.errors.upload.missing);
-        setSubmitting(false);
-        setUploading(false);
         return;
       }
-
-      // Confirm upload
       const confRes = await finishUpload(fileId);
       if (!confRes.ok) {
         setErrorMessage(dict.errors.upload.mismatch);
-        setSubmitting(false);
-        setUploading(false);
         return;
       }
-
       setUploading(false);
 
-      // 2. Start Checkout (create order)
-      const orderRes = await startCheckout(product.id, plan, {
-        couponCode: couponCode.trim() || undefined,
-      });
-
-      if (!orderRes.ok) {
-        const errKey = orderRes.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
-        setErrorMessage(dict.errors.commerce[errKey] || dict.errors.server);
-        setSubmitting(false);
-        return;
-      }
-
-      const orderId = orderRes.data.orderId;
-
-      // 3. Submit payment by bank transfer
+      // 3. Attach the receipt to the order's next due (admin reviews it).
       const payRes = await payByBankTransfer(orderId, fileId);
       if (!payRes.ok) {
-        const errKey = payRes.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
-        setErrorMessage(dict.errors.commerce[errKey] || dict.errors.server);
-        setSubmitting(false);
+        setErrorMessage(commerceError(payRes.error));
         return;
       }
-
       setIsSuccess(true);
     } catch {
       setErrorMessage(dict.errors.server);
     } finally {
       setSubmitting(false);
       setUploading(false);
+    }
+  }
+
+  // Card payment through Paymob: create the order, then go to Paymob's hosted page.
+  async function handlePaymob() {
+    setSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined });
+      if (!orderRes.ok) {
+        const key = orderRes.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+        setErrorMessage(dict.errors.commerce[key] || dict.errors.server);
+        return;
+      }
+      if (orderRes.data.paid) {
+        setIsSuccess(true);
+        router.refresh();
+        return;
+      }
+      const res = await payWithPaymob(orderRes.data.orderId, locale);
+      if (!res.ok) {
+        const key = res.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+        setErrorMessage(dict.errors.commerce[key] || dict.errors.server);
+        return;
+      }
+      window.location.assign(res.data.url);
+    } catch {
+      setErrorMessage(dict.errors.server);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -302,7 +326,9 @@ export function CheckoutClient({ locale, dict, product, initialQuote, bankDetail
                           <span className="font-display text-ink font-bold">{formatSar(s.amount, locale)}</span>
                           {idx > 0 && (
                             <span className="text-muted block text-xs">
-                              {new Date(s.dueAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                              {new Date(s.dueAt).toLocaleDateString(
+                                locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
+                              )}
                             </span>
                           )}
                         </div>
@@ -355,109 +381,189 @@ export function CheckoutClient({ locale, dict, product, initialQuote, bankDetail
 
           {step === "payment" && (
             <>
-              {/* Bank Transfer Details */}
-              <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-display text-ink text-base font-bold">{dict.checkout.bankDetailsTitle}</h3>
-                  <button
-                    type="button"
-                    onClick={() => setStep("review")}
-                    className="text-primary text-xs font-semibold hover:underline"
-                  >
-                    {locale === "ar" ? "← العودة لتعديل الخطة" : "← Back to review"}
-                  </button>
-                </div>
-
-                <div className="bg-surface-2/60 space-y-3 rounded-[var(--radius-control)] p-4 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted">{dict.checkout.bankName}:</span>
-                    <span className="text-ink font-bold">{bankName || "—"}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted">{dict.checkout.accountName}:</span>
-                    <span className="text-ink font-bold">{bankDetails.accountName || "—"}</span>
-                  </div>
-                  <div className="border-line border-t pt-3">
-                    <span className="text-muted block text-xs">{dict.checkout.iban}:</span>
-                    <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="text-ink font-mono text-sm font-bold select-all">{bankDetails.iban || "—"}</span>
-                      {bankDetails.iban && (
-                        <button
-                          type="button"
-                          onClick={handleCopyIban}
-                          className="bg-surface hover:bg-surface-2 text-ink border-line rounded border px-2.5 py-1 text-xs font-medium"
-                        >
-                          {copiedIban ? dict.checkout.copied : dict.checkout.copy}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Receipt Upload Section */}
-              <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
-                <h3 className="font-display text-ink mb-2 text-base font-bold">{dict.checkout.uploadReceiptTitle}</h3>
-                <p className="text-muted mb-4 text-xs leading-relaxed">{dict.checkout.uploadPrompt}</p>
-
-                <div className="border-line hover:bg-surface-2/40 relative flex flex-col items-center justify-center rounded-[var(--radius-card)] border-2 border-dashed p-6 text-center transition-colors">
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,application/pdf"
-                    onChange={handleFileSelect}
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  />
-                  {file ? (
-                    <div className="space-y-2">
-                      {filePreview ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={filePreview}
-                          alt="Receipt Preview"
-                          className="mx-auto max-h-40 rounded object-contain shadow-xs"
+              {paymobEnabled && (
+                <fieldset className="border-line bg-surface rounded-[var(--radius-card)] border p-4">
+                  <legend className="text-ink px-1 text-sm font-bold">{ar ? "طريقة الدفع" : "Payment method"}</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {(
+                      [
+                        [
+                          "bank",
+                          ar ? "تحويل بنكي" : "Bank transfer",
+                          ar ? "ترفع الإيصال والإدارة تراجعه" : "Upload the receipt; we review it",
+                        ],
+                        [
+                          "paymob",
+                          ar ? "بطاقة (Paymob)" : "Card (Paymob)",
+                          ar
+                            ? "مدى، فيزا، ماستركارد، Apple Pay: تفعيل فوري"
+                            : "mada, Visa, Mastercard, Apple Pay: instant",
+                        ],
+                      ] as const
+                    ).map(([value, label, hint]) => (
+                      <label
+                        key={value}
+                        className={`flex min-h-[64px] cursor-pointer items-start gap-3 rounded-[var(--radius-control)] border p-3 ${method === value ? "border-primary bg-primary-soft" : "border-line"}`}
+                      >
+                        <input
+                          type="radio"
+                          name="method"
+                          value={value}
+                          checked={method === value}
+                          onChange={() => setMethod(value)}
+                          className="mt-1 size-4"
                         />
-                      ) : (
-                        <div className="text-primary text-3xl">📄</div>
-                      )}
-                      <p className="text-ink text-sm font-bold">{file.name}</p>
-                      <p className="text-muted text-xs">{(file.size / 1024).toFixed(1)} KB</p>
-                      <span className="text-signal-ink inline-block text-xs font-semibold">
-                        ✓ {dict.checkout.fileReady}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      <div className="text-muted mx-auto mb-2 text-3xl">📤</div>
-                      <p className="text-ink text-sm font-bold">
-                        {locale === "ar" ? "اضغط لاختيار ملف الإيصال" : "Click to select receipt file"}
-                      </p>
-                      <p className="text-muted text-xs">PNG, JPG, WEBP, PDF (max 5 MB)</p>
+                        <span>
+                          <span className="text-ink block text-sm font-bold">{label}</span>
+                          <span className="text-muted block text-xs">{hint}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {method === "paymob" ? (
+                <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
+                  <p className="text-ink text-sm leading-relaxed">
+                    {ar
+                      ? "هتتحول لصفحة الدفع الآمنة من Paymob. بعد ما الدفع ينجح، اشتراكك بيتفعّل لوحده خلال ثواني."
+                      : "You'll go to Paymob's secure payment page. Once the payment succeeds, your access opens within seconds."}
+                  </p>
+                  {errorMessage && (
+                    <div
+                      role="alert"
+                      className="mt-4 rounded-[var(--radius-control)] bg-rose-500/10 p-3 text-sm font-medium text-rose-700 dark:text-rose-300"
+                    >
+                      {errorMessage}
                     </div>
                   )}
+                  <button
+                    type="button"
+                    onClick={handlePaymob}
+                    disabled={submitting}
+                    className="bg-primary text-primary-ink mt-5 flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] px-6 text-base font-bold disabled:opacity-50"
+                  >
+                    {submitting
+                      ? ar
+                        ? "بنجهّز صفحة الدفع..."
+                        : "Preparing payment..."
+                      : ar
+                        ? `ادفع ${formatSar(quote.total, locale)} بالبطاقة`
+                        : `Pay ${formatSar(quote.total, locale)} by card`}
+                  </button>
                 </div>
+              ) : (
+                <>
+                  {/* Bank Transfer Details */}
+                  <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h3 className="font-display text-ink text-base font-bold">{dict.checkout.bankDetailsTitle}</h3>
+                      <button
+                        type="button"
+                        onClick={() => setStep("review")}
+                        className="text-primary text-xs font-semibold hover:underline"
+                      >
+                        {locale === "ar" ? "← العودة لتعديل الخطة" : "← Back to review"}
+                      </button>
+                    </div>
 
-                {errorMessage && (
-                  <div className="mt-4 rounded-[var(--radius-control)] bg-rose-500/10 p-3 text-xs font-medium text-rose-500">
-                    {errorMessage}
+                    <div className="bg-surface-2/60 space-y-3 rounded-[var(--radius-control)] p-4 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted">{dict.checkout.bankName}:</span>
+                        <span className="text-ink font-bold">{bankName || "—"}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted">{dict.checkout.accountName}:</span>
+                        <span className="text-ink font-bold">{bankDetails.accountName || "—"}</span>
+                      </div>
+                      <div className="border-line border-t pt-3">
+                        <span className="text-muted block text-xs">{dict.checkout.iban}:</span>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="text-ink font-mono text-sm font-bold select-all">
+                            {bankDetails.iban || "—"}
+                          </span>
+                          {bankDetails.iban && (
+                            <button
+                              type="button"
+                              onClick={handleCopyIban}
+                              className="bg-surface hover:bg-surface-2 text-ink border-line rounded border px-2.5 py-1 text-xs font-medium"
+                            >
+                              {copiedIban ? dict.checkout.copied : dict.checkout.copy}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              {/* Submit Payment Button */}
-              <button
-                type="button"
-                onClick={handleSubmitOrder}
-                disabled={submitting || !file}
-                className="bg-primary hover:bg-primary-hover text-surface flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] px-6 py-3.5 text-center text-base font-bold shadow-md transition-colors disabled:opacity-50"
-              >
-                {submitting
-                  ? uploading
-                    ? dict.checkout.uploading
-                    : locale === "ar"
-                      ? "جاري تأكيد الطلب..."
-                      : "Confirming order..."
-                  : dict.checkout.submitPayment}
-              </button>
+                  {/* Receipt Upload Section */}
+                  <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
+                    <h3 className="font-display text-ink mb-2 text-base font-bold">
+                      {dict.checkout.uploadReceiptTitle}
+                    </h3>
+                    <p className="text-muted mb-4 text-xs leading-relaxed">{dict.checkout.uploadPrompt}</p>
+
+                    <div className="border-line hover:bg-surface-2/40 relative flex flex-col items-center justify-center rounded-[var(--radius-card)] border-2 border-dashed p-6 text-center transition-colors">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,application/pdf"
+                        onChange={handleFileSelect}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      />
+                      {file ? (
+                        <div className="space-y-2">
+                          {filePreview ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={filePreview}
+                              alt="Receipt Preview"
+                              className="mx-auto max-h-40 rounded object-contain shadow-xs"
+                            />
+                          ) : (
+                            <div className="text-primary text-3xl">📄</div>
+                          )}
+                          <p className="text-ink text-sm font-bold">{file.name}</p>
+                          <p className="text-muted text-xs">{(file.size / 1024).toFixed(1)} KB</p>
+                          <span className="text-signal-ink inline-block text-xs font-semibold">
+                            ✓ {dict.checkout.fileReady}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <div className="text-muted mx-auto mb-2 text-3xl">📤</div>
+                          <p className="text-ink text-sm font-bold">
+                            {locale === "ar" ? "اضغط لاختيار ملف الإيصال" : "Click to select receipt file"}
+                          </p>
+                          <p className="text-muted text-xs">PNG, JPG, WEBP, PDF (max 5 MB)</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {errorMessage && (
+                      <div className="mt-4 rounded-[var(--radius-control)] bg-rose-500/10 p-3 text-xs font-medium text-rose-500">
+                        {errorMessage}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Submit Payment Button */}
+                  <button
+                    type="button"
+                    onClick={handleSubmitOrder}
+                    disabled={submitting || (!file && quote.total > 0)}
+                    className="bg-primary text-primary-ink flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] px-6 py-3.5 text-center text-base font-bold shadow-md transition-colors disabled:opacity-50"
+                  >
+                    {submitting
+                      ? uploading
+                        ? dict.checkout.uploading
+                        : locale === "ar"
+                          ? "جاري تأكيد الطلب..."
+                          : "Confirming order..."
+                      : dict.checkout.submitPayment}
+                  </button>
+                </>
+              )}
             </>
           )}
         </div>

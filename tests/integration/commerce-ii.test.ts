@@ -36,9 +36,20 @@ import {
   saveCoupon,
   saveMarketerCode,
 } from "@/server/modules/commerce/service/discounts.service";
-import { handleMoyasarWebhook } from "@/server/modules/commerce/service/gateway.service";
+import {
+  handleMoyasarWebhook,
+  handlePaymobWebhook,
+  startPaymobPayment,
+} from "@/server/modules/commerce/service/gateway.service";
+import { createHmac } from "node:crypto";
+import { paymobHmacString, type PaymobCallback } from "@/server/integrations/payments/paymob";
 import { expireEnrollments, runInstallmentsJob } from "@/server/modules/commerce/service/installments-job.service";
-import { creditBalance, earningsBalance, recordPayout } from "@/server/modules/commerce/service/ledger.service";
+import {
+  creditBalance,
+  earningsBalance,
+  fitShares,
+  recordPayout,
+} from "@/server/modules/commerce/service/ledger.service";
 import { hasActiveEnrollment } from "@/server/modules/lessons/service/lessons.service";
 import { approvePayment, createOrder, submitBankTransfer } from "@/server/modules/commerce/service/orders.service";
 import { saveProduct } from "@/server/modules/commerce/service/products.service";
@@ -57,6 +68,8 @@ const omar = mk("omar", ["student"]);
 const lina = mk("lina", ["student"]);
 const nour = mk("nour", ["student"]);
 const huda = mk("huda", ["student"]);
+const yara = mk("yara", ["student"]);
+const teacher2 = mk("teacher2", ["teacher"]);
 
 let courseId = "";
 const lessonIds: string[] = [];
@@ -124,7 +137,7 @@ async function cleanup() {
 
 beforeAll(async () => {
   await cleanup();
-  for (const u of [admin, teacher, marketer, sara, omar, lina, nour, huda]) {
+  for (const u of [admin, teacher, marketer, sara, omar, lina, nour, huda, yara, teacher2]) {
     await db.insert(users).values({ id: u.id, name: u.id, email: `${u.id}@nata3lm.test`, emailVerified: true });
     await db.insert(userRoles).values(u.roles.map((role) => ({ userId: u.id, role })));
   }
@@ -374,6 +387,90 @@ describe("Moyasar webhook (FR-073)", () => {
     expect(await handleMoyasarWebhook(db, body(due.amount))).toMatchObject({ body: "duplicate" });
     const [paid] = await db.select().from(orders).where(eq(orders.id, order.orderId));
     expect(paid.status).toBe("paid");
+  });
+});
+
+describe("Paymob (owner request 2026-11-16)", () => {
+  it("starts a hosted checkout for the next due, then only a signed, matching callback approves it", async () => {
+    Object.assign(process.env, {
+      PAYMOB_SECRET_KEY: "sk_test",
+      PAYMOB_PUBLIC_KEY: "pk_test",
+      PAYMOB_HMAC_SECRET: "hmac-test",
+      PAYMOB_INTEGRATION_IDS: "123",
+    });
+    const order = await createOrder(db, yara, { productId: lifeId, plan: "full" });
+    const [due] = await db.select().from(installmentDues).where(eq(installmentDues.orderId, order.orderId));
+
+    // Start: the intention carries our order and due; nobody else can start a payment for this order.
+    let sent: { reference: string; amountHalalas: number } | null = null;
+    const fake = async (input: { reference: string; amountHalalas: number }) => {
+      sent = input;
+      return { url: "https://ksa.paymob.com/unifiedcheckout/?x", intentionId: "int_1" };
+    };
+    await expect(startPaymobPayment(db, omar, order.orderId, "ar", fake as never)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    const started = await startPaymobPayment(db, yara, order.orderId, "ar", fake as never);
+    expect(started.url).toContain("unifiedcheckout");
+    expect(sent!.amountHalalas).toBe(due.amount);
+
+    const obj = (amount: number, id: number, success = true): PaymobCallback["obj"] => ({
+      id,
+      amount_cents: amount,
+      created_at: "2026-11-16T10:00:00.000000",
+      currency: "SAR",
+      error_occured: false,
+      has_parent_transaction: false,
+      integration_id: 123,
+      is_3d_secure: true,
+      is_auth: false,
+      is_capture: false,
+      is_refunded: false,
+      is_standalone_payment: true,
+      is_voided: false,
+      owner: 1,
+      pending: false,
+      success,
+      order: { id: 9000 + id, merchant_order_id: sent!.reference },
+      source_data: { pan: "2346", sub_type: "MasterCard", type: "card" },
+    });
+    const sign = (o: PaymobCallback["obj"]) =>
+      createHmac("sha512", "hmac-test").update(paymobHmacString(o)).digest("hex");
+    const call = (o: PaymobCallback["obj"], hmac = sign(o)) =>
+      handlePaymobWebhook(db, { type: "TRANSACTION", obj: o }, hmac);
+
+    expect((await call(obj(due.amount, 1), "0".repeat(128))).status).toBe(401); // forged
+    expect(await call(obj(due.amount, 2, false))).toMatchObject({ body: "ignored" }); // declined card
+    expect(await call(obj(due.amount - 1, 3))).toMatchObject({ body: "rejected" }); // wrong amount
+    expect(await call(obj(due.amount, 4))).toMatchObject({ body: "applied" });
+    expect(await call(obj(due.amount, 4))).toMatchObject({ body: "duplicate" }); // Paymob retries
+    const [paid] = await db.select().from(orders).where(eq(orders.id, order.orderId));
+    expect(paid.status).toBe("paid");
+    expect(await hasActiveEnrollment(db, yara.id, courseId)).toBe(true);
+    // Paid: no second payment can start.
+    await expect(startPaymobPayment(db, yara, order.orderId, "ar", fake as never)).rejects.toMatchObject({
+      code: "wrong_status",
+    });
+  });
+});
+
+describe("teacher shares never block a payment (bug 2026-11-16)", () => {
+  it("the admin can't set a subject's teacher shares above 100% in total", async () => {
+    // The first teacher already has 40%; 70% more would be 110%.
+    await expect(
+      setCourseStaff(db, admin, courseId, { userId: teacher2.id, role: "teacher", revenueShareBps: 7000 }),
+    ).rejects.toMatchObject({ code: "shares_over_100" });
+    await setCourseStaff(db, admin, courseId, { userId: teacher2.id, role: "teacher", revenueShareBps: 6000 });
+    await setCourseStaff(db, admin, courseId, { userId: teacher2.id, role: "assistant", revenueShareBps: 0 });
+  });
+
+  it("shares that already add up to more than 100% are scaled down, so approval still works", () => {
+    const fitted = fitShares([
+      { userId: "a", shareBps: 6000 },
+      { userId: "b", shareBps: 6000 },
+    ]);
+    expect(fitted.map((t) => t.shareBps)).toEqual([5000, 5000]);
+    expect(fitShares([{ userId: "a", shareBps: 4000 }])).toEqual([{ userId: "a", shareBps: 4000 }]);
   });
 });
 

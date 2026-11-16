@@ -33,7 +33,8 @@ export class CourseRuleError extends Error {
       | "slug_taken"
       | "invalid_reference"
       | "invalid_order"
-      | "not_a_teacher",
+      | "not_a_teacher"
+      | "shares_over_100",
   ) {
     super(code);
     this.name = "CourseRuleError";
@@ -132,6 +133,11 @@ export async function setCourseStaff(db: Db, actor: Actor | null, courseId: stri
     if (data.role === "teacher" && !(await repo.hasTeacherRole(tx, data.userId)))
       throw new CourseRuleError("not_a_teacher");
     const share = data.role === "assistant" ? 0 : data.revenueShareBps;
+    // All teachers of a course together can't take more than 100% of what it earns.
+    const others = (await repo.staffOf(tx, courseId))
+      .filter((s) => s.userId !== data.userId && s.role === "teacher")
+      .reduce((sum, s) => sum + s.revenueShareBps, 0);
+    if (others + share > 10_000) throw new CourseRuleError("shares_over_100");
     const before = await repo.findStaff(tx, courseId, data.userId);
     await repo.upsertStaff(tx, { courseId, userId: data.userId, role: data.role, revenueShareBps: share });
     await audit(tx, actor, "course.staff.set", courseId, before, { ...data, revenueShareBps: share });

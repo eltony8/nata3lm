@@ -69,9 +69,9 @@ export async function recordPaymentEntries(
   // Net is shared evenly across the courses of the product; each course's teachers take their share.
   const perCourse = Math.floor(first.net / Math.max(1, courseIds.length));
   for (const courseId of courseIds) {
-    const teachers = staff
-      .filter((s) => s.courseId === courseId)
-      .map((s) => ({ userId: s.userId, shareBps: s.revenueShareBps }));
+    const teachers = fitShares(
+      staff.filter((s) => s.courseId === courseId).map((s) => ({ userId: s.userId, shareBps: s.revenueShareBps })),
+    );
     const split = splitPayment({ paid: perCourse, fee: 0, teachers });
     for (const t of split.teacherShares)
       if (t.amount > 0)
@@ -169,4 +169,14 @@ export async function recordPayout(db: Db, actor: Actor | null, input: unknown) 
     });
     return { payoutId, balanceAfter: balance - data.amount };
   });
+}
+
+/**
+ * Teacher shares of one course, scaled down proportionally when they add up to more than 100%
+ * (old data, or edits made before the 100% check). A payment approval must never fail because of it.
+ */
+export function fitShares(teachers: { userId: string; shareBps: number }[]) {
+  const total = teachers.reduce((sum, t) => sum + Math.max(0, t.shareBps), 0);
+  if (total <= 10_000) return teachers;
+  return teachers.map((t) => ({ ...t, shareBps: Math.floor((Math.max(0, t.shareBps) * 10_000) / total) }));
 }

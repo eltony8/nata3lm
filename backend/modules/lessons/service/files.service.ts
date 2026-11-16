@@ -44,7 +44,12 @@ function assertCanUpload(actor: Actor, purpose: FilePurpose) {
     throw new ForbiddenError("courses.create");
 }
 
-/** Step 1: register the file and get a signed PUT URL (type and size are fixed in the signature). */
+/**
+ * Step 1: register the file and get where to PUT it. By default that's our own route
+ * (`/api/uploads/<id>`): the server checks the file and stores it, so uploads never depend on the
+ * bucket's CORS settings. `UPLOAD_DIRECT=true` hands out a signed bucket URL instead (faster for big
+ * files, but the bucket must allow PUT from the site's origin).
+ */
 export async function createUpload(db: Db, actor: Actor | null, input: unknown): Promise<UploadTicketDto> {
   if (!actor) throw new ForbiddenError("self");
   const data = uploadInput.parse(input);
@@ -71,8 +76,31 @@ export async function createUpload(db: Db, actor: Actor | null, input: unknown):
     purpose: data.purpose,
     ownerId: actor.id,
   });
-  const uploadUrl = await storage.signUpload(bucketKey, data.mime, data.size);
+  const uploadUrl =
+    process.env.UPLOAD_DIRECT === "true"
+      ? await storage.signUpload(bucketKey, data.mime, data.size)
+      : `/api/uploads/${id}`;
   return { fileId: id, uploadUrl, expiresIn: storage.SIGNED_URL_TTL_SECONDS };
+}
+
+/**
+ * Step 1b (default path): the browser PUTs the bytes to our route and the server stores them.
+ * Only the owner, only before it was confirmed, only the declared type and exactly the declared size.
+ */
+export async function storeUploadContent(
+  db: Db,
+  actor: Actor | null,
+  fileId: string,
+  contentType: string | null,
+  body: Uint8Array,
+) {
+  if (!actor) throw new ForbiddenError("self");
+  const file = await filesRepository.findById(db, fileId);
+  if (!file || file.ownerId !== actor.id || file.uploaded) throw new ForbiddenError("self");
+  if ((contentType ?? "").split(";")[0].trim() !== file.mime) throw new UploadRejectedError("type");
+  if (body.byteLength !== file.size) throw new UploadRejectedError("mismatch");
+  await storage.putObject(file.bucketKey, body, file.mime);
+  return { stored: true };
 }
 
 /** Step 2: after the browser PUT, confirm the object exists with the declared size. */
