@@ -13,6 +13,7 @@ const themes = {
   console: () => import("./console"),
   learnx: () => import("./learnx"),
   sama: () => import("./sama"),
+  waha: () => import("./waha"),
 } satisfies Record<ThemeId, () => Promise<{ default: ThemeModule }>>;
 
 export async function loadTheme(id: ThemeId): Promise<ThemeModule> {

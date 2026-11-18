@@ -1,0 +1,94 @@
+/*
+ * Waha (واحة) theme: a mint page, deep green rounded panels, calm green actions and a bright lime
+ * accent, with simple geometric shapes. Direction requested by the owner on 2026-11-18.
+ */
+[data-theme="waha"] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #e6f3f0;
+  --color-ink: #0b3b39;
+  --color-muted: #4a6662;
+  --color-line: #d5e6e1;
+  --color-line-strong: #b4cfc8;
+  --color-primary: #136f5f;
+  --color-primary-ink: #ffffff;
+  --color-primary-soft: #e6f3f0;
+  --color-signal: #e9f53e;
+  --color-signal-ink: #4f5600;
+  --color-signal-soft: #f7fbc4;
+  --color-grid: #eef7f4;
+  --color-deep: #0a3a38;
+  --color-deep-ink: #ffffff;
+  --waha-sage: #cfe0c9;
+  --radius-card: 14px;
+  --radius-control: 8px;
+  color-scheme: light;
+}
+
+[data-theme="waha"][data-mode="dark"] {
+  --color-bg: #07211f;
+  --color-surface: #0c2e2b;
+  --color-surface-2: #123b37;
+  --color-ink: #e8f4f1;
+  --color-muted: #a3bdb8;
+  --color-line: #1c4a45;
+  --color-line-strong: #29605a;
+  --color-primary: #4cc7ae;
+  --color-primary-ink: #06211e;
+  --color-primary-soft: #123b37;
+  --color-signal: #e9f53e;
+  --color-signal-ink: #e9f53e;
+  --color-signal-soft: #33380f;
+  --color-grid: #0a2926;
+  --color-deep: #052120;
+  --color-deep-ink: #ffffff;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="waha"][data-mode="system"] {
+    --color-bg: #07211f;
+    --color-surface: #0c2e2b;
+    --color-surface-2: #123b37;
+    --color-ink: #e8f4f1;
+    --color-muted: #a3bdb8;
+    --color-line: #1c4a45;
+    --color-line-strong: #29605a;
+    --color-primary: #4cc7ae;
+    --color-primary-ink: #06211e;
+    --color-primary-soft: #123b37;
+    --color-signal: #e9f53e;
+    --color-signal-ink: #e9f53e;
+    --color-signal-soft: #33380f;
+    --color-grid: #0a2926;
+    --color-deep: #052120;
+    --color-deep-ink: #ffffff;
+    color-scheme: dark;
+  }
+}
+
+/* Anything placed on a deep green panel: shared page content recolors itself through the tokens. */
+[data-theme="waha"] .waha-on-deep {
+  --color-ink: #ffffff;
+  --color-muted: #c6dbd6;
+  --color-primary: #e9f53e;
+  --color-line: rgb(255 255 255 / 0.18);
+  color: #ffffff;
+}
+
+/* The hand-drawn ring around one word of a heading. */
+[data-theme="waha"] .scribble {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.25em;
+}
+
+[data-theme="waha"] .scribble::after {
+  content: "";
+  position: absolute;
+  inset: -0.02em -0.1em -0.08em;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  transform: rotate(-2deg);
+  pointer-events: none;
+}

@@ -29,4 +29,4 @@ export const englishLink = (page: Page) =>
     .first();
 
 /** Theme ids the site can be using (the owner picks one in Theme Studio). */
-export const THEME_IDS = /^(bosla|market|console|learnx|sama)$/;
+export const THEME_IDS = /^(bosla|market|console|learnx|sama|waha)$/;

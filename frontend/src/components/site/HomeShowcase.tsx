@@ -90,10 +90,14 @@ export async function HomeShowcase({
     {
       title: t("اختر جامعتك ومادتك", "Pick your university and subject"),
       text: t("أو مسار القدرات والتحصيلي.", "Or the Qudurat / Tahsili track."),
+      href: links.universities,
+      cta: t("تصفّح الجامعات", "Browse universities"),
     },
     {
       title: t("جرّب درسًا مجانيًا", "Try a free lesson"),
       text: t("شاهد أسلوب الشرح بنفسك قبل أن تشترك.", "See the teaching style before you subscribe."),
+      href: links.freeLesson,
+      cta: t("جرّب الآن", "Try it now"),
     },
     {
       title: t("اشترك وابدأ", "Subscribe and start"),
@@ -101,6 +105,8 @@ export async function HomeShowcase({
         "كاملًا أو بالتقسيط، وتُفتح لك المادة فور تأكيد الدفع.",
         "Full or in installments; the subject opens as soon as payment is confirmed.",
       ),
+      href: links.signUp,
+      cta: t("أنشئ حسابك", "Create your account"),
     },
   ];
 
@@ -152,7 +158,8 @@ export async function HomeShowcase({
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="featured-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-                  {t("المواد المتاحة", "Available subjects")}
+                  {ar ? "المواد " : "Available "}
+                  <span className="scribble">{t("المتاحة", "subjects")}</span>
                 </h2>
                 <p className="text-muted mt-1 text-sm">
                   {t("ابدأ بدرس مجاني في أي مادة.", "Start with a free lesson in any subject.")}
@@ -173,7 +180,9 @@ export async function HomeShowcase({
         <section aria-labelledby="why-title" className="flex flex-col gap-8">
           <div className="text-center">
             <h2 id="why-title" className="font-display text-ink text-2xl font-black sm:text-4xl">
-              {t("كل ما تحتاجه لتنجح في مادتك", "Everything you need to pass your subject")}
+              {t("كل ما تحتاجه ", "Everything you need ")}
+              <span className="scribble">{t("لتنجح", "to pass")}</span>
+              {t(" في مادتك", " your subject")}
             </h2>
             <p className="text-muted mx-auto mt-3 max-w-2xl text-sm sm:text-base">
               {t(
@@ -203,20 +212,28 @@ export async function HomeShowcase({
 
         <section aria-labelledby="how-title" className="flex flex-col gap-8">
           <h2 id="how-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
-            {t("تبدأ في ثلاث خطوات", "Start in three steps")}
+            {t("تبدأ في ", "Start in ")}
+            <span className="scribble">{t("ثلاث خطوات", "three steps")}</span>
           </h2>
-          <ol className="relative grid gap-4 sm:grid-cols-3">
-            <div
-              aria-hidden="true"
-              className="border-line absolute inset-x-[16%] top-10 hidden border-t-2 border-dashed sm:block"
-            />
+          <ol className="grid gap-4 md:grid-cols-3">
             {steps.map((s, i) => (
-              <li key={s.title} className="relative flex flex-col items-center text-center">
-                <span className="bg-signal text-deep ring-bg relative z-10 grid size-20 place-items-center rounded-full text-3xl font-black ring-8">
-                  {nf.format(i + 1)}
+              <li
+                key={s.title}
+                className="border-primary/50 flex flex-col items-center rounded-[var(--radius-card)] border p-5 text-center"
+              >
+                <span className="bg-surface-2 grid h-32 w-full place-items-center rounded-[var(--radius-control)]">
+                  <span className="bg-primary text-primary-ink grid size-14 place-items-center rounded-full text-2xl font-black">
+                    {nf.format(i + 1)}
+                  </span>
                 </span>
                 <h3 className="text-ink mt-4 text-lg font-black">{s.title}</h3>
-                <p className="text-muted mt-1 max-w-xs text-sm">{s.text}</p>
+                <p className="text-muted mt-1 mb-4 max-w-xs text-sm">{s.text}</p>
+                <Link
+                  href={s.href}
+                  className="bg-primary text-primary-ink mt-auto inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline"
+                >
+                  {s.cta}
+                </Link>
               </li>
             ))}
           </ol>
@@ -254,7 +271,8 @@ export async function HomeShowcase({
 
         <section aria-labelledby="faq-title" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
           <h2 id="faq-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
-            {t("أسئلة شائعة", "Frequently asked questions")}
+            {t("أسئلة ", "Frequently asked ")}
+            <span className="scribble">{t("شائعة", "questions")}</span>
           </h2>
           <div className="flex flex-col gap-3">
             {faqs.map((f) => (
