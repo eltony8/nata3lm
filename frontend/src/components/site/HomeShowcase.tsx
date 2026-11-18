@@ -2,10 +2,12 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import type { CourseCardProps, SlotBase } from "@/themes/contracts";
 import { loadHomeShowcase } from "@/server/modules/catalog/controller/catalog.queries";
+import { loadPaymobAvailable } from "@/server/modules/commerce/controller/commerce.queries";
 
 /**
- * Home page sections under the theme's hero (owner request 2026-11-15: a stronger landing page
- * for the Saudi market). Real numbers only; featured subjects use the theme's CourseCard slot.
+ * Home page sections under the theme's hero (owner request 2026-11-18: a professional landing page
+ * for the Saudi market). Order: featured subjects, why us, how it works, payment and trust,
+ * FAQ, final call. Platform statistics stay in the admin and teacher dashboards (owner decision).
  */
 export async function HomeShowcase({
   base,
@@ -18,186 +20,317 @@ export async function HomeShowcase({
 }) {
   const { locale } = base;
   const ar = locale === "ar";
+  const t = (a: string, e: string) => (ar ? a : e);
   const { featured } = await loadHomeShowcase();
-  const features = [
+  // Card payment is only advertised once the gateway is actually configured.
+  const cardOn = loadPaymobAvailable();
+  const nf = new Intl.NumberFormat(ar ? "ar-SA-u-nu-latn" : "en-US");
+
+  const features: { icon: IconName; title: string; text: string; wide?: boolean }[] = [
     {
-      icon: "book" as IconName,
-      ar: ["شرح على قد المنهج", "كل محاضرة متقسمة لدروس قصيرة بشرح بسيط، والمصطلحات بالإنجليزي زي الامتحان."],
-      en: [
-        "Explained to your syllabus",
-        "Each lecture in short lessons, with the English terms you'll see in the exam.",
-      ],
+      icon: "book",
+      title: t("شرح على قدر المنهج", "Explained to your syllabus"),
+      text: t(
+        "كل محاضرة مقسّمة إلى دروس قصيرة وبسيطة، والمصطلحات بالإنجليزية كما ستراها في الاختبار.",
+        "Each lecture is split into short, simple lessons, with the English terms you will see in the exam.",
+      ),
+      wide: true,
     },
     {
-      icon: "flask" as IconName,
-      ar: ["جرّب بإيدك", "تفاعلات ولابات حية: بوابات منطقية وخوارزميات وPython وSQL جوه المتصفح."],
-      en: ["Learn by doing", "Live widgets and labs: logic gates, algorithms, Python and SQL in the browser."],
+      icon: "flask",
+      title: t("جرّب بنفسك", "Learn by doing"),
+      text: t(
+        "بوابات منطقية، خوارزميات، Python وSQL تعمل داخل المتصفح بدون تثبيت أي شيء.",
+        "Logic gates, algorithms, Python and SQL run in your browser with nothing to install.",
+      ),
     },
     {
-      icon: "clock" as IconName,
-      ar: ["امتحانات زي الحقيقة", "كويزات وامتحانات بوقت ونتيجة فورية مع شرح كل سؤال."],
-      en: ["Real-exam practice", "Timed quizzes and exams with instant results and an explanation for every question."],
+      icon: "clock",
+      title: t("اختبارات تشبه الحقيقي", "Real-exam practice"),
+      text: t(
+        "اختبارات بوقت محدد ونتيجة فورية مع شرح كل سؤال، لتعرف نقاط ضعفك قبل الموعد.",
+        "Timed quizzes with instant results and an explanation for every question.",
+      ),
     },
     {
-      icon: "card" as IconName,
-      ar: ["ادفع براحتك", "اشتراك كامل أو تقسيط على دفعات، تحويل بنكي أو أكواد تفعيل."],
-      en: ["Pay your way", "Full price or installments, bank transfer or activation codes."],
+      icon: "award",
+      title: t("نقاط ومكافآت", "Points and rewards"),
+      text: t(
+        "كل درس تُنهيه واختبار تنجح فيه يمنحك نقاطًا تتحول إلى رصيد خصم.",
+        "Every finished lesson and passed quiz earns points you turn into discount credit.",
+      ),
     },
     {
-      icon: "award" as IconName,
-      ar: ["نقاط ومكافآت", "كل درس تخلّصه وكل اختبار تنجح فيه بنقاط تتحول لرصيد خصم."],
-      en: ["Points and rewards", "Every lesson and passed quiz earns points you turn into discount credit."],
+      icon: "wallet",
+      title: t("محفظتك الخاصة", "Your own wallet"),
+      text: t(
+        "اشحن رصيدك مرة واحدة واشترك به في أي مادة، أو اشترِ باقة مواد بسعر أوفر.",
+        "Top up once and subscribe to any subject, or buy a multi-subject package for less.",
+      ),
     },
     {
-      icon: "lock" as IconName,
-      ar: ["محتوى محمي", "فيديوهات محمية من التحميل والمشاركة، عشان المحتوى يفضل قيّم."],
-      en: ["Protected content", "Videos protected from downloading and sharing."],
+      icon: "lock",
+      title: t("محتوى محمي", "Protected content"),
+      text: t(
+        "الفيديوهات محمية من التحميل والمشاركة، حفاظًا على جهد المدرسين وقيمة اشتراكك.",
+        "Videos are protected from downloading and sharing, which keeps the content worth paying for.",
+      ),
     },
     {
-      icon: "chart" as IconName,
-      ar: ["كمّل من مكان ما وقفت", "تقدمك في كل مادة محفوظ، وتشوف إيه اللي فاضلك قبل الامتحان."],
-      en: ["Pick up where you left off", "Your progress is saved; see what's left before the exam."],
-    },
-    {
-      icon: "chat" as IconName,
-      ar: ["دعم سريع", "اسأل تحت كل درس والمدرس يرد، أو كلّمنا على واتساب."],
-      en: ["Quick support", "Ask under any lesson and the teacher answers, or message us on WhatsApp."],
+      icon: "chat",
+      title: t("اسأل وسيجيبك المدرس", "Ask and the teacher answers"),
+      text: t(
+        "اكتب سؤالك تحت أي درس، أو راسلنا على واتساب إن احتجت مساعدة.",
+        "Ask under any lesson, or message us on WhatsApp if you need help.",
+      ),
     },
   ];
 
   const steps = [
     {
-      ar: ["اختار جامعتك ومادتك", "أو مسار القدرات والتحصيلي."],
-      en: ["Pick your university and subject", "Or the Qudurat / Tahsili track."],
+      title: t("اختر جامعتك ومادتك", "Pick your university and subject"),
+      text: t("أو مسار القدرات والتحصيلي.", "Or the Qudurat / Tahsili track."),
     },
     {
-      ar: ["جرّب درس مجاني", "شوف الشرح بنفسك قبل ما تشترك."],
-      en: ["Try a free lesson", "See the teaching before you pay."],
+      title: t("جرّب درسًا مجانيًا", "Try a free lesson"),
+      text: t("شاهد أسلوب الشرح بنفسك قبل أن تشترك.", "See the teaching style before you subscribe."),
     },
     {
-      ar: ["اشترك وابدأ", "كامل أو بالتقسيط، والمادة تفتح لك على طول."],
-      en: ["Subscribe and start", "Full or in installments; access opens right away."],
+      title: t("اشترك وابدأ", "Subscribe and start"),
+      text: t(
+        "كاملًا أو بالتقسيط، وتُفتح لك المادة فور تأكيد الدفع.",
+        "Full or in installments; the subject opens as soon as payment is confirmed.",
+      ),
+    },
+  ];
+
+  const pay = [
+    ...(cardOn ? [t("بطاقة مدى / فيزا", "mada / Visa card")] : []),
+    t("تحويل بنكي", "Bank transfer"),
+    t("رصيد المحفظة", "Wallet balance"),
+    t("تقسيط على 3 دفعات", "3 installments"),
+    t("أكواد التفعيل", "Activation codes"),
+    t("نقاط الولاء", "Loyalty points"),
+  ];
+
+  const faqs = [
+    {
+      q: t("هل أستطيع تجربة الشرح قبل الدفع؟", "Can I try the teaching before paying?"),
+      a: t(
+        "نعم. المواد التي فيها دروس مجانية تقدر تجربها بدون اشتراك.",
+        "Yes. Subjects with free lessons can be tried without a subscription.",
+      ),
+    },
+    {
+      q: t("كيف أدفع؟ وهل يوجد تقسيط؟", "How do I pay? Are there installments?"),
+      a: t(
+        `${cardOn ? "بالبطاقة أو " : "ب"}التحويل البنكي أو رصيد المحفظة أو كود تفعيل. وبعض المواد تتيح التقسيط على ثلاث دفعات.`,
+        `${cardOn ? "By card, bank" : "By bank"} transfer, wallet balance or an activation code. Some subjects allow three installments.`,
+      ),
+    },
+    {
+      q: t("ماذا لو لم تناسبني المادة؟", "What if the subject is not right for me?"),
+      a: t(
+        "يمكنك طلب الاسترداد وفق سياسة الاسترداد المعلنة، ويراجعه فريقنا.",
+        "You can request a refund under the published refund policy, and our team reviews it.",
+      ),
+    },
+    {
+      q: t("هل أستطيع الدخول من أكثر من جهاز؟", "Can I sign in from more than one device?"),
+      a: t(
+        "حتى جهازين لكل حساب لحماية المحتوى، ويمكنك إدارة أجهزتك من صفحة الأجهزة.",
+        "Up to two devices per account to protect the content; manage them from the devices page.",
+      ),
     },
   ];
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-10 sm:px-6 lg:px-8">
-      {featured.length > 0 && (
-        <section aria-labelledby="featured-title" className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="featured-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-                {ar ? "المواد" : "Subjects"}
-              </h2>
-              <p className="text-muted mt-1 text-sm">
-                {ar ? "ابدأ بدرس مجاني في أي مادة." : "Start with a free lesson in any subject."}
-              </p>
+    <div className="flex flex-col">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 py-14 sm:px-6 lg:px-8">
+        {featured.length > 0 && (
+          <section aria-labelledby="featured-title" className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="featured-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
+                  {t("المواد المتاحة", "Available subjects")}
+                </h2>
+                <p className="text-muted mt-1 text-sm">
+                  {t("ابدأ بدرس مجاني في أي مادة.", "Start with a free lesson in any subject.")}
+                </p>
+              </div>
+              <Link href={`/${locale}/courses`} className="text-primary text-sm font-bold">
+                {t("كل المواد ←", "All subjects →")}
+              </Link>
             </div>
-            <Link href={`/${locale}/courses`} className="text-primary text-sm font-bold">
-              {ar ? "كل المواد ←" : "All subjects →"}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((c) => (
+                <CourseCard key={c.id} {...base} course={c} href={`/${locale}/courses/${c.slug}`} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="why-title" className="flex flex-col gap-8">
+          <div className="text-center">
+            <h2 id="why-title" className="font-display text-ink text-2xl font-black sm:text-4xl">
+              {t("كل ما تحتاجه لتنجح في مادتك", "Everything you need to pass your subject")}
+            </h2>
+            <p className="text-muted mx-auto mt-3 max-w-2xl text-sm sm:text-base">
+              {t(
+                "شرح واضح، تدريب عملي، وأدوات تتابع تقدمك خطوة بخطوة.",
+                "Clear teaching, hands-on practice and tools that track your progress step by step.",
+              )}
+            </p>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f, i) => (
+              <li
+                key={f.title}
+                className={`border-line hover:border-primary/40 flex flex-col gap-3 rounded-[var(--radius-card)] border p-6 transition-shadow hover:shadow-lg ${f.wide ? "lg:col-span-2" : ""} ${i === 0 ? "bg-primary-soft" : "bg-surface"}`}
+              >
+                <span
+                  className="bg-primary text-primary-ink grid size-12 place-items-center rounded-[var(--radius-control)]"
+                  aria-hidden="true"
+                >
+                  <FeatureIcon name={f.icon} />
+                </span>
+                <h3 className="text-ink text-lg font-black">{f.title}</h3>
+                <p className="text-muted leading-relaxed">{f.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="how-title" className="flex flex-col gap-8">
+          <h2 id="how-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
+            {t("تبدأ في ثلاث خطوات", "Start in three steps")}
+          </h2>
+          <ol className="relative grid gap-4 sm:grid-cols-3">
+            <div
+              aria-hidden="true"
+              className="border-line absolute inset-x-[16%] top-10 hidden border-t-2 border-dashed sm:block"
+            />
+            {steps.map((s, i) => (
+              <li key={s.title} className="relative flex flex-col items-center text-center">
+                <span className="bg-signal text-deep ring-bg relative z-10 grid size-20 place-items-center rounded-full text-3xl font-black ring-8">
+                  {nf.format(i + 1)}
+                </span>
+                <h3 className="text-ink mt-4 text-lg font-black">{s.title}</h3>
+                <p className="text-muted mt-1 max-w-xs text-sm">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section
+          aria-labelledby="pay-title"
+          className="border-line bg-surface-2 grid items-center gap-6 rounded-[var(--radius-card)] border p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]"
+        >
+          <div>
+            <h2 id="pay-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
+              {t("ادفع بالطريقة التي تناسبك", "Pay the way that suits you")}
+            </h2>
+            <p className="text-muted mt-3 leading-relaxed">
+              {t(
+                "أسعار واضحة بالريال السعودي، وسياسة استرداد معلنة، وبدون اشتراكات خفية.",
+                "Clear prices in Saudi riyals, a published refund policy and no hidden subscriptions.",
+              )}
+            </p>
+            <Link href={`/${locale}/refund-policy`} className="text-primary mt-3 inline-block text-sm font-bold">
+              {t("اقرأ سياسة الاسترداد ←", "Read the refund policy →")}
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((c) => (
-              <CourseCard key={c.id} {...base} course={c} href={`/${locale}/courses/${c.slug}`} />
+          <ul className="flex flex-wrap gap-3">
+            {pay.map((p) => (
+              <li
+                key={p}
+                className="border-line bg-surface text-ink rounded-full border px-5 py-3 text-sm font-bold shadow-sm"
+              >
+                {p}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="faq-title" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <h2 id="faq-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
+            {t("أسئلة شائعة", "Frequently asked questions")}
+          </h2>
+          <div className="flex flex-col gap-3">
+            {faqs.map((f) => (
+              <details key={f.q} className="border-line bg-surface group rounded-[var(--radius-card)] border px-5 py-1">
+                <summary className="text-ink flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold">
+                  {f.q}
+                  <span className="text-primary text-xl transition-transform group-open:rotate-45" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <p className="text-muted pb-4 leading-relaxed">{f.a}</p>
+              </details>
             ))}
           </div>
-        </section>
-      )}
-
-      <section aria-labelledby="why-title" className="flex flex-col gap-5">
-        <div className="text-center">
-          <h2 id="why-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-            {ar ? "ليه نتعلم؟" : "Why Nata3lm?"}
-          </h2>
-          <p className="text-muted mx-auto mt-2 max-w-2xl text-sm sm:text-base">
-            {ar
-              ? "كل اللي محتاجه عشان تفهم المادة وتنجح فيها، في مكان واحد."
-              : "Everything you need to understand your subject and pass it, in one place."}
+          <p className="text-center text-sm">
+            <Link href={`/${locale}/faq`} className="text-primary font-bold">
+              {t("كل الأسئلة الشائعة ←", "All questions →")}
+            </Link>
           </p>
-        </div>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f) => (
-            <li
-              key={f.en[0]}
-              className="border-line bg-surface flex flex-col gap-2 rounded-[var(--radius-card)] border p-5"
+        </section>
+
+        <section className="bg-deep text-deep-ink relative isolate overflow-hidden rounded-[var(--radius-card)] p-8 text-center sm:p-14">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10"
+            style={{
+              backgroundImage:
+                "radial-gradient(50% 80% at 100% 0%, color-mix(in srgb, var(--color-primary) 55%, transparent), transparent 70%), radial-gradient(40% 70% at 0% 100%, color-mix(in srgb, var(--color-signal) 22%, transparent), transparent 70%)",
+            }}
+          />
+          <h2 className="font-display text-2xl font-black sm:text-4xl">
+            {t("ابدأ اليوم بدرس مجاني", "Start today with a free lesson")}
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl opacity-90">
+            {t(
+              "أنشئ حسابك في دقيقة وشاهد بنفسك كيف يصبح الفهم أسهل.",
+              "Create your account in a minute and see how much easier understanding gets.",
+            )}
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              href={links.signUp}
+              className="bg-signal text-deep inline-flex min-h-[52px] items-center rounded-full px-8 text-base font-black no-underline"
             >
-              <span
-                className="bg-primary-soft text-primary grid size-11 place-items-center rounded-[var(--radius-control)]"
-                aria-hidden="true"
-              >
-                <FeatureIcon name={f.icon} />
-              </span>
-              <h3 className="text-ink font-black">{ar ? f.ar[0] : f.en[0]}</h3>
-              <p className="text-muted text-sm leading-relaxed">{ar ? f.ar[1] : f.en[1]}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="how-title" className="flex flex-col gap-5">
-        <h2 id="how-title" className="font-display text-ink text-center text-2xl font-black sm:text-3xl">
-          {ar ? "تبدأ إزاي؟" : "How to start"}
-        </h2>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s.en[0]} className="border-line bg-surface relative rounded-[var(--radius-card)] border p-5">
-              <span className="bg-primary text-primary-ink grid size-9 place-items-center rounded-full font-black">
-                {i + 1}
-              </span>
-              <h3 className="text-ink mt-3 font-black">{ar ? s.ar[0] : s.en[0]}</h3>
-              <p className="text-muted mt-1 text-sm">{ar ? s.ar[1] : s.en[1]}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="bg-deep text-deep-ink relative overflow-hidden rounded-[var(--radius-card)] p-8 text-center sm:p-12">
-        <h2 className="font-display text-2xl font-black sm:text-3xl">
-          {ar ? "جاهز تذاكر صح؟" : "Ready to study the right way?"}
-        </h2>
-        <p className="mx-auto mt-2 max-w-xl opacity-90">
-          {ar
-            ? "اعمل حسابك في دقيقة وابدأ بدرس مجاني النهارده."
-            : "Create your account in a minute and start with a free lesson today."}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href={links.signUp}
-            className="text-primary inline-flex min-h-[48px] items-center rounded-full bg-white px-6 text-sm font-black no-underline"
-          >
-            {ar ? "اعمل حساب مجاني" : "Create a free account"}
-          </Link>
-          <Link
-            href={links.freeLesson}
-            className="inline-flex min-h-[48px] items-center rounded-full border border-white/60 px-6 text-sm font-bold text-white no-underline"
-          >
-            {ar ? "جرّب درس مجاني" : "Try a free lesson"}
-          </Link>
-        </div>
-      </section>
+              {t("أنشئ حسابًا مجانيًا", "Create a free account")}
+            </Link>
+            <Link
+              href={links.freeLesson}
+              className="inline-flex min-h-[52px] items-center rounded-full border border-white/50 px-8 text-base font-bold text-white no-underline"
+            >
+              {t("جرّب درسًا مجانيًا", "Try a free lesson")}
+            </Link>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
 
-type IconName = "book" | "flask" | "clock" | "card" | "award" | "lock" | "chart" | "chat";
+type IconName = "book" | "flask" | "clock" | "award" | "lock" | "chat" | "wallet";
 
 /** Line icons for the feature list (24px grid, stroke = currentColor). */
 const ICON_PATHS: Record<IconName, string[]> = {
   book: ["M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z", "M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"],
   flask: ["M9 3h6", "M10 3v6L4.5 18.5A1.8 1.8 0 0 0 6 21h12a1.8 1.8 0 0 0 1.5-2.5L14 9V3", "M7.5 15h9"],
   clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"],
-  card: ["M3 6h18v12H3z", "M3 10h18", "M7 15h3"],
   award: ["M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z", "M8.5 14 7 21l5-3 5 3-1.5-7"],
   lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
-  chart: ["M3 3v18h18", "M7 15l4-4 3 3 5-6"],
   chat: ["M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"],
+  wallet: ["M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4z", "M4 7V6a2 2 0 0 1 2-2h10", "M16 13.5h.01"],
 };
 
 function FeatureIcon({ name }: { name: IconName }) {
   return (
     <svg
-      className="size-5"
+      className="size-6"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

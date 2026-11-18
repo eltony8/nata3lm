@@ -40,7 +40,7 @@ test("Arabic home renders RTL with the active theme", async ({ page }) => {
   await expect(html).toHaveAttribute("dir", "rtl");
   await expect(html).toHaveAttribute("lang", "ar");
   await expect(html).toHaveAttribute("data-theme", THEME_IDS);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("اعرف إنت فين في المادة");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("افهم مادتك من أول مرة");
   await expect(page.getByRole("link", { name: "سجّل دخول" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "اختار مسارك" })).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -58,7 +58,7 @@ test("English home renders LTR and the language switch works", async ({ page, is
   }
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Know where you are");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Understand your subject");
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

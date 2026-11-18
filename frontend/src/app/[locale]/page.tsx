@@ -42,7 +42,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <main id="main" className="flex-1">
         <Hero {...base} primaryHref={links.universities} secondaryHref={links.freeLesson} />
         <TrackList {...base} title={dict.tracks.title} items={links.tracks} />
-        {/* Featured subjects, real numbers, why us, how to start, final CTA. */}
+        {/* Featured subjects, why us, steps, payment, FAQ, final CTA. */}
         <Suspense fallback={null}>
           <HomeShowcase
             base={base}

@@ -45,7 +45,7 @@ test("wallet: admin adds balance, student sees it, pays part from it, card optio
   // The student sees the balance and the history.
   await sPage.goto("/ar/app/wallet");
   await expect(sPage.getByText("رصيد محفظتك")).toBeVisible();
-  await expect(sPage.getByText(/50/).first()).toBeVisible();
+  await expect(sPage.getByText("رصيد محفظتك").locator("xpath=following-sibling::p[1]")).toContainText("50");
   await expect(sPage.getByText("شحن رصيد").first()).toBeVisible();
   const overflow = await sPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
