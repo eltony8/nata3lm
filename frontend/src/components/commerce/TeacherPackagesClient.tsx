@@ -66,20 +66,20 @@ export function TeacherPackagesClient({ locale, courses, packages }: Props) {
         )}
       </p>
 
-      <section className="border-border bg-surface space-y-4 rounded-2xl border p-5 shadow-sm">
+      <section className="border-line bg-surface space-y-4 rounded-2xl border p-5 shadow-sm">
         <div className="grid gap-3 sm:grid-cols-2">
           <input
             value={titleAr}
             onChange={(e) => setTitleAr(e.target.value)}
             placeholder={t("اسم الباكدج بالعربي", "Package name (Arabic)")}
-            className="border-border bg-background h-11 rounded-xl border px-3 text-sm"
+            className="border-line bg-surface-2 h-11 rounded-xl border px-3 text-sm"
           />
           <input
             value={titleEn}
             onChange={(e) => setTitleEn(e.target.value)}
             placeholder={t("اسم الباكدج بالإنجليزي", "Package name (English)")}
             dir="ltr"
-            className="border-border bg-background h-11 rounded-xl border px-3 text-sm"
+            className="border-line bg-surface-2 h-11 rounded-xl border px-3 text-sm"
           />
         </div>
         <input
@@ -88,7 +88,7 @@ export function TeacherPackagesClient({ locale, courses, packages }: Props) {
           placeholder={t("سعر الباكدج (ريال)", "Package price (SAR)")}
           inputMode="decimal"
           dir="ltr"
-          className="border-border bg-background h-11 w-full rounded-xl border px-3 text-sm sm:w-60"
+          className="border-line bg-surface-2 h-11 w-full rounded-xl border px-3 text-sm sm:w-60"
         />
         <fieldset>
           <legend className="mb-2 text-sm font-bold">
@@ -117,7 +117,7 @@ export function TeacherPackagesClient({ locale, courses, packages }: Props) {
           type="button"
           onClick={submit}
           disabled={busy || picked.length < 2}
-          className="bg-brand-gradient min-h-11 rounded-xl px-5 text-sm font-bold text-white disabled:opacity-50"
+          className="bg-primary text-primary-ink min-h-11 rounded-xl px-5 text-sm font-bold disabled:opacity-50"
         >
           {t("ابعت الباكدج للمراجعة", "Send for review")}
         </button>
@@ -128,10 +128,10 @@ export function TeacherPackagesClient({ locale, courses, packages }: Props) {
           <h2 className="text-lg font-bold">{t("باكدجاتك", "Your packages")}</h2>
           <ul className="space-y-3">
             {packages.map((p) => (
-              <li key={p.id} className="border-border bg-surface rounded-2xl border p-4 shadow-sm">
+              <li key={p.id} className="border-line bg-surface rounded-2xl border p-4 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold">{ar ? p.titleAr : p.titleEn}</p>
-                  <span className={`text-xs font-bold ${p.active ? "text-success" : "text-muted"}`}>
+                  <span className={`text-xs font-bold ${p.active ? "text-primary" : "text-muted"}`}>
                     {p.active ? t("شغّال", "Live") : t("مستني الإدارة", "Waiting for admin")}
                   </span>
                 </div>

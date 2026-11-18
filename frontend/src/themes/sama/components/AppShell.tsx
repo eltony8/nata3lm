@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { AppShellProps } from "../../contracts";
+import { AppNavList } from "./AppNavList";
 import { Logo } from "./Logo";
 import { NotificationBell } from "@/components/engagement/NotificationBell";
 import { SignOutButton } from "./SignOutButton";
@@ -22,19 +23,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
 
         {/* Navigation list */}
         <nav aria-label={dict.nav.main} className="flex-1 overflow-y-auto px-4 py-3">
-          <ul className="flex flex-col gap-2">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={item.current ? "page" : undefined}
-                  className="aria-[current=page]:border-signal flex min-h-[44px] items-center gap-3 rounded-[var(--radius-control)] border-s-4 border-transparent px-4 text-sm font-semibold text-white/80 no-underline hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
-                >
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <AppNavList items={nav.map(({ href, label }) => ({ href, label }))} />
 
           {/* Admin Management Section */}
           {isAdmin && (

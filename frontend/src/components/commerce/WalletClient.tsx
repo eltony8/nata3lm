@@ -95,7 +95,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="bg-brand-gradient rounded-2xl p-6 text-white shadow-md">
+      <div className="bg-deep text-deep-ink rounded-[var(--radius-card)] p-6">
         <p className="text-sm opacity-90">{t("رصيد محفظتك", "Your wallet balance")}</p>
         <p className="mt-1 text-4xl font-black" dir="ltr">
           {formatSar(wallet.balance, locale)}
@@ -105,7 +105,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
         </p>
       </div>
 
-      <section className="border-border bg-surface rounded-2xl border p-5 shadow-sm">
+      <section className="border-line bg-surface rounded-2xl border p-5 shadow-sm">
         <h2 className="text-lg font-bold">{t("اشحن رصيدك", "Add money")}</h2>
         <div className="mt-4 grid gap-4">
           <label className="grid gap-1 text-sm font-medium">
@@ -118,7 +118,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               dir="ltr"
-              className="border-border bg-background h-11 rounded-xl border px-3"
+              className="border-line bg-surface-2 h-11 rounded-xl border px-3"
             />
             <span className="text-muted text-xs">{range}</span>
           </label>
@@ -136,7 +136,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
                 role="radio"
                 aria-checked={method === id}
                 onClick={() => setMethod(id)}
-                className={`min-h-11 rounded-xl border px-3 text-sm font-bold ${method === id ? "border-primary bg-primary/10 text-primary" : "border-border"}`}
+                className={`min-h-11 rounded-xl border px-3 text-sm font-bold ${method === id ? "border-primary bg-primary/10 text-primary" : "border-line"}`}
               >
                 {label}
               </button>
@@ -145,7 +145,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
 
           {method === "bank" ? (
             <div className="grid gap-3">
-              <div className="bg-background rounded-xl p-3 text-sm">
+              <div className="bg-surface-2 rounded-xl p-3 text-sm">
                 <p className="font-bold">{ar ? bankDetails.bankNameAr : bankDetails.bankNameEn}</p>
                 <p>{bankDetails.accountName}</p>
                 <p dir="ltr" className="font-mono text-xs break-all">
@@ -158,8 +158,11 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
                   type="file"
                   accept="image/png,image/jpeg,image/webp,application/pdf"
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="border-border bg-background rounded-xl border p-2 text-sm"
+                  className="peer sr-only"
                 />
+                <span className="border-line-strong peer-focus-visible:outline-primary text-muted flex min-h-11 items-center rounded-xl border border-dashed px-3 text-sm peer-focus-visible:outline-2">
+                  {file ? file.name : t("اضغط لاختيار صورة أو PDF", "Tap to choose an image or PDF")}
+                </span>
               </label>
               <p className="text-muted text-xs">
                 {t(
@@ -176,7 +179,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
               )}
             </p>
           ) : (
-            <p className="bg-background rounded-xl p-3 text-sm">
+            <p className="bg-surface-2 rounded-xl p-3 text-sm">
               {t(
                 "الدفع بالكارت هيتفعّل قريب. استخدم التحويل البنكي دلوقتي.",
                 "Card payment is coming soon. Use bank transfer for now.",
@@ -185,12 +188,12 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
           )}
 
           {error ? (
-            <p role="alert" className="text-danger text-sm font-medium">
+            <p role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-300">
               {error}
             </p>
           ) : null}
           {done ? (
-            <p role="status" className="text-success text-sm font-medium">
+            <p role="status" className="text-primary text-sm font-medium">
               {t("وصلنا طلبك، هنراجعه ونضيف الرصيد.", "Request received; we will review it and add the balance.")}
             </p>
           ) : null}
@@ -199,7 +202,7 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
             type="button"
             onClick={submit}
             disabled={busy || (method === "card" && !cardEnabled)}
-            className="bg-brand-gradient min-h-11 rounded-xl px-5 font-bold text-white disabled:opacity-50"
+            className="bg-primary text-primary-ink min-h-11 rounded-xl px-5 font-bold disabled:opacity-50"
           >
             {busy
               ? t("لحظة...", "Please wait...")
@@ -211,9 +214,9 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
       </section>
 
       {wallet.topups.length > 0 ? (
-        <section className="border-border bg-surface rounded-2xl border p-5 shadow-sm">
+        <section className="border-line bg-surface rounded-2xl border p-5 shadow-sm">
           <h2 className="text-lg font-bold">{t("طلبات الشحن", "Top-up requests")}</h2>
-          <ul className="divide-border mt-3 divide-y">
+          <ul className="divide-line mt-3 divide-y">
             {wallet.topups.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <span className="font-bold" dir="ltr">
@@ -228,7 +231,11 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
                 </span>
                 <span
                   className={
-                    x.status === "rejected" ? "text-danger" : x.status === "approved" ? "text-success" : "text-muted"
+                    x.status === "rejected"
+                      ? "text-rose-600 dark:text-rose-300"
+                      : x.status === "approved"
+                        ? "text-primary"
+                        : "text-muted"
                   }
                 >
                   {STATUS_LABEL[x.status][locale]}
@@ -240,16 +247,19 @@ export function WalletClient({ locale, wallet, bankDetails, cardEnabled }: Props
         </section>
       ) : null}
 
-      <section className="border-border bg-surface rounded-2xl border p-5 shadow-sm">
+      <section className="border-line bg-surface rounded-2xl border p-5 shadow-sm">
         <h2 className="text-lg font-bold">{t("حركة الرصيد", "Balance history")}</h2>
         {wallet.entries.length === 0 ? (
           <p className="text-muted mt-3 text-sm">{t("لسه مفيش حركات.", "No activity yet.")}</p>
         ) : (
-          <ul className="divide-border mt-3 divide-y">
+          <ul className="divide-line mt-3 divide-y">
             {wallet.entries.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-2 py-3 text-sm">
                 <span>{(KIND_LABEL[e.kind] ?? { ar: e.kind, en: e.kind })[locale]}</span>
-                <span className={`font-bold ${e.amount < 0 ? "text-danger" : "text-success"}`} dir="ltr">
+                <span
+                  className={`font-bold ${e.amount < 0 ? "text-rose-600 dark:text-rose-300" : "text-primary"}`}
+                  dir="ltr"
+                >
                   {e.amount < 0 ? "-" : "+"}
                   {formatSar(Math.abs(e.amount), locale)}
                 </span>

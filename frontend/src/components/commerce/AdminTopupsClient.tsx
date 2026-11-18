@@ -70,7 +70,7 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
           <Link
             key={id}
             href={`/${locale}/admin/topups?status=${id}`}
-            className={`min-h-11 rounded-xl border px-4 py-2.5 text-sm font-bold ${status === id ? "border-primary bg-primary/10 text-primary" : "border-border"}`}
+            className={`min-h-11 rounded-xl border px-4 py-2.5 text-sm font-bold ${status === id ? "border-primary bg-primary/10 text-primary" : "border-line"}`}
           >
             {label}
           </Link>
@@ -87,7 +87,7 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
       ) : (
         <ul className="space-y-3">
           {topups.map((x) => (
-            <li key={x.id} className="border-border bg-surface rounded-2xl border p-4 shadow-sm">
+            <li key={x.id} className="border-line bg-surface rounded-2xl border p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-bold">{x.userName}</p>
@@ -114,7 +114,7 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
                       href={x.receiptUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="border-border min-h-11 rounded-xl border px-4 py-2.5 text-sm font-bold"
+                      className="border-line min-h-11 rounded-xl border px-4 py-2.5 text-sm font-bold"
                     >
                       {t("شوف الإيصال", "View receipt")}
                     </a>
@@ -123,7 +123,7 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
                     type="button"
                     disabled={busy === x.id}
                     onClick={() => act(x.id, "approve")}
-                    className="bg-brand-gradient min-h-11 rounded-xl px-4 text-sm font-bold text-white disabled:opacity-50"
+                    className="bg-primary text-primary-ink min-h-11 rounded-xl px-4 text-sm font-bold disabled:opacity-50"
                   >
                     {t("اقبل وأضف الرصيد", "Approve and add")}
                   </button>
@@ -131,13 +131,13 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
                     value={reasons[x.id] ?? ""}
                     onChange={(e) => setReasons({ ...reasons, [x.id]: e.target.value })}
                     placeholder={t("سبب الرفض", "Reject reason")}
-                    className="border-border bg-background h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm"
+                    className="border-line bg-surface-2 h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm"
                   />
                   <button
                     type="button"
                     disabled={busy === x.id}
                     onClick={() => act(x.id, "reject")}
-                    className="border-danger text-danger min-h-11 rounded-xl border px-4 text-sm font-bold disabled:opacity-50"
+                    className="min-h-11 rounded-xl border border-rose-500 px-4 text-sm font-bold text-rose-600 disabled:opacity-50 dark:text-rose-300"
                   >
                     {t("ارفض", "Reject")}
                   </button>
@@ -149,7 +149,7 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
       )}
 
       {canCredit ? (
-        <section className="border-border bg-surface rounded-2xl border p-5 shadow-sm">
+        <section className="border-line bg-surface rounded-2xl border p-5 shadow-sm">
           <h2 className="text-lg font-bold">{t("إضافة رصيد يدوي", "Add balance by hand")}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <input
@@ -157,7 +157,7 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("إيميل الطالب", "Student email")}
               dir="ltr"
-              className="border-border bg-background h-11 rounded-xl border px-3 text-sm"
+              className="border-line bg-surface-2 h-11 rounded-xl border px-3 text-sm"
             />
             <input
               value={amount}
@@ -165,19 +165,19 @@ export function AdminTopupsClient({ locale, topups, status, canCredit }: Props) 
               placeholder={t("المبلغ (ريال)", "Amount (SAR)")}
               inputMode="decimal"
               dir="ltr"
-              className="border-border bg-background h-11 rounded-xl border px-3 text-sm"
+              className="border-line bg-surface-2 h-11 rounded-xl border px-3 text-sm"
             />
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={t("السبب", "Reason")}
-              className="border-border bg-background h-11 rounded-xl border px-3 text-sm"
+              className="border-line bg-surface-2 h-11 rounded-xl border px-3 text-sm"
             />
           </div>
           <button
             type="button"
             onClick={credit}
-            className="bg-brand-gradient mt-3 min-h-11 rounded-xl px-5 text-sm font-bold text-white"
+            className="bg-primary text-primary-ink mt-3 min-h-11 rounded-xl px-5 text-sm font-bold"
           >
             {t("أضف الرصيد", "Add balance")}
           </button>
