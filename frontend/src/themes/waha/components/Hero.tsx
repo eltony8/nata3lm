@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AmbientVideo } from "@/components/site/AmbientVideo";
 import type { HeroProps } from "../../contracts";
 
 /**
@@ -11,21 +12,21 @@ export function Hero({ locale, primaryHref, secondaryHref }: HeroProps) {
     <section className="bg-surface-2 px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pb-16">
       <div className="bg-deep text-deep-ink relative mx-auto grid max-w-[76rem] items-center gap-8 overflow-hidden rounded-[var(--radius-card)] px-6 py-10 sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:px-16 lg:py-20">
         <div className="relative z-10">
-          <p className="text-signal text-sm font-bold">
+          <p className="waha-in text-signal text-sm font-bold">
             {ar ? "شرح جامعي + القدرات والتحصيلي" : "University lectures + Qudurat and Tahsili"}
           </p>
-          <h1 className="font-display mt-4 text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.35] font-black">
+          <h1 className="waha-in waha-d1 font-display mt-4 text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.35] font-black">
             {ar
               ? "افهم مادتك من أول مرة، وادخل الاختبار واثقًا"
               : "Understand your subject the first time, and walk into the exam confident"}
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+          <p className="waha-in waha-d2 mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
             {ar
               ? "شرح مبسّط لكل محاضرة، وتمارين تفاعلية واختبارات تجريبية تقيس مستواك قبل الموعد."
               : "Every lecture explained simply, with interactive practice and mock tests that measure your level before the date."}
           </p>
 
-          <form action={`/${locale}/search`} role="search" className="mt-7 max-w-xl">
+          <form action={`/${locale}/search`} role="search" className="waha-in waha-d3 mt-7 max-w-xl">
             <label className="bg-surface-2 flex items-center overflow-hidden rounded-[var(--radius-control)]">
               <span className="sr-only">{ar ? "ابحث عن مادتك" : "Find your subject"}</span>
               <svg
@@ -53,10 +54,10 @@ export function Hero({ locale, primaryHref, secondaryHref }: HeroProps) {
             </label>
           </form>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="waha-in waha-d4 mt-5 flex flex-wrap gap-3">
             <Link
               href={secondaryHref}
-              className="bg-signal text-deep inline-flex min-h-12 items-center rounded-[var(--radius-control)] px-6 font-black no-underline"
+              className="shine bg-signal text-deep inline-flex min-h-12 items-center rounded-[var(--radius-control)] px-6 font-black no-underline"
             >
               {ar ? "ابدأ بدرس مجاني" : "Start with a free lesson"}
             </Link>
@@ -77,13 +78,18 @@ export function Hero({ locale, primaryHref, secondaryHref }: HeroProps) {
 
 function HeroArt({ ar }: { ar: boolean }) {
   return (
-    <div className="relative mx-auto h-64 w-full max-w-sm sm:h-80 lg:h-96" aria-hidden="true">
-      <span className="absolute start-6 top-4 size-10 rounded-es-full bg-[var(--waha-sage)] sm:size-12" />
-      <span className="bg-primary absolute end-0 top-0 h-12 w-20 rounded-t-full sm:h-14 sm:w-24" />
+    <div className="waha-pop relative mx-auto h-64 w-full max-w-sm sm:h-80 lg:h-96" aria-hidden="true">
+      <span className="waha-float absolute start-6 top-4 size-10 rounded-es-full bg-[var(--waha-sage)] sm:size-12" />
+      <span className="waha-float-slow bg-primary absolute end-0 top-0 h-12 w-20 rounded-t-full sm:h-14 sm:w-24" />
       <span className="bg-signal absolute inset-x-0 bottom-0 h-1/2 rounded-b-full" />
-      <div className="bg-surface text-ink absolute inset-x-8 top-1/2 -translate-y-1/2 rounded-[var(--radius-card)] p-4 shadow-2xl sm:inset-x-12">
-        <div className="bg-deep grid h-20 place-items-center rounded-[var(--radius-control)] sm:h-28">
-          <span className="bg-signal grid size-10 place-items-center rounded-full">
+      <div className="waha-card-float bg-surface text-ink absolute inset-x-8 top-[12%] rounded-[var(--radius-card)] p-4 shadow-2xl sm:inset-x-12">
+        <div className="bg-deep relative grid h-24 place-items-center overflow-hidden rounded-[var(--radius-control)] sm:h-32">
+          <AmbientVideo
+            src="/media/typing-code.mp4"
+            poster="/media/typing-code.webp"
+            className="absolute inset-0 size-full object-cover"
+          />
+          <span className="waha-pulse bg-signal relative grid size-10 place-items-center rounded-full">
             <svg className="text-deep size-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M7 4v16l13-8z" />
             </svg>
@@ -91,7 +97,7 @@ function HeroArt({ ar }: { ar: boolean }) {
         </div>
         <p className="mt-3 text-sm font-bold">{ar ? "الدرس 7 من 12" : "Lesson 7 of 12"}</p>
         <div className="bg-surface-2 mt-2 h-2 overflow-hidden rounded-full">
-          <div className="bg-primary h-full w-[58%] rounded-full" />
+          <div className="waha-progress bg-primary h-full w-[58%] rounded-full" />
         </div>
       </div>
     </div>

@@ -15,14 +15,14 @@ export function Header({ dict, alternateHref, signInHref, locale, userSlot }: He
   ];
 
   return (
-    <header className="bg-surface-2 sticky top-0 z-40">
+    <header className="waha-header bg-surface-2 sticky top-0 z-40">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
-        <Link href={`/${locale}`} className="no-underline" aria-label={dict.brand}>
+        <Link href={`/${locale}`} className="waha-logo no-underline" aria-label={dict.brand}>
           <Logo size={34} />
         </Link>
 
-        <form action={`/${locale}/search`} role="search" className="hidden max-w-sm flex-1 md:block">
-          <label className="bg-surface focus-within:outline-primary flex items-center gap-2 rounded-[var(--radius-control)] px-3 focus-within:outline-2">
+        <form action={`/${locale}/search`} role="search" className="waha-search hidden max-w-xs flex-1 md:block">
+          <label className="bg-surface border-line focus-within:outline-primary flex items-center gap-2 rounded-[var(--radius-control)] border px-3 focus-within:outline-2">
             <svg
               className="text-muted size-4 shrink-0"
               viewBox="0 0 24 24"
@@ -49,7 +49,7 @@ export function Header({ dict, alternateHref, signInHref, locale, userSlot }: He
             <Link
               key={l.href}
               href={l.href}
-              className="text-ink hover:text-primary px-3 py-2 text-sm font-semibold no-underline"
+              className="waha-link text-ink hover:text-primary px-3 py-2 text-sm font-semibold no-underline"
             >
               {l.label}
             </Link>
@@ -75,7 +75,7 @@ export function Header({ dict, alternateHref, signInHref, locale, userSlot }: He
           {userSlot ?? (
             <Link
               href={signInHref}
-              className="bg-primary text-primary-ink inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline hover:opacity-90"
+              className="shine bg-primary text-primary-ink inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline"
             >
               {dict.nav.signIn}
             </Link>

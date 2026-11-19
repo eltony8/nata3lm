@@ -92,3 +92,253 @@
   transform: rotate(-2deg);
   pointer-events: none;
 }
+
+/* ───── Hover and motion (transform and opacity only; content never waits for JavaScript) ───── */
+[data-theme="waha"] .lift {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.28s ease,
+    border-color 0.2s ease;
+}
+[data-theme="waha"] .lift:hover,
+[data-theme="waha"] .lift:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px -18px rgb(10 58 56 / 0.45);
+}
+[data-theme="waha"] .zoom {
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-theme="waha"] .group:hover .zoom {
+  transform: scale(1.09);
+}
+[data-theme="waha"] .waha-arrow,
+[data-theme="waha"] .waha-corner,
+[data-theme="waha"] .waha-icon,
+[data-theme="waha"] .waha-social,
+[data-theme="waha"] .waha-logo {
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+[data-theme="waha"] .group:hover .waha-arrow {
+  transform: translateX(6px);
+}
+[dir="rtl"][data-theme="waha"] .group:hover .waha-arrow,
+[data-theme="waha"] [dir="rtl"] .group:hover .waha-arrow {
+  transform: translateX(-6px);
+}
+[data-theme="waha"] .group:hover .waha-corner {
+  transform: scale(1.35);
+}
+[data-theme="waha"] .group:hover .waha-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+[data-theme="waha"] .waha-logo:hover {
+  transform: scale(1.05);
+}
+[data-theme="waha"] .waha-social:hover {
+  transform: translateY(-3px);
+  background: var(--color-signal);
+  color: var(--color-deep);
+}
+
+/* Links: an underline that grows from the start of the word. */
+[data-theme="waha"] .waha-link,
+[data-theme="waha"] .waha-footer-link {
+  position: relative;
+}
+[data-theme="waha"] .waha-link::after,
+[data-theme="waha"] .waha-footer-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.2rem;
+  height: 2px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+[data-theme="waha"] .waha-footer-link::after {
+  inset-inline: 0;
+  background: var(--color-signal);
+}
+[dir="rtl"] [data-theme="waha"] .waha-link::after,
+[dir="rtl"][data-theme="waha"] .waha-link::after,
+[dir="rtl"] [data-theme="waha"] .waha-footer-link::after,
+[dir="rtl"][data-theme="waha"] .waha-footer-link::after {
+  transform-origin: right;
+}
+[data-theme="waha"] .waha-link:hover::after,
+[data-theme="waha"] .waha-footer-link:hover::after {
+  transform: scaleX(1);
+}
+[data-theme="waha"] .waha-footer-link {
+  transition: color 0.2s ease;
+}
+[data-theme="waha"] .waha-footer-link:hover {
+  color: #ffffff;
+}
+
+/* Search grows a little while typing. */
+[data-theme="waha"] .waha-search {
+  transition: max-width 0.3s ease;
+}
+[data-theme="waha"] .waha-search:focus-within {
+  max-width: 28rem;
+}
+
+/* A soft light passes over main buttons. */
+[data-theme="waha"] .shine {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+[data-theme="waha"] .shine:hover {
+  transform: translateY(-2px);
+}
+[data-theme="waha"] .shine:active {
+  transform: translateY(0) scale(0.98);
+}
+[data-theme="waha"] .shine::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+[data-theme="waha"] .shine:hover::after {
+  animation: waha-shine 0.75s ease;
+}
+
+@keyframes waha-shine {
+  to {
+    left: 130%;
+  }
+}
+@keyframes waha-up {
+  from {
+    transform: translateY(22px);
+  }
+}
+@keyframes waha-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes waha-float {
+  50% {
+    transform: translateY(-12px) rotate(6deg);
+  }
+}
+@keyframes waha-card {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes waha-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(233 245 62 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(233 245 62 / 0);
+  }
+}
+@keyframes waha-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes waha-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes waha-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@keyframes waha-ring {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(0.8);
+  }
+}
+@keyframes waha-header {
+  to {
+    background-color: var(--color-surface);
+    box-shadow: 0 8px 24px -16px rgb(10 58 56 / 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Text only slides, so the headline is painted immediately. */
+  [data-theme="waha"] .waha-in {
+    animation: waha-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  [data-theme="waha"] .waha-d1 {
+    animation-delay: 0.06s;
+  }
+  [data-theme="waha"] .waha-d2 {
+    animation-delay: 0.12s;
+  }
+  [data-theme="waha"] .waha-d3 {
+    animation-delay: 0.18s;
+  }
+  [data-theme="waha"] .waha-d4 {
+    animation-delay: 0.24s;
+  }
+  [data-theme="waha"] .waha-pop {
+    animation: waha-pop 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  [data-theme="waha"] .waha-float {
+    animation: waha-float 7s ease-in-out infinite;
+  }
+  [data-theme="waha"] .waha-float-slow {
+    animation: waha-float 10s ease-in-out infinite reverse;
+  }
+  [data-theme="waha"] .waha-card-float {
+    animation: waha-card 6s ease-in-out infinite;
+  }
+  [data-theme="waha"] .waha-pulse {
+    animation: waha-pulse 1.8s ease-out infinite;
+  }
+  [data-theme="waha"] .waha-progress {
+    transform-origin: right;
+    animation: waha-grow 1.4s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  [data-theme="waha"] .waha-marquee {
+    animation: waha-marquee 38s linear infinite;
+  }
+  [data-theme="waha"] .waha-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Scroll effects run only where the browser supports them; elsewhere everything is simply visible. */
+  @supports (animation-timeline: view()) {
+    [data-theme="waha"] .reveal {
+      animation: waha-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+    [data-theme="waha"] .scribble::after {
+      animation: waha-ring linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 70%;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    [data-theme="waha"] .waha-header {
+      animation: waha-header linear both;
+      animation-timeline: scroll();
+      animation-range: 0 120px;
+    }
+  }
+}

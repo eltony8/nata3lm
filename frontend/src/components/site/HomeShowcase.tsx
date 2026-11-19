@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
 import type { CourseCardProps, SlotBase } from "@/themes/contracts";
+import { AmbientVideo } from "@/components/site/AmbientVideo";
 import { loadHomeShowcase } from "@/server/modules/catalog/controller/catalog.queries";
 import { loadPaymobAvailable } from "@/server/modules/commerce/controller/commerce.queries";
 
@@ -150,11 +151,24 @@ export async function HomeShowcase({
     },
   ];
 
+  const topics = ["Data Structures", "القدرات", "Digital Logic", "التحصيلي", "Python", "SQL", "Algorithms"];
+
   return (
     <div className="flex flex-col">
+      <div className="bg-deep mt-10 overflow-hidden py-3 text-white" dir="ltr" aria-hidden="true">
+        <div className="waha-marquee flex w-max gap-10 font-bold whitespace-nowrap">
+          {[...topics, ...topics, ...topics, ...topics].map((topic, i) => (
+            <span key={i} className="flex items-center gap-10">
+              {topic}
+              <span className="bg-signal size-2 rounded-full" />
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 py-14 sm:px-6 lg:px-8">
         {featured.length > 0 && (
-          <section aria-labelledby="featured-title" className="flex flex-col gap-6">
+          <section aria-labelledby="featured-title" className="reveal flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="featured-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
@@ -177,7 +191,7 @@ export async function HomeShowcase({
           </section>
         )}
 
-        <section aria-labelledby="why-title" className="flex flex-col gap-8">
+        <section aria-labelledby="why-title" className="reveal flex flex-col gap-8">
           <div className="text-center">
             <h2 id="why-title" className="font-display text-ink text-2xl font-black sm:text-4xl">
               {t("كل ما تحتاجه ", "Everything you need ")}
@@ -195,10 +209,10 @@ export async function HomeShowcase({
             {features.map((f, i) => (
               <li
                 key={f.title}
-                className={`border-line hover:border-primary/40 flex flex-col gap-3 rounded-[var(--radius-card)] border p-6 transition-shadow hover:shadow-lg ${f.wide ? "lg:col-span-2" : ""} ${i === 0 ? "bg-primary-soft" : "bg-surface"}`}
+                className={`lift group border-line hover:border-primary/40 flex flex-col gap-3 rounded-[var(--radius-card)] border p-6 ${f.wide ? "lg:col-span-2" : ""} ${i === 0 ? "bg-primary-soft" : "bg-surface"}`}
               >
                 <span
-                  className="bg-primary text-primary-ink grid size-12 place-items-center rounded-[var(--radius-control)]"
+                  className="waha-icon bg-primary text-primary-ink grid size-12 place-items-center rounded-[var(--radius-control)]"
                   aria-hidden="true"
                 >
                   <FeatureIcon name={f.icon} />
@@ -210,7 +224,39 @@ export async function HomeShowcase({
           </ul>
         </section>
 
-        <section aria-labelledby="how-title" className="flex flex-col gap-8">
+        <section
+          aria-labelledby="watch-title"
+          className="reveal bg-deep relative isolate overflow-hidden rounded-[var(--radius-card)] px-6 py-16 text-white sm:px-12 sm:py-24"
+        >
+          <AmbientVideo
+            src="/media/typing-code.mp4"
+            poster="/media/typing-code.webp"
+            className="absolute inset-0 -z-20 size-full object-cover"
+          />
+          <div
+            className="from-deep via-deep/60 to-deep/10 absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l"
+            aria-hidden="true"
+          />
+          <div className="max-w-xl">
+            <h2 id="watch-title" className="font-display text-2xl font-black sm:text-4xl">
+              {t("لا تحفظ الكود، اكتبه بنفسك", "Don't memorize code, write it yourself")}
+            </h2>
+            <p className="mt-3 leading-relaxed text-white/85">
+              {t(
+                "معامل تفاعلية داخل المتصفح تجرّب فيها كل فكرة فور شرحها، بدون تثبيت أي برنامج.",
+                "Interactive labs in your browser let you try each idea right after it is explained, with nothing to install.",
+              )}
+            </p>
+            <Link
+              href={links.freeLesson}
+              className="shine bg-signal text-deep mt-6 inline-flex min-h-12 items-center rounded-[var(--radius-control)] px-6 font-black no-underline"
+            >
+              {t("جرّب درسًا مجانيًا", "Try a free lesson")}
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="how-title" className="reveal flex flex-col gap-8">
           <h2 id="how-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
             {t("تبدأ في ", "Start in ")}
             <span className="scribble">{t("ثلاث خطوات", "three steps")}</span>
@@ -219,7 +265,7 @@ export async function HomeShowcase({
             {steps.map((s, i) => (
               <li
                 key={s.title}
-                className="border-primary/50 flex flex-col items-center rounded-[var(--radius-card)] border p-5 text-center"
+                className="lift border-primary/50 flex flex-col items-center rounded-[var(--radius-card)] border p-5 text-center"
               >
                 <span className="bg-surface-2 grid h-32 w-full place-items-center rounded-[var(--radius-control)]">
                   <span className="bg-primary text-primary-ink grid size-14 place-items-center rounded-full text-2xl font-black">
@@ -230,7 +276,7 @@ export async function HomeShowcase({
                 <p className="text-muted mt-1 mb-4 max-w-xs text-sm">{s.text}</p>
                 <Link
                   href={s.href}
-                  className="bg-primary text-primary-ink mt-auto inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline"
+                  className="shine bg-primary text-primary-ink mt-auto inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline"
                 >
                   {s.cta}
                 </Link>
@@ -241,7 +287,7 @@ export async function HomeShowcase({
 
         <section
           aria-labelledby="pay-title"
-          className="border-line bg-surface-2 grid items-center gap-6 rounded-[var(--radius-card)] border p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]"
+          className="reveal border-line bg-surface-2 grid items-center gap-6 rounded-[var(--radius-card)] border p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]"
         >
           <div>
             <h2 id="pay-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
@@ -261,7 +307,7 @@ export async function HomeShowcase({
             {pay.map((p) => (
               <li
                 key={p}
-                className="border-line bg-surface text-ink rounded-full border px-5 py-3 text-sm font-bold shadow-sm"
+                className="lift border-line bg-surface text-ink rounded-full border px-5 py-3 text-sm font-bold shadow-sm"
               >
                 {p}
               </li>
@@ -269,7 +315,7 @@ export async function HomeShowcase({
           </ul>
         </section>
 
-        <section aria-labelledby="faq-title" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+        <section aria-labelledby="faq-title" className="reveal mx-auto flex w-full max-w-3xl flex-col gap-6">
           <h2 id="faq-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
             {t("أسئلة ", "Frequently asked ")}
             <span className="scribble">{t("شائعة", "questions")}</span>
@@ -315,7 +361,7 @@ export async function HomeShowcase({
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
               href={links.signUp}
-              className="bg-signal text-deep inline-flex min-h-[52px] items-center rounded-full px-8 text-base font-black no-underline"
+              className="shine bg-signal text-deep inline-flex min-h-[52px] items-center rounded-full px-8 text-base font-black no-underline"
             >
               {t("أنشئ حسابًا مجانيًا", "Create a free account")}
             </Link>

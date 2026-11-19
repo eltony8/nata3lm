@@ -1,6 +1,22 @@
+import Image from "next/image";
 import Link from "next/link";
 import { formatSar } from "@shared/money";
 import type { CourseCardProps } from "../../contracts";
+
+const COVERS = [
+  "/media/code-screen.webp",
+  "/media/library-lights.webp",
+  "/media/python-book.webp",
+  "/media/dictionary.webp",
+  "/media/library-aisle.webp",
+];
+
+/** The same subject always gets the same photo. */
+function coverFor(slug: string) {
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return COVERS[hash % COVERS.length];
+}
 
 /** Subject card: a deep green cover with the code and shapes, the teacher, the title and the price. */
 export function CourseCard({ course, locale, dict, href }: CourseCardProps) {
@@ -14,11 +30,18 @@ export function CourseCard({ course, locale, dict, href }: CourseCardProps) {
   return (
     <Link
       href={target}
-      className="group bg-surface border-line flex flex-col overflow-hidden rounded-[var(--radius-card)] border no-underline transition-shadow hover:shadow-lg"
+      className="group lift bg-surface border-line flex flex-col overflow-hidden rounded-[var(--radius-card)] border no-underline"
     >
       <div className="bg-deep relative flex h-36 items-end justify-between overflow-hidden p-4 text-white">
-        <span className="bg-signal absolute -end-6 -top-8 size-24 rounded-full" aria-hidden="true" />
-        <span className="bg-primary absolute end-16 top-0 h-7 w-14 rounded-b-full" aria-hidden="true" />
+        <Image
+          src={coverFor(course.slug)}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="zoom object-cover"
+        />
+        <span className="from-deep via-deep/55 to-deep/20 absolute inset-0 bg-gradient-to-t" aria-hidden="true" />
+        <span className="waha-corner bg-signal absolute -end-6 -top-8 size-20 rounded-full" aria-hidden="true" />
         {course.code ? (
           <span className="font-display relative text-2xl font-black" dir="ltr">
             {course.code}
