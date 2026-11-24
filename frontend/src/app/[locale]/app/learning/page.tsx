@@ -101,9 +101,17 @@ async function Content({ locale }: { locale: Locale }) {
                     </Link>
                   )}
                   {!next && c.totalLessons > 0 && (
-                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                      ✓ {ar ? "خلّصت المادة" : "Completed"}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        ✓ {ar ? "خلّصت المادة" : "Completed"}
+                      </span>
+                      <Link
+                        href={`/${locale}/app/certificate/${c.slug}`}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-control)] border border-amber-500/50 bg-amber-500/10 px-3.5 py-1 text-xs font-bold text-amber-900 no-underline transition hover:bg-amber-500/20 dark:text-amber-200"
+                      >
+                        🏆 {ar ? "شهادة الإتمام" : "Certificate"}
+                      </Link>
+                    </div>
                   )}
                   {c.groupLink && (
                     <a
