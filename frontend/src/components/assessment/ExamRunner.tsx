@@ -44,6 +44,7 @@ export function ExamRunner(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [timeUp, setTimeUp] = useState(false);
+  const [tabSwitches, setTabSwitches] = useState(0);
 
   // Clock offset: server time − device time at render.
   const [offset] = useState(() => new Date(props.serverNow).getTime() - Date.now());
@@ -84,14 +85,30 @@ export function ExamRunner(props: Props) {
   useEffect(() => {
     const id = setInterval(flush, AUTOSAVE_MS);
     const onHide = () => {
-      if (document.visibilityState === "hidden") void flush();
+      if (document.visibilityState === "hidden") {
+        void flush();
+        if (deadline !== null && !finished.current) {
+          setTabSwitches((c) => c + 1);
+        }
+      }
     };
     document.addEventListener("visibilitychange", onHide);
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onHide);
     };
-  }, [flush]);
+  }, [flush, deadline]);
+
+  // Anti-accidental close protection
+  useEffect(() => {
+    if (timeUp || submitting) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [timeUp, submitting]);
 
   // Countdown.
   useEffect(() => {
@@ -191,6 +208,29 @@ export function ExamRunner(props: Props) {
           {minutesLeft === null ? "" : lastMinute ? t.oneMinute : t.minutesLeft(minutesLeft)}
         </p>
       </div>
+
+      {tabSwitches > 0 && (
+        <div
+          role="alert"
+          className="flex items-center justify-between rounded-[var(--radius-control)] border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900 sm:text-sm dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <span className="flex items-center gap-2">
+            <span>⚠️</span>
+            <span>
+              {locale === "ar"
+                ? `تنبيه: تم رصد مغادرة نافذة الاختبار (${tabSwitches} مرات). يرجى البقاء في الصفحة حتى إتمام التسليم.`
+                : `Notice: Leaving the exam tab detected (${tabSwitches} times). Please stay on the page.`}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setTabSwitches(0)}
+            className="rounded px-2 py-0.5 text-xs text-amber-800 hover:text-amber-950 dark:text-amber-300 dark:hover:text-amber-100"
+          >
+            {locale === "ar" ? "فهمت" : "Dismiss"}
+          </button>
+        </div>
+      )}
 
       {lastMinute && (
         <p

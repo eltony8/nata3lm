@@ -8,6 +8,7 @@ import {
   loadBankDetails,
   loadQuote,
   loadPaymobAvailable,
+  loadMoyasarAvailable,
 } from "@/server/modules/commerce/controller/commerce.queries";
 import { loadMyWallet } from "@/server/modules/commerce/controller/wallet.queries";
 import { loadMyRewards } from "@/server/modules/loyalty/controller/loyalty.queries";
@@ -49,6 +50,7 @@ export default async function CheckoutPage({ params }: Props) {
   }
 
   const paymobOn = loadPaymobAvailable();
+  const moyasarOn = loadMoyasarAvailable();
 
   return (
     <>
@@ -60,6 +62,7 @@ export default async function CheckoutPage({ params }: Props) {
           initialQuote={quoteRes.quote}
           bankDetails={bankDetails}
           paymobEnabled={paymobOn}
+          moyasarEnabled={moyasarOn}
           walletBalance={Math.max(wallet.balance, 0)}
           points={
             rewards

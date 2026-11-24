@@ -6,6 +6,7 @@ import { dirOf, isLocale, locales } from "@shared/i18n";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getActiveTheme } from "@/themes/resolve";
 import { AnnouncementBar, WhatsappButton } from "@/components/site/SiteChrome";
+import { MobileAppBanner } from "@/components/mobile/MobileAppBanner";
 import "../globals.css";
 
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
@@ -28,10 +29,24 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     title: { default: dict.meta.title, template: `%s · ${dict.brand}` },
     description: dict.meta.description,
     alternates: { languages: { ar: "/ar", en: "/en" } },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: dict.brand,
+    },
+    icons: {
+      icon: "/icon.svg",
+      apple: "/icon.svg",
+    },
   };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0f3d33",
+};
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -55,6 +70,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
         {children}
         <Suspense fallback={null}>
           <WhatsappButton locale={locale} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <MobileAppBanner locale={locale} />
         </Suspense>
       </body>
     </html>

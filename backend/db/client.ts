@@ -6,7 +6,20 @@ import * as schema from "@/server/db/schema";
 export type Db = ReturnType<typeof createDb>;
 
 export function createDb(url: string) {
-  const sql = postgres(url, { max: 10, prepare: false });
+  const poolMax = process.env.DATABASE_POOL_MAX
+    ? parseInt(process.env.DATABASE_POOL_MAX, 10)
+    : process.env.NODE_ENV === "production"
+      ? 30
+      : 15;
+  const idleTimeout = process.env.DATABASE_IDLE_TIMEOUT ? parseInt(process.env.DATABASE_IDLE_TIMEOUT, 10) : 20;
+  const connectTimeout = process.env.DATABASE_CONNECT_TIMEOUT ? parseInt(process.env.DATABASE_CONNECT_TIMEOUT, 10) : 10;
+
+  const sql = postgres(url, {
+    max: poolMax,
+    idle_timeout: idleTimeout,
+    connect_timeout: connectTimeout,
+    prepare: false,
+  });
   return drizzle(sql, { schema });
 }
 

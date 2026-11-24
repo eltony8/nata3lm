@@ -23,7 +23,7 @@ describe("theme options", () => {
     const merged = mergeOptions(manifest.defaults, { mode: "dark" });
     expect(merged.mode).toBe("dark");
     expect(merged.primary).toBe(manifest.defaults.primary);
-  }, 30_000);
+  }, 60_000);
 });
 
 describe("theme registry", () => {

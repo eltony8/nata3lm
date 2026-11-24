@@ -1,5 +1,5 @@
 import "server-only";
-import { paymobAvailable } from "@/server/modules/commerce/service/gateway.service";
+import { moyasarAvailable, paymobAvailable } from "@/server/modules/commerce/service/gateway.service";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/server/db/client";
 import type { CurrentUser } from "@/server/auth/session";
@@ -61,3 +61,6 @@ export async function loadSettings() {
 
 /** Is card payment through Paymob configured (keys and integration ids set)? */
 export const loadPaymobAvailable = () => paymobAvailable();
+
+/** Is card/apple-pay payment through Moyasar configured? */
+export const loadMoyasarAvailable = () => moyasarAvailable();

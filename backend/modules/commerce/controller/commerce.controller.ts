@@ -26,7 +26,7 @@ import { adminUnlockOrder, extendDue, waiveDue } from "@/server/modules/commerce
 import { REF_COOKIE } from "@/server/modules/commerce/dto/referral.dto";
 import { saveProduct } from "@/server/modules/commerce/service/products.service";
 import { setSetting, type SettingKey } from "@/server/modules/settings/service/settings.service";
-import { startPaymobPayment } from "@/server/modules/commerce/service/gateway.service";
+import { startMoyasarPayment, startPaymobPayment } from "@/server/modules/commerce/service/gateway.service";
 import { toActionError, type ActionResult } from "@/server/common/action-result";
 
 /** Commerce actions. Permissions, prices and rules are enforced in the services. */
@@ -98,3 +98,7 @@ export const recordPayoutAction = async (input: unknown) => run((a) => recordPay
 /** Paymob: start a card payment for the order's next due; returns the hosted checkout URL. */
 export const payWithPaymob = async (orderId: string, locale: "ar" | "en") =>
   run((a) => startPaymobPayment(db(), a, String(orderId), locale === "en" ? "en" : "ar"));
+
+/** Moyasar: start a card/apple-pay payment for the order's next due; returns the hosted checkout URL. */
+export const payWithMoyasar = async (orderId: string, locale: "ar" | "en") =>
+  run((a) => startMoyasarPayment(db(), a, String(orderId), locale === "en" ? "en" : "ar"));

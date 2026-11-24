@@ -13,6 +13,7 @@ import {
   startCheckout,
   payByBankTransfer,
   payWithPaymob,
+  payWithMoyasar,
 } from "@/server/modules/commerce/controller/commerce.controller";
 import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 import { redeemPointsAction } from "@/server/modules/loyalty/controller/loyalty.controller";
@@ -30,6 +31,8 @@ type CheckoutClientProps = {
   };
   /** Paymob is configured: offer card payment as a second method. */
   paymobEnabled?: boolean;
+  /** Moyasar is configured: offer mada, Apple Pay, cards. */
+  moyasarEnabled?: boolean;
   /** The student's wallet balance (halalas) and loyalty points, for paying with them. */
   walletBalance?: number;
   points?: { enabled: boolean; balance: number; minRedeem: number; pointsPerSar: number };
@@ -42,6 +45,7 @@ export function CheckoutClient({
   initialQuote,
   bankDetails,
   paymobEnabled = false,
+  moyasarEnabled = false,
   walletBalance = 0,
   points,
 }: CheckoutClientProps) {
@@ -61,7 +65,9 @@ export function CheckoutClient({
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [method, setMethod] = useState<"bank" | "paymob">("bank");
+  const [method, setMethod] = useState<"bank" | "paymob" | "moyasar">(
+    moyasarEnabled ? "moyasar" : paymobEnabled ? "paymob" : "bank",
+  );
   const [copiedIban, setCopiedIban] = useState(false);
   const [useCredit, setUseCredit] = useState(false);
   const [wallet, setWallet] = useState(walletBalance);
@@ -282,6 +288,36 @@ export function CheckoutClient({
     }
   }
 
+  // Card/Apple Pay payment through Moyasar: create the order, then go to Moyasar's hosted invoice.
+  async function handleMoyasar() {
+    setSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const orderRes = await startCheckout(product.id, plan, { couponCode: couponCode.trim() || undefined, useCredit });
+      if (!orderRes.ok) {
+        const key = orderRes.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+        setErrorMessage(dict.errors.commerce[key] || dict.errors.server);
+        return;
+      }
+      if (orderRes.data.paid) {
+        setIsSuccess(true);
+        router.refresh();
+        return;
+      }
+      const res = await payWithMoyasar(orderRes.data.orderId, locale);
+      if (!res.ok) {
+        const key = res.error?.replace("commerce.", "") as keyof typeof dict.errors.commerce;
+        setErrorMessage(dict.errors.commerce[key] || dict.errors.server);
+        return;
+      }
+      window.location.assign(res.data.url);
+    } catch {
+      setErrorMessage(dict.errors.server);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   if (isSuccess) {
     return (
       <div className="border-line bg-surface mx-auto max-w-xl rounded-[var(--radius-card)] border p-8 text-center shadow-md">
@@ -481,13 +517,19 @@ export function CheckoutClient({
               {
                 <fieldset className="border-line bg-surface rounded-[var(--radius-card)] border p-4">
                   <legend className="text-ink px-1 text-sm font-bold">{ar ? "طريقة الدفع" : "Payment method"}</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid gap-2 sm:grid-cols-3">
                     {(
                       [
                         [
-                          "bank",
-                          ar ? "تحويل بنكي" : "Bank transfer",
-                          ar ? "ترفع الإيصال والإدارة تراجعه" : "Upload the receipt; we review it",
+                          "moyasar",
+                          ar ? "ميسّر (Moyasar)" : "Moyasar",
+                          !moyasarEnabled
+                            ? ar
+                              ? "هتتفعّل قريب"
+                              : "Coming soon"
+                            : ar
+                              ? "مدى، Apple Pay، بطاقات: فوري"
+                              : "mada, Apple Pay, cards: instant",
                         ],
                         [
                           "paymob",
@@ -497,8 +539,13 @@ export function CheckoutClient({
                               ? "هتتفعّل قريب"
                               : "Coming soon"
                             : ar
-                              ? "مدى، فيزا، ماستركارد، Apple Pay: تفعيل فوري"
-                              : "mada, Visa, Mastercard, Apple Pay: instant",
+                              ? "مدى، فيزا، ماستركارد: فوري"
+                              : "mada, Visa, Mastercard: instant",
+                        ],
+                        [
+                          "bank",
+                          ar ? "تحويل بنكي" : "Bank transfer",
+                          ar ? "ترفع الإيصال والإدارة تراجعه" : "Upload the receipt; we review it",
                         ],
                       ] as const
                     ).map(([value, label, hint]) => (
@@ -511,7 +558,7 @@ export function CheckoutClient({
                           name="method"
                           value={value}
                           checked={method === value}
-                          disabled={value === "paymob" && !paymobEnabled}
+                          disabled={(value === "moyasar" && !moyasarEnabled) || (value === "paymob" && !paymobEnabled)}
                           onChange={() => setMethod(value)}
                           className="mt-1 size-4"
                         />
@@ -525,7 +572,50 @@ export function CheckoutClient({
                 </fieldset>
               }
 
-              {method === "paymob" ? (
+              {method === "moyasar" ? (
+                <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-full text-base font-bold">
+                      💳
+                    </span>
+                    <div>
+                      <h4 className="text-ink text-sm font-bold">
+                        {ar ? "الدفع الإلكتروني عبر Moyasar" : "Instant payment with Moyasar"}
+                      </h4>
+                      <p className="text-muted text-xs">
+                        {ar ? "مدى، Apple Pay، فيزا، ماستركارد" : "mada, Apple Pay, Visa, Mastercard"}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-ink text-sm leading-relaxed">
+                    {ar
+                      ? "هتتحول لصفحة الدفع الآمنة والمشفرة من Moyasar. بعد الدفع، يتم تفعيل اشتراكك فوراً خلال ثوانٍ معدودة."
+                      : "You will be redirected to Moyasar's encrypted payment page. Once paid, your access activates immediately."}
+                  </p>
+                  {errorMessage && (
+                    <div
+                      role="alert"
+                      className="mt-4 rounded-[var(--radius-control)] bg-rose-500/10 p-3 text-sm font-medium text-rose-700 dark:text-rose-300"
+                    >
+                      {errorMessage}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleMoyasar}
+                    disabled={submitting}
+                    className="bg-primary text-primary-ink hover:bg-primary-hover mt-5 flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-control)] px-6 text-base font-bold transition-colors disabled:opacity-50"
+                  >
+                    {submitting
+                      ? ar
+                        ? "بنجهّز صفحة الدفع..."
+                        : "Preparing payment..."
+                      : ar
+                        ? `ادفع ${formatSar(quote.total, locale)} عبر Moyasar`
+                        : `Pay ${formatSar(quote.total, locale)} with Moyasar`}
+                  </button>
+                </div>
+              ) : method === "paymob" ? (
                 <div className="border-line bg-surface rounded-[var(--radius-card)] border p-6">
                   <p className="text-ink text-sm leading-relaxed">
                     {ar

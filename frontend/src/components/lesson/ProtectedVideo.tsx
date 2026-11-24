@@ -18,17 +18,24 @@ export function ProtectedVideo({
   watermark,
   opacity = 22,
   locale,
+  initialPositionSec = 0,
 }: {
   url: string;
   title: string;
   watermark: string | null;
   opacity?: number;
   locale: string;
+  initialPositionSec?: number;
 }) {
   const ar = locale === "ar";
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ top: 12, left: 10 });
   const [full, setFull] = useState(false);
+  const [resumeOffset, setResumeOffset] = useState<number | null>(null);
+  const [resumePrompt, setResumePrompt] = useState(Boolean(initialPositionSec && initialPositionSec > 10));
+
+  const currentUrl =
+    resumeOffset !== null ? `${url}${url.includes("?") ? "&" : "?"}t=${resumeOffset}#t=${resumeOffset}` : url;
 
   useEffect(() => {
     if (!watermark) return;
@@ -42,6 +49,12 @@ export function ProtectedVideo({
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  const handleResume = () => {
+    if (!initialPositionSec) return;
+    setResumeOffset(Math.floor(initialPositionSec));
+    setResumePrompt(false);
+  };
 
   const toggleFull = async () => {
     try {
@@ -59,7 +72,7 @@ export function ProtectedVideo({
       className={`border-line relative my-2 overflow-hidden bg-black shadow-sm select-none ${full ? "h-full w-full" : "aspect-video rounded-2xl border"}`}
     >
       <iframe
-        src={url}
+        src={currentUrl}
         title={title}
         // No "fullscreen" / "picture-in-picture": the container handles fullscreen so the watermark stays visible.
         allow="encrypted-media; autoplay"
@@ -67,6 +80,33 @@ export function ProtectedVideo({
         loading="lazy"
         className="size-full border-none"
       />
+      {resumePrompt && initialPositionSec > 0 && (
+        <div
+          role="status"
+          className="absolute start-3 top-3 z-30 flex items-center gap-2 rounded-lg border border-white/10 bg-black/80 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur-xs"
+        >
+          <span>
+            {ar
+              ? `توقفت عند الدقيقة ${Math.floor(initialPositionSec / 60)}:${(initialPositionSec % 60 < 10 ? "0" : "") + Math.floor(initialPositionSec % 60)}`
+              : `Left off at ${Math.floor(initialPositionSec / 60)}:${(initialPositionSec % 60 < 10 ? "0" : "") + Math.floor(initialPositionSec % 60)}`}
+          </span>
+          <button
+            type="button"
+            onClick={handleResume}
+            className="bg-primary hover:bg-primary-hover rounded px-2 py-0.5 font-bold text-white transition-colors"
+          >
+            {ar ? "استئناف" : "Resume"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setResumePrompt(false)}
+            aria-label={ar ? "إغلاق التنبيه" : "Dismiss"}
+            className="px-1 text-white/60 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       {watermark && (
         <span
           aria-hidden="true"

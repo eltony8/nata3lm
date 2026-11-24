@@ -14,7 +14,12 @@ import { confirmPaymobTopup } from "@/server/modules/commerce/service/wallet.ser
 import { CommerceError } from "@/server/modules/commerce/service/commerce-errors.service";
 import { auditRepository } from "@/server/common/audit.repository";
 import { paymentsRepository as repo } from "@/server/modules/commerce/repository/payments.repository";
-import { moyasarWebhookSchema, verifyMoyasarSecret } from "@/server/integrations/payments/moyasar";
+import {
+  createMoyasarInvoice,
+  moyasarEnabled,
+  moyasarWebhookSchema,
+  verifyMoyasarSecret,
+} from "@/server/integrations/payments/moyasar";
 import { onPaymentApproved } from "@/server/modules/notifications/service/notify-events.service";
 import { applyApprovedPayment } from "@/server/modules/commerce/service/orders.service";
 
@@ -63,6 +68,49 @@ export async function handleMoyasarWebhook(db: Db, body: unknown): Promise<Webho
     return { status: 200, body: "applied" } as const;
   });
 }
+
+/**
+ * Starts a Moyasar payment session (invoice) for the order's next unpaid installment.
+ * Returns the hosted payment URL.
+ */
+export async function startMoyasarPayment(
+  db: Db,
+  actor: Actor | null,
+  orderId: string,
+  locale: "ar" | "en",
+  createInvoice = createMoyasarInvoice,
+) {
+  if (!actor) throw new ForbiddenError("self");
+  if (!moyasarEnabled()) throw new CommerceError("inactive");
+  const row = await ordersRepository.findWithProduct(db, orderId);
+  if (!row || row.order.userId !== actor.id) throw new CommerceError("not_found");
+  if (row.order.status !== "pending_payment" && row.order.status !== "partially_paid")
+    throw new CommerceError("wrong_status");
+  const due = await ordersRepository.nextUnpaidDue(db, orderId);
+  if (!due || due.amount <= 0) throw new CommerceError("wrong_status");
+  if (await repo.hasPendingForDue(db, due.id)) throw new CommerceError("wrong_status");
+
+  const description = locale === "ar" ? row.product.titleAr : row.product.titleEn;
+  const { url, id: invoiceId } = await createInvoice({
+    amountHalalas: due.amount,
+    currency: "SAR",
+    description,
+    callbackUrl: `${appBaseUrl()}/${locale}/app/payments?paid=moyasar`,
+    metadata: { order_id: orderId, due_id: due.id },
+  });
+
+  await auditRepository.insert(db, {
+    actorId: actor.id,
+    action: "payment.moyasar_started",
+    entity: "orders",
+    entityId: orderId,
+    after: { dueId: due.id, amount: due.amount, invoiceId },
+  });
+
+  return { url };
+}
+
+export const moyasarAvailable = () => moyasarEnabled();
 
 /* ───────────── Paymob (owner request 2026-11-16) ───────────── */
 

@@ -12,6 +12,8 @@ import { BlockRenderer } from "@/components/lesson/BlockRenderer";
 import { AttachmentsList } from "@/components/lesson/AttachmentsList";
 import { LessonOutline } from "@/components/lesson/LessonOutline";
 import { ProtectedVideo } from "@/components/lesson/ProtectedVideo";
+import { VideoNotes } from "@/components/lesson/VideoNotes";
+import { AiTutor } from "@/components/lesson/AiTutor";
 import { LessonEngagement } from "@/components/engagement/LessonEngagement";
 import { getCurrentUser } from "@/server/auth/session";
 import { loadCourseProgress } from "@/server/modules/engagement/controller/engagement.queries";
@@ -121,9 +123,9 @@ async function LessonPlayerContent({
   const lessonTitle = locale === "ar" ? lesson.titleAr : lesson.titleEn;
   // T-013: ticks on completed lessons in the outline (signed-in viewers).
   const viewer = await getCurrentUser();
-  const done = viewer
-    ? (await loadCourseProgress(viewer, course.id)).lessons.filter((l) => l.completed).map((l) => l.lessonId)
-    : [];
+  const courseProgress = viewer ? await loadCourseProgress(viewer, course.id) : null;
+  const done = courseProgress ? courseProgress.lessons.filter((l) => l.completed).map((l) => l.lessonId) : [];
+  const initialPositionSec = courseProgress?.lessons.find((l) => l.lessonId === lesson.id)?.positionSec ?? 0;
 
   return (
     <LessonLayout
@@ -148,6 +150,7 @@ async function LessonPlayerContent({
                 watermark={res.data.watermark}
                 opacity={res.data.watermarkOpacity}
                 locale={locale}
+                initialPositionSec={initialPositionSec}
               />
             ) : (
               <div className="border-line bg-surface-2 text-muted my-4 rounded-xl border border-dashed p-8 text-center text-xs">
@@ -191,6 +194,16 @@ async function LessonPlayerContent({
           </div>
         )}
       </article>
+
+      {/* In-lesson study notes */}
+      <div className="mt-6">
+        <VideoNotes lessonId={lesson.id} locale={locale} courseTitle={courseTitle} lessonTitle={lessonTitle} />
+      </div>
+
+      {/* In-lesson AI course tutor */}
+      <div className="mt-6">
+        <AiTutor lessonTitle={lessonTitle} courseTitle={courseTitle} />
+      </div>
 
       {/* T-013: progress, favorite and the lesson's Q&A (reads the session). */}
       <div className="mt-8">
