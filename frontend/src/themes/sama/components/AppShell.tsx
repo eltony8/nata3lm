@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { AppShellProps } from "../../contracts";
-import { AppNavList } from "./AppNavList";
+import { SidebarNav } from "./SidebarNav";
 import { Logo } from "./Logo";
 import { NotificationBell } from "@/components/engagement/NotificationBell";
 import { SignOutButton } from "./SignOutButton";
@@ -9,174 +9,146 @@ import { MobileMenu } from "./MobileMenu";
 export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShellProps) {
   const signOutLabel = (dict.app as { signOut?: string })?.signOut ?? (locale === "ar" ? "تسجيل خروج" : "Logout");
   const otherLocale = locale === "ar" ? "en" : "ar";
+  const isAr = locale === "ar";
+
+  const adminMobileSections = isAdmin
+    ? [
+        {
+          title: isAr ? "التحليلات والمتابعة" : "Analytics & Overview",
+          items: [
+            { href: `/${locale}/admin`, label: isAr ? "لوحة القيادة" : "Dashboard" },
+            { href: `/${locale}/admin/reports/revenue`, label: isAr ? "التقارير والأرباح" : "Revenue & Reports" },
+            { href: `/${locale}/admin/audit`, label: isAr ? "سجل العمليات" : "Audit Trail" },
+          ],
+        },
+        {
+          title: isAr ? "الشؤون الأكاديمية والمناهج" : "Academics & Content",
+          items: [
+            { href: `/${locale}/admin/courses`, label: isAr ? "المواد الدراسية" : "Courses" },
+            { href: `/${locale}/admin/catalog`, label: isAr ? "الجامعات والمسارات" : "Universities" },
+            { href: `/${locale}/admin/reviews`, label: isAr ? "مراجعة المواد" : "Reviews" },
+            { href: `/${locale}/admin/revisions`, label: isAr ? "مراجعة الدروس" : "Revisions" },
+          ],
+        },
+        {
+          title: isAr ? "المستخدمون والعمليات" : "Users & Operations",
+          items: [
+            { href: `/${locale}/admin/users`, label: isAr ? "المستخدمين والأدوار" : "Users & Roles" },
+            { href: `/${locale}/admin/activate`, label: isAr ? "التفعيل اليدوي" : "Manual Activation" },
+            { href: `/${locale}/admin/broadcast`, label: isAr ? "إرسال إشعار عام" : "Broadcast" },
+          ],
+        },
+        {
+          title: isAr ? "المالية والمبيعات" : "Finance & Commerce",
+          items: [
+            {
+              href: `/${locale}/admin/payments`,
+              label:
+                (dict.admin as { payments?: { title?: string } })?.payments?.title ?? (isAr ? "المدفوعات" : "Payments"),
+            },
+            {
+              href: `/${locale}/admin/products`,
+              label:
+                (dict.admin as { products?: { title?: string } })?.products?.title ?? (isAr ? "المنتجات" : "Products"),
+            },
+            {
+              href: `/${locale}/admin/codes`,
+              label: (dict.admin as { codes?: { title?: string } })?.codes?.title ?? (isAr ? "الأكواد" : "Codes"),
+            },
+          ],
+        },
+        {
+          title: isAr ? "النظام والمظهر" : "System & Settings",
+          items: [
+            { href: `/${locale}/admin/themes`, label: isAr ? "استوديو المظهر (Themes)" : "Themes" },
+            {
+              href: `/${locale}/admin/settings`,
+              label:
+                (dict.admin as { settings?: { title?: string } })?.settings?.title ?? (isAr ? "الإعدادات" : "Settings"),
+            },
+          ],
+        },
+      ]
+    : [];
 
   return (
     <div className="bg-bg text-ink flex min-h-screen">
-      {/* Desktop sidebar (navy) */}
-      <aside className="bg-deep fixed inset-y-0 start-0 z-40 hidden w-64 flex-col text-white shadow-2xl lg:flex">
+      {/* Desktop Professional Dark Emerald Sidebar */}
+      <aside className="fixed inset-y-0 start-0 z-40 hidden w-64 flex-col border-e border-white/[0.08] bg-[#061a15] text-white shadow-2xl lg:flex">
         {/* Brand Header */}
-        <div className="flex h-20 items-center justify-between px-6">
-          <Link href={`/${locale}/app`} className="flex items-center gap-2 text-white no-underline">
+        <div className="flex h-20 items-center justify-between border-b border-white/[0.08] bg-black/10 px-6">
+          <Link href={`/${locale}/app`} className="flex items-center gap-2.5 text-white no-underline">
             <Logo size={34} inverted />
+            <div className="flex flex-col text-start">
+              <span className="font-display text-lg font-black tracking-tight text-white">
+                {dict.brand}
+                <span className="text-amber-400">.</span>
+              </span>
+              <span className="text-[9px] font-bold tracking-widest text-emerald-400/90 uppercase">
+                {isAdmin
+                  ? isAr
+                    ? "بوابة الإدارة والعمليات"
+                    : "Staff Portal"
+                  : isAr
+                    ? "منصة التعلم الذكي"
+                    : "Learning Hub"}
+              </span>
+            </div>
           </Link>
         </div>
 
-        {/* Navigation list */}
-        <nav aria-label={dict.nav.main} className="flex-1 overflow-y-auto px-4 py-3">
-          <AppNavList items={nav.map(({ href, label }) => ({ href, label }))} />
-
-          {/* Admin Management Section */}
-          {isAdmin && (
-            <div className="mt-6 border-t border-white/10 pt-4">
-              <p className="px-4 pb-2 text-[11px] font-extrabold text-white/55">{dict.admin.title}</p>
-              <ul className="flex flex-col gap-1">
-                <li>
-                  <Link
-                    href={`/${locale}/admin`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{dict.admin.title}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/users`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "المستخدمين والأدوار" : "Users & Roles"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/courses`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "المواد الدراسية" : "Courses"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/catalog`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "الجامعات والمسارات" : "Universities & Tracks"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/reviews`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "مراجعة المواد الجديدة" : "Course Reviews"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/revisions`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "مراجعة تعديلات الدروس" : "Lesson Revisions"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/payments`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{dict.admin.payments.title}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/products`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{dict.admin.products.title}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/codes`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{dict.admin.codes.title}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/activate`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{dict.admin.manualActivate.title}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/reports/revenue`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "التقارير والأرباح" : "Reports & Revenue"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/broadcast`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "إرسال إشعار عام" : "Broadcast Notification"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/themes`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "استوديو المظهر (Themes)" : "Theme Studio"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/audit`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{locale === "ar" ? "سجل العمليات (Audit Log)" : "Audit Log"}</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={`/${locale}/admin/settings`}
-                    className="flex min-h-[38px] items-center gap-3 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/75 no-underline hover:bg-white/10 hover:text-white"
-                  >
-                    <span>{dict.admin.settings.title}</span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          )}
+        {/* Categorized and Styled Navigation List */}
+        <nav aria-label={dict.nav.main} className="flex-1 scrollbar-thin overflow-y-auto px-4 py-5">
+          <SidebarNav
+            locale={locale}
+            mainItems={nav.map(({ href, label }) => ({ href, label }))}
+            isAdmin={isAdmin}
+            dict={dict as Record<string, unknown>}
+          />
         </nav>
 
-        {/* Sidebar Footer with Help and Logout */}
-        <div className="space-y-1 border-t border-white/10 p-4">
-          <Link
-            href={`/${locale}/about`}
-            className="flex min-h-[44px] items-center gap-3 rounded-full px-4 text-xs font-bold text-white/75 no-underline transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <svg className="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <span>{locale === "ar" ? "المساعدة والدعم" : "Help Support"}</span>
-          </Link>
-          <SignOutButton label={signOutLabel} locale={locale} />
+        {/* Staff/Student User Card & Action Footer */}
+        <div className="space-y-3 border-t border-white/[0.08] bg-black/20 p-4">
+          <div className="flex items-center gap-3 px-1">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/20 text-sm font-black text-emerald-300 shadow-xs">
+              {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
+            </div>
+            <div className="min-w-0 flex-1 text-start">
+              <p className="truncate text-xs font-black text-white">{user?.name || (isAr ? "المستخدم" : "User")}</p>
+              <p className="truncate text-[10px] font-medium text-emerald-300/80">
+                {isAdmin
+                  ? isAr
+                    ? "مدير النظام · Admin"
+                    : "System Administrator"
+                  : isAr
+                    ? "طالب · Student"
+                    : "Active Student"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 border-t border-white/[0.08] pt-2">
+            <Link
+              href={`/${locale}/about`}
+              className="flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg text-[11px] font-bold text-white/70 no-underline transition-colors hover:bg-white/[0.08] hover:text-white"
+            >
+              <svg className="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span>{isAr ? "المساعدة" : "Help"}</span>
+            </Link>
+            <SignOutButton label={signOutLabel} locale={locale} />
+          </div>
         </div>
       </aside>
 
       {/* Main App Container */}
       <div className="flex min-w-0 flex-1 flex-col lg:ps-64">
-        {/* Top Header Bar from LearnX screenshot */}
+        {/* Top Header Bar */}
         <header className="border-line sticky top-0 z-30 border-b bg-white/95 px-4 py-3 backdrop-blur-md sm:px-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
             {/* Mobile menu + brand (the sidebar only shows from lg) */}
@@ -184,47 +156,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
               <MobileMenu
                 locale={locale}
                 items={nav}
-                sections={
-                  isAdmin
-                    ? [
-                        {
-                          title: dict.admin.title,
-                          items: [
-                            { href: `/${locale}/admin`, label: dict.admin.title },
-                            {
-                              href: `/${locale}/admin/users`,
-                              label: locale === "ar" ? "المستخدمين والأدوار" : "Users",
-                            },
-                            {
-                              href: `/${locale}/admin/courses`,
-                              label: locale === "ar" ? "المواد الدراسية" : "Courses",
-                            },
-                            {
-                              href: `/${locale}/admin/catalog`,
-                              label: locale === "ar" ? "الجامعات والمسارات" : "Catalog",
-                            },
-                            { href: `/${locale}/admin/reviews`, label: locale === "ar" ? "مراجعة المواد" : "Reviews" },
-                            {
-                              href: `/${locale}/admin/revisions`,
-                              label: locale === "ar" ? "مراجعة الدروس" : "Revisions",
-                            },
-                            { href: `/${locale}/admin/payments`, label: dict.admin.payments.title },
-                            { href: `/${locale}/admin/products`, label: dict.admin.products.title },
-                            { href: `/${locale}/admin/codes`, label: dict.admin.codes.title },
-                            { href: `/${locale}/admin/activate`, label: dict.admin.manualActivate.title },
-                            {
-                              href: `/${locale}/admin/reports/revenue`,
-                              label: locale === "ar" ? "التقارير والأرباح" : "Reports",
-                            },
-                            { href: `/${locale}/admin/broadcast`, label: locale === "ar" ? "إشعار عام" : "Broadcast" },
-                            { href: `/${locale}/admin/themes`, label: locale === "ar" ? "المظهر" : "Themes" },
-                            { href: `/${locale}/admin/audit`, label: locale === "ar" ? "سجل العمليات" : "Audit" },
-                            { href: `/${locale}/admin/settings`, label: dict.admin.settings.title },
-                          ],
-                        },
-                      ]
-                    : []
-                }
+                sections={adminMobileSections}
                 footer={<SignOutButton label={signOutLabel} locale={locale} />}
               />
               <Logo size={28} />
@@ -263,7 +195,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
                 <span>{locale === "ar" ? "English" : "العربية"}</span>
               </Link>
 
-              {/* Notification Bell (T-013) */}
+              {/* Notification Bell */}
               <NotificationBell locale={locale} />
 
               {/* User Avatar & Name */}
