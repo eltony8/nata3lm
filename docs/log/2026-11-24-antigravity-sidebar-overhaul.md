@@ -35,12 +35,14 @@
    - Synchronized the responsive mobile drawer menus (`MobileMenu`) in both `sama` and `learnx` with the same 5-category structure so mobile staff access matches desktop navigation 1:1.
 
 ## Files Touched
+
 - `frontend/src/themes/sama/components/SidebarNav.tsx` (New component with icons, categorization, variants)
 - `frontend/src/themes/sama/components/AppShell.tsx` (Integrated SidebarNav, profile footer, categorized mobile navigation)
 - `frontend/src/themes/learnx/components/AppShell.tsx` (Integrated SidebarNav with purple variant, profile footer, categorized mobile navigation)
 - `docs/log/2026-11-24-antigravity-sidebar-overhaul.md` (Work log)
 
 ## Quality Checks & Verification
+
 - `pnpm tsc --noEmit`: Passed (0 errors).
 - `pnpm format:check`: Passed (`All matched files use Prettier code style!`).
 - `pnpm lint`: Passed (0 errors, 3 pre-existing non-blocking warnings).

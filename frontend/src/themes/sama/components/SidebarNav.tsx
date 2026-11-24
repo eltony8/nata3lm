@@ -272,6 +272,55 @@ function NavIcon({ name }: { name: string }) {
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         </svg>
       );
+    case "submissions":
+    case "grading":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+          <path d="m9 14 2 2 4-4" />
+        </svg>
+      );
+    case "support":
+    case "helpdesk":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+        </svg>
+      );
+    case "resellers":
+    case "store":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <path d="M9 22V12h6v10" />
+        </svg>
+      );
     case "settings":
     default:
       return (
@@ -316,6 +365,9 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: 
     if (href.includes("/activate")) return "activate";
     if (href.includes("/reports")) return "reports";
     if (href.includes("/broadcast")) return "broadcast";
+    if (href.includes("/submissions")) return "submissions";
+    if (href.includes("/support")) return "support";
+    if (href.includes("/resellers")) return "resellers";
     if (href.includes("/themes")) return "themes";
     if (href.includes("/audit")) return "audit";
     if (href.includes("/settings")) return "settings";
@@ -351,12 +403,22 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: 
           label: isAr ? "تدقيق تعديلات الدروس" : "Lesson Revisions",
           icon: "check",
         },
+        {
+          href: `/${locale}/admin/submissions`,
+          label: isAr ? "رصد الواجبات والتصحيح" : "Grading & Submissions",
+          icon: "submissions",
+        },
       ],
     },
     {
       title: isAr ? "المستخدمون والعمليات" : "Users & Operations",
       items: [
         { href: `/${locale}/admin/users`, label: isAr ? "المستخدمين والصلاحيات" : "Users & Roles", icon: "users" },
+        {
+          href: `/${locale}/admin/support`,
+          label: isAr ? "مركز تذاكر الدعم والمحادثات" : "Support Helpdesk",
+          icon: "support",
+        },
         { href: `/${locale}/admin/activate`, label: isAr ? "التفعيل اليدوي" : "Manual Activation", icon: "activate" },
         { href: `/${locale}/admin/broadcast`, label: isAr ? "إرسال إشعار عام" : "Broadcast Push", icon: "broadcast" },
       ],
@@ -375,6 +437,11 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: 
           icon: "products",
         },
         { href: `/${locale}/admin/codes`, label: isAr ? "أكواد الخصم والاشتراك" : "Coupons & Codes", icon: "codes" },
+        {
+          href: `/${locale}/admin/resellers`,
+          label: isAr ? "المكتبات وموزعو الكروت" : "Campus Resellers",
+          icon: "resellers",
+        },
       ],
     },
     {

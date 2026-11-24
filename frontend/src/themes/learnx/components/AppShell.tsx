@@ -28,12 +28,14 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
             { href: `/${locale}/admin/catalog`, label: isAr ? "الجامعات والمسارات" : "Universities" },
             { href: `/${locale}/admin/reviews`, label: isAr ? "مراجعة المواد" : "Reviews" },
             { href: `/${locale}/admin/revisions`, label: isAr ? "مراجعة الدروس" : "Revisions" },
+            { href: `/${locale}/admin/submissions`, label: isAr ? "رصد الواجبات والتصحيح" : "Grading" },
           ],
         },
         {
           title: isAr ? "المستخدمون والعمليات" : "Users & Operations",
           items: [
             { href: `/${locale}/admin/users`, label: isAr ? "المستخدمين والأدوار" : "Users & Roles" },
+            { href: `/${locale}/admin/support`, label: isAr ? "مركز الدعم والمحادثات" : "Support Helpdesk" },
             { href: `/${locale}/admin/activate`, label: isAr ? "التفعيل اليدوي" : "Manual Activation" },
             { href: `/${locale}/admin/broadcast`, label: isAr ? "إرسال إشعار عام" : "Broadcast" },
           ],
@@ -55,6 +57,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
               href: `/${locale}/admin/codes`,
               label: (dict.admin as { codes?: { title?: string } })?.codes?.title ?? (isAr ? "الأكواد" : "Codes"),
             },
+            { href: `/${locale}/admin/resellers`, label: isAr ? "المكتبات وموزعو الكروت" : "Campus Resellers" },
           ],
         },
         {
