@@ -181,8 +181,8 @@ export function SubmissionsGrading({ dict, locale }: SubmissionsGradingProps) {
 
       {/* Top Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-signal text-signal-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
               <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
@@ -196,8 +196,8 @@ export function SubmissionsGrading({ dict, locale }: SubmissionsGradingProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-lime text-lime-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
@@ -209,8 +209,8 @@ export function SubmissionsGrading({ dict, locale }: SubmissionsGradingProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-coral flex size-12 shrink-0 items-center justify-center rounded-xl text-white">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="20" x2="18" y2="10" />
               <line x1="12" y1="20" x2="12" y2="4" />
@@ -223,8 +223,8 @@ export function SubmissionsGrading({ dict, locale }: SubmissionsGradingProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-surface-2 text-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="8" r="7" />
               <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />

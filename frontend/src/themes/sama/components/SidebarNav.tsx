@@ -21,7 +21,7 @@ interface SidebarNavProps {
   mainItems: NavItem[];
   isAdmin: boolean;
   dict: Record<string, unknown>;
-  variant?: "emerald" | "purple";
+  variant?: "nutrigo" | "emerald" | "purple";
 }
 
 // SVG Icons mapping for every platform screen
@@ -340,10 +340,11 @@ function NavIcon({ name }: { name: string }) {
   }
 }
 
-export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: SidebarNavProps) {
+export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: SidebarNavProps) {
   const pathname = usePathname();
   const isAr = locale === "ar";
   const isPurple = variant === "purple";
+  const isNutrigo = variant === "nutrigo";
 
   // Derive all active links
   const allHrefs = mainItems.map((i) => i.href);
@@ -454,12 +455,12 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: 
   ];
 
   return (
-    <div className="flex flex-col gap-6 text-xs">
+    <div className="flex flex-col gap-5 text-xs">
       {/* 1. Student / Core Navigation Section */}
       <div>
         <p
           className={`px-3 pb-2 text-[10px] font-black tracking-wider uppercase ${
-            isPurple ? "text-purple-300/90" : "text-emerald-400/90"
+            isNutrigo ? "text-muted/80" : isPurple ? "text-purple-300/90" : "text-emerald-400/90"
           }`}
         >
           {isAr ? "بوابة الطالب والتعلم" : "Core Learning"}
@@ -474,22 +475,30 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: 
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`group flex min-h-[42px] cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2 font-bold no-underline transition-all duration-200 ${
-                    isActive
-                      ? isPurple
-                        ? "border-s-4 border-purple-400 bg-gradient-to-r from-purple-600/40 via-purple-500/25 to-transparent text-white shadow-[0_2px_12px_rgba(168,85,247,0.25)]"
-                        : "border-s-4 border-emerald-400 bg-gradient-to-r from-emerald-600/40 via-emerald-500/25 to-transparent text-white shadow-[0_2px_12px_rgba(16,185,129,0.18)]"
-                      : "text-white/75 hover:bg-white/[0.08] hover:text-white"
+                    isNutrigo
+                      ? isActive
+                        ? "bg-lime text-lime-ink font-extrabold shadow-[0_2px_10px_rgba(184,233,89,0.35)]"
+                        : "text-muted hover:bg-bg hover:text-ink"
+                      : isActive
+                        ? isPurple
+                          ? "border-s-4 border-purple-400 bg-gradient-to-r from-purple-600/40 via-purple-500/25 to-transparent text-white shadow-[0_2px_12px_rgba(168,85,247,0.25)]"
+                          : "border-s-4 border-emerald-400 bg-gradient-to-r from-emerald-600/40 via-emerald-500/25 to-transparent text-white shadow-[0_2px_12px_rgba(16,185,129,0.18)]"
+                        : "text-white/75 hover:bg-white/[0.08] hover:text-white"
                   }`}
                 >
                   <div
                     className={`flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                      isActive
-                        ? isPurple
-                          ? "bg-purple-500/30 text-purple-200"
-                          : "bg-emerald-500/30 text-emerald-300"
-                        : isPurple
-                          ? "bg-white/[0.06] text-white/70 group-hover:bg-purple-500/20 group-hover:text-purple-300"
-                          : "bg-white/[0.06] text-white/70 group-hover:bg-emerald-500/20 group-hover:text-emerald-300"
+                      isNutrigo
+                        ? isActive
+                          ? "text-lime-ink"
+                          : "text-muted group-hover:text-ink"
+                        : isActive
+                          ? isPurple
+                            ? "bg-purple-500/30 text-purple-200"
+                            : "bg-emerald-500/30 text-emerald-300"
+                          : isPurple
+                            ? "bg-white/[0.06] text-white/70 group-hover:bg-purple-500/20 group-hover:text-purple-300"
+                            : "bg-white/[0.06] text-white/70 group-hover:bg-emerald-500/20 group-hover:text-emerald-300"
                     }`}
                   >
                     <NavIcon name={iconName} />
@@ -504,49 +513,79 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "emerald" }: 
 
       {/* 2. Categorized Admin & Staff Sections */}
       {isAdmin && (
-        <div className="flex flex-col gap-5 border-t border-white/[0.08] pt-2">
+        <div className={`flex flex-col gap-4 border-t pt-4 ${isNutrigo ? "border-line" : "border-white/[0.08]"}`}>
           <div className="flex items-center justify-between px-3">
-            <span className="text-[11px] font-black tracking-wider text-amber-400 uppercase">
+            <span
+              className={`text-[11px] font-black tracking-wider uppercase ${isNutrigo ? "text-ink" : "text-amber-400"}`}
+            >
               {isAr ? "لوحة الإدارة والعمليات" : "Staff & Administration"}
             </span>
-            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[9px] font-black text-amber-300">Admin</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[9px] font-black ${
+                isNutrigo ? "bg-coral-soft text-coral" : "bg-amber-500/20 text-amber-300"
+              }`}
+            >
+              Admin
+            </span>
           </div>
 
           {adminSections.map((sec) => (
             <div key={sec.title} className="flex flex-col gap-1">
-              <p className="px-3 pb-1 text-[10px] font-extrabold tracking-wider text-white/50">{sec.title}</p>
+              <p
+                className={`px-3 pb-1 text-[10px] font-extrabold tracking-wider ${
+                  isNutrigo ? "text-muted/75" : "text-white/50"
+                }`}
+              >
+                {sec.title}
+              </p>
               <ul className="flex flex-col gap-0.5">
                 {sec.items.map((item) => {
                   const isActive =
                     pathname === item.href ||
                     (item.href !== `/${locale}/admin` && pathname.startsWith(`${item.href}/`));
+                  const isSupport = item.icon === "support";
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
-                        className={`group flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-xl px-3 py-1.5 font-semibold no-underline transition-all duration-200 ${
-                          isActive
-                            ? isPurple
-                              ? "border-s-3 border-purple-400 bg-purple-500/25 font-bold text-purple-200 shadow-2xs"
-                              : "border-s-3 border-emerald-400 bg-emerald-500/25 font-bold text-emerald-200 shadow-2xs"
-                            : "text-white/70 hover:bg-white/[0.07] hover:text-white"
+                        className={`group flex min-h-[38px] cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-1.5 font-semibold no-underline transition-all duration-200 ${
+                          isNutrigo
+                            ? isActive
+                              ? "bg-lime text-lime-ink font-bold shadow-[0_2px_8px_rgba(184,233,89,0.3)]"
+                              : "text-muted hover:bg-bg hover:text-ink"
+                            : isActive
+                              ? isPurple
+                                ? "border-s-3 border-purple-400 bg-purple-500/25 font-bold text-purple-200 shadow-2xs"
+                                : "border-s-3 border-emerald-400 bg-emerald-500/25 font-bold text-emerald-200 shadow-2xs"
+                              : "text-white/70 hover:bg-white/[0.07] hover:text-white"
                         }`}
                       >
-                        <div
-                          className={`flex size-6 shrink-0 items-center justify-center rounded-md transition-colors ${
-                            isActive
-                              ? isPurple
-                                ? "text-purple-300"
-                                : "text-emerald-300"
-                              : isPurple
-                                ? "text-white/60 group-hover:text-purple-300"
-                                : "text-white/60 group-hover:text-emerald-300"
-                          }`}
-                        >
-                          <NavIcon name={item.icon || getIcon(item.href)} />
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div
+                            className={`flex size-6 shrink-0 items-center justify-center rounded-md transition-colors ${
+                              isNutrigo
+                                ? isActive
+                                  ? "text-lime-ink"
+                                  : "text-muted group-hover:text-ink"
+                                : isActive
+                                  ? isPurple
+                                    ? "text-purple-300"
+                                    : "text-emerald-300"
+                                  : isPurple
+                                    ? "text-white/60 group-hover:text-purple-300"
+                                    : "text-white/60 group-hover:text-emerald-300"
+                            }`}
+                          >
+                            <NavIcon name={item.icon || getIcon(item.href)} />
+                          </div>
+                          <span className="truncate text-xs">{item.label}</span>
                         </div>
-                        <span className="truncate text-xs">{item.label}</span>
+                        {isSupport && (
+                          <span className="bg-coral flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black text-white">
+                            4
+                          </span>
+                        )}
                       </Link>
                     </li>
                   );

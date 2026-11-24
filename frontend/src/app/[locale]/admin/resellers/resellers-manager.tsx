@@ -187,8 +187,8 @@ export function ResellersManager({ dict, locale }: ResellersManagerProps) {
 
       {/* Top Metric KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-lime text-lime-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
             </svg>
@@ -203,8 +203,8 @@ export function ResellersManager({ dict, locale }: ResellersManagerProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-signal text-signal-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="5" width="20" height="14" rx="2" />
               <line x1="2" y1="10" x2="22" y2="10" />
@@ -218,8 +218,8 @@ export function ResellersManager({ dict, locale }: ResellersManagerProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-coral flex size-12 shrink-0 items-center justify-center rounded-xl text-white">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="20 6 9 17 4 12" />
             </svg>
@@ -232,8 +232,8 @@ export function ResellersManager({ dict, locale }: ResellersManagerProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-surface-2 text-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -244,7 +244,7 @@ export function ResellersManager({ dict, locale }: ResellersManagerProps) {
             <p className="text-muted text-xs font-bold">
               {t.pendingCommissions || (isAr ? "عمولات معلقة للصرف" : "Pending Commissions")}
             </p>
-            <p className="text-2xl font-black text-amber-500">
+            <p className="text-coral text-2xl font-black">
               {totalCommissionsPending.toLocaleString()}{" "}
               <span className="text-sm font-medium">{isAr ? "ر.س" : "SAR"}</span>
             </p>

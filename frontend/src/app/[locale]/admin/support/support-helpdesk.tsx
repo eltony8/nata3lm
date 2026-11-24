@@ -245,8 +245,8 @@ export function SupportHelpdesk({ dict, locale }: SupportHelpdeskProps) {
 
       {/* Top Metric KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-lime text-lime-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -259,8 +259,8 @@ export function SupportHelpdesk({ dict, locale }: SupportHelpdeskProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-signal text-signal-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
@@ -274,8 +274,8 @@ export function SupportHelpdesk({ dict, locale }: SupportHelpdeskProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-coral flex size-12 shrink-0 items-center justify-center rounded-xl text-white">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
@@ -289,8 +289,8 @@ export function SupportHelpdesk({ dict, locale }: SupportHelpdeskProps) {
           </div>
         </div>
 
-        <div className="border-line bg-surface flex items-center gap-4 rounded-2xl border p-5 shadow-xs">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-500">
+        <div className="border-line bg-surface flex items-center gap-4 rounded-[var(--radius-card)] border p-5 shadow-2xs">
+          <div className="bg-surface-2 text-ink flex size-12 shrink-0 items-center justify-center rounded-xl">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
