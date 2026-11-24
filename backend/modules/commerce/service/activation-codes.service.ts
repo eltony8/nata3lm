@@ -55,6 +55,7 @@ export async function generateBatch(db: Db, actor: Actor | null, input: unknown)
         batchId,
         productId: data.productId,
         codeHash: hashCode(code),
+        codePlain: code,
         expiresAt: data.expiresAt ?? null,
       })),
     );
@@ -67,6 +68,11 @@ export async function generateBatch(db: Db, actor: Actor | null, input: unknown)
     });
     return { batchId, codes: list };
   });
+}
+
+export async function listBatchCodes(db: Db, actor: Actor | null, batchId: string) {
+  assertCan(actor, "commerce.manage");
+  return repo.listCodesByBatch(db, batchId);
 }
 
 const MAX_FAILED_PER_10_MIN = 5;

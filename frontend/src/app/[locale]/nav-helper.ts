@@ -4,26 +4,32 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { can, canEnterAdmin } from "@/server/common/permissions";
 
 export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, currentPath: string) {
-  const nav = [{ href: `/${locale}/app`, label: dict.app.nav.home, current: currentPath === `/${locale}/app` }];
-  // T-013: my subjects (continue where you left off) and notifications.
-  nav.push(
-    {
-      href: `/${locale}/app/learning`,
-      label: locale === "ar" ? "موادي" : "My subjects",
-      current: ["learning", "favorites", "history"].some((p) => currentPath.startsWith(`/${locale}/app/${p}`)),
-    },
-    {
-      href: `/${locale}/app/rewards`,
-      label: locale === "ar" ? "نقاطي" : "My rewards",
-      current: currentPath.startsWith(`/${locale}/app/rewards`),
-    },
-    {
-      href: `/${locale}/app/notifications`,
-      label: locale === "ar" ? "الإشعارات" : "Notifications",
-      current:
-        currentPath.startsWith(`/${locale}/app/notifications`) || currentPath.startsWith(`/${locale}/app/settings`),
-    },
-  );
+  const isAdmin = canEnterAdmin(user);
+  const nav: { href: string; label: string; current: boolean }[] = [];
+
+  if (!isAdmin) {
+    nav.push(
+      { href: `/${locale}/app`, label: dict.app.nav.home, current: currentPath === `/${locale}/app` },
+      // T-013: my subjects (continue where you left off) and notifications.
+      {
+        href: `/${locale}/app/learning`,
+        label: locale === "ar" ? "موادي" : "My subjects",
+        current: ["learning", "favorites", "history"].some((p) => currentPath.startsWith(`/${locale}/app/${p}`)),
+      },
+      {
+        href: `/${locale}/app/rewards`,
+        label: locale === "ar" ? "نقاطي" : "My rewards",
+        current: currentPath.startsWith(`/${locale}/app/rewards`),
+      },
+    );
+  }
+
+  nav.push({
+    href: `/${locale}/app/notifications`,
+    label: locale === "ar" ? "الإشعارات" : "Notifications",
+    current:
+      currentPath.startsWith(`/${locale}/app/notifications`) || currentPath.startsWith(`/${locale}/app/settings`),
+  });
 
   if (can(user, "courses.create") || can(user, "courses.manage_any")) {
     nav.push({
@@ -53,41 +59,37 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
     });
   }
 
-  nav.push(
-    {
-      href: `/${locale}/app/payments`,
-      label: dict.payments.title,
-      current: currentPath === `/${locale}/app/payments`,
-    },
-    {
-      href: `/${locale}/app/wallet`,
-      label: locale === "ar" ? "محفظتي" : "My wallet",
-      current: currentPath === `/${locale}/app/wallet`,
-    },
-    {
-      href: `/${locale}/app/redeem`,
-      label: dict.redeem.title,
-      current: currentPath === `/${locale}/app/redeem`,
-    },
-    {
-      href: `/${locale}/app/onboarding`,
-      label: dict.app.nav.onboarding,
-      current: currentPath === `/${locale}/app/onboarding`,
-    },
-    {
-      href: `/${locale}/app/devices`,
-      label: dict.app.nav.devices,
-      current: currentPath === `/${locale}/app/devices`,
-    },
-  );
+  if (!isAdmin) {
+    nav.push(
+      {
+        href: `/${locale}/app/payments`,
+        label: dict.payments.title,
+        current: currentPath === `/${locale}/app/payments`,
+      },
+      {
+        href: `/${locale}/app/wallet`,
+        label: locale === "ar" ? "محفظتي" : "My wallet",
+        current: currentPath === `/${locale}/app/wallet`,
+      },
+      {
+        href: `/${locale}/app/redeem`,
+        label: dict.redeem.title,
+        current: currentPath === `/${locale}/app/redeem`,
+      },
+      {
+        href: `/${locale}/app/onboarding`,
+        label: dict.app.nav.onboarding,
+        current: currentPath === `/${locale}/app/onboarding`,
+      },
+    );
+  }
 
-  // T-014: admin dashboard (links to reports, audit log, Theme Studio) and the marketer dashboard.
-  if (canEnterAdmin(user))
-    nav.push({
-      href: `/${locale}/admin`,
-      label: locale === "ar" ? "لوحة التحكم" : "Dashboard",
-      current: currentPath === `/${locale}/admin` || currentPath.startsWith(`/${locale}/admin/reports`),
-    });
+  nav.push({
+    href: `/${locale}/app/devices`,
+    label: dict.app.nav.devices,
+    current: currentPath === `/${locale}/app/devices`,
+  });
+
   if (user.roles.includes("marketer"))
     nav.push({
       href: `/${locale}/app/marketing`,
@@ -102,5 +104,5 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
     current: currentPath.startsWith(`/${locale}/app/account`),
   });
 
-  return { nav, isAdmin: canEnterAdmin(user) };
+  return { nav, isAdmin };
 }

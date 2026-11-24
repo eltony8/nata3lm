@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { handleUploadPut } from "@/server/modules/lessons/controller/files.handlers";
 
-/** Largest file any upload purpose allows (attachments: 50 MB); each file's own limit is checked too. */
-const MAX_BYTES = 50 * 1024 * 1024;
+/** Largest file any upload purpose allows (videos: 500 MB); each file's own limit is checked too. */
+const MAX_BYTES = 500 * 1024 * 1024;
 
 /**
  * Receives a file registered with startUpload and stores it in the bucket (no browser-to-bucket

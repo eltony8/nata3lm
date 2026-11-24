@@ -227,6 +227,9 @@ export async function lessonAccess(
 
 function playback(video: VideoSource | null): PlaybackSource | null {
   if (!video) return null;
+  if (video.provider === "upload") {
+    return { kind: "video", provider: "upload", url: `/api/videos/${video.fileId}` };
+  }
   if (video.provider === "bunny") {
     const url = signedBunnyEmbedUrl(video.videoId);
     return url ? { kind: "embed", provider: "bunny", url } : { kind: "unavailable" };

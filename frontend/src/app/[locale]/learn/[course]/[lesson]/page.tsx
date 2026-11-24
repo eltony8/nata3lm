@@ -142,10 +142,11 @@ async function LessonPlayerContent({
         {/* Video Player */}
         {playback && (
           <div>
-            {playback.kind === "embed" ? (
+            {playback.kind === "embed" || playback.kind === "video" ? (
               // Anti-piracy: moving watermark, container fullscreen, no PiP/right-click.
               <ProtectedVideo
                 url={playback.url}
+                kind={playback.kind}
                 title={locale === "ar" ? "فيديو الدرس" : "Lesson video"}
                 watermark={res.data.watermark}
                 opacity={res.data.watermarkOpacity}

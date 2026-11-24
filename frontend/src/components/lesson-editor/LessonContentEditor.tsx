@@ -527,6 +527,18 @@ export function LessonContentEditor({
             </div>
 
             {/* Video preview */}
+            {video && video.provider === "upload" && (
+              <div className="border-line aspect-video overflow-hidden rounded-xl border bg-black">
+                <video
+                  src={`/api/videos/${video.fileId}`}
+                  controls
+                  controlsList="nodownload"
+                  playsInline
+                  preload="metadata"
+                  className="size-full bg-black object-contain"
+                />
+              </div>
+            )}
             {video && publicEmbedUrl(video) && (
               <div className="border-line aspect-video overflow-hidden rounded-xl border bg-black">
                 <iframe src={publicEmbedUrl(video)!} title="فيديو الدرس" className="size-full border-none" />

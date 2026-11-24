@@ -149,6 +149,7 @@ export const activationCodes = pgTable(
       .notNull()
       .references(() => products.id, { onDelete: "restrict" }),
     codeHash: text("code_hash").notNull().unique(),
+    codePlain: text("code_plain"),
     expiresAt: ts("expires_at"),
     redeemedBy: text("redeemed_by"),
     redeemedAt: ts("redeemed_at"),

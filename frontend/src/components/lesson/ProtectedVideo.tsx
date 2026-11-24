@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
  */
 export function ProtectedVideo({
   url,
+  kind = "embed",
   title,
   watermark,
   opacity = 22,
@@ -21,6 +22,7 @@ export function ProtectedVideo({
   initialPositionSec = 0,
 }: {
   url: string;
+  kind?: "embed" | "video";
   title: string;
   watermark: string | null;
   opacity?: number;
@@ -71,15 +73,27 @@ export function ProtectedVideo({
       onContextMenu={(e) => e.preventDefault()}
       className={`border-line relative my-2 overflow-hidden bg-black shadow-sm select-none ${full ? "h-full w-full" : "aspect-video rounded-2xl border"}`}
     >
-      <iframe
-        src={currentUrl}
-        title={title}
-        // No "fullscreen" / "picture-in-picture": the container handles fullscreen so the watermark stays visible.
-        allow="encrypted-media; autoplay"
-        referrerPolicy="strict-origin-when-cross-origin"
-        loading="lazy"
-        className="size-full border-none"
-      />
+      {kind === "video" ? (
+        <video
+          src={currentUrl}
+          controls
+          controlsList="nodownload"
+          disablePictureInPicture
+          playsInline
+          preload="metadata"
+          className="size-full bg-black object-contain"
+        />
+      ) : (
+        <iframe
+          src={currentUrl}
+          title={title}
+          // No "fullscreen" / "picture-in-picture": the container handles fullscreen so the watermark stays visible.
+          allow="encrypted-media; autoplay"
+          referrerPolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+          className="size-full border-none"
+        />
+      )}
       {resumePrompt && initialPositionSec > 0 && (
         <div
           role="status"

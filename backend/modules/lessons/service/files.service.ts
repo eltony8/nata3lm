@@ -29,6 +29,10 @@ export const uploadPolicy: Record<FilePurpose, { maxBytes: number; mimes: readon
     maxBytes: 20 * MB,
     mimes: ["application/pdf", "image/png", "image/jpeg", "application/zip", "text/plain", "text/x-python"],
   },
+  video: {
+    maxBytes: 500 * MB,
+    mimes: ["video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/ogg"],
+  },
 };
 
 export class UploadRejectedError extends Error {
@@ -40,7 +44,7 @@ export class UploadRejectedError extends Error {
 
 /** Who may upload which purpose. Course content needs authoring rights; receipts/submissions any signed-in user. */
 function assertCanUpload(actor: Actor, purpose: FilePurpose) {
-  if ((purpose === "attachment" || purpose === "image") && !can(actor, "courses.create"))
+  if ((purpose === "attachment" || purpose === "image" || purpose === "video") && !can(actor, "courses.create"))
     throw new ForbiddenError("courses.create");
 }
 
@@ -177,4 +181,15 @@ export async function signedFileUrl(
     key = stamped;
   }
   return storage.signDownload(key, { filename: file.originalName, inline: !opts.download });
+}
+
+/**
+ * Returns a short-lived signed URL for streaming an uploaded lesson video.
+ * Only confirmed videos (`purpose === "video"` and `uploaded === true`) are served.
+ */
+export async function signVideoStreamUrl(db: Db, actor: Actor | null, fileId: string): Promise<string | null> {
+  if (!actor) throw new ForbiddenError("self");
+  const file = await filesRepository.findById(db, fileId);
+  if (!file || file.purpose !== "video" || !file.uploaded) return null;
+  return storage.signDownload(file.bucketKey, { filename: file.originalName, inline: true });
 }

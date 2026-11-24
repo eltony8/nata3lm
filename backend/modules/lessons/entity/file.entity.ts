@@ -3,7 +3,7 @@ import { ts, createdAt } from "../../../common/columns.ts";
 import { lessons } from "../../catalog/entity/catalog.entity.ts";
 
 /* ───────────── Content files (S4) ───────────── */
-export const filePurposes = ["attachment", "image", "receipt", "submission"] as const;
+export const filePurposes = ["attachment", "image", "receipt", "submission", "video"] as const;
 
 /** Private objects in the bucket. Never served directly: a service checks access and signs a short URL. */
 export const files = pgTable(

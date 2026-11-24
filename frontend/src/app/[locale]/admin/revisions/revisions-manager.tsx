@@ -197,6 +197,18 @@ export function RevisionsManager({
                   </span>
                 </div>
 
+                {selectedRev.proposedVideo && selectedRev.proposedVideo.provider === "upload" && (
+                  <div className="border-line aspect-video max-w-lg overflow-hidden rounded-xl border bg-black">
+                    <video
+                      src={`/api/videos/${selectedRev.proposedVideo.fileId}`}
+                      controls
+                      controlsList="nodownload"
+                      playsInline
+                      preload="metadata"
+                      className="size-full bg-black object-contain"
+                    />
+                  </div>
+                )}
                 {selectedRev.proposedVideo && publicEmbedUrl(selectedRev.proposedVideo) && (
                   <div className="border-line aspect-video max-w-lg overflow-hidden rounded-xl border bg-black">
                     <iframe

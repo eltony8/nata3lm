@@ -59,4 +59,17 @@ export const activationCodesRepository = {
       .where(and(eq(activationCodes.batchId, batchId), gt(activationCodes.redeemedAt, new Date(0))));
     return row?.used ?? 0;
   },
+
+  listCodesByBatch(db: Executor, batchId: string) {
+    return db
+      .select({
+        id: activationCodes.id,
+        codePlain: activationCodes.codePlain,
+        expiresAt: activationCodes.expiresAt,
+        redeemedBy: activationCodes.redeemedBy,
+        redeemedAt: activationCodes.redeemedAt,
+      })
+      .from(activationCodes)
+      .where(eq(activationCodes.batchId, batchId));
+  },
 };

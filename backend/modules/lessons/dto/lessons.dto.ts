@@ -23,7 +23,9 @@ export type SaveContentResult = { mode: "saved" } | { mode: "revision"; revision
 export type AccessReason = "free_preview" | "enrolled" | "staff" | "admin";
 
 export type PlaybackSource =
-  { kind: "embed"; provider: "youtube" | "gdrive" | "bunny"; url: string } | { kind: "unavailable" };
+  | { kind: "embed"; provider: "youtube" | "gdrive" | "bunny"; url: string }
+  | { kind: "video"; provider: "upload"; url: string }
+  | { kind: "unavailable" };
 
 export type PlayerAttachmentDto = {
   id: string;

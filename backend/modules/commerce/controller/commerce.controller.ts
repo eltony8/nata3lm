@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { db } from "@/server/db/client";
 import { getCurrentUser, type CurrentUser } from "@/server/auth/session";
 import { CATALOG_TAG } from "@/server/modules/catalog/controller/catalog.queries";
-import { generateBatch, redeemCode } from "@/server/modules/commerce/service/activation-codes.service";
+import { generateBatch, listBatchCodes, redeemCode } from "@/server/modules/commerce/service/activation-codes.service";
 import {
   approvePayment,
   cancelOrder,
@@ -78,6 +78,7 @@ export const rejectPaymentAction = async (paymentId: string, reason: string) =>
   run((a) => rejectPayment(db(), a, String(paymentId), reason));
 export const manualActivateAction = async (input: unknown) => run((a) => manualActivate(db(), a, input));
 export const generateCodesAction = async (input: unknown) => run((a) => generateBatch(db(), a, input));
+export const listBatchCodesAction = async (batchId: string) => run((a) => listBatchCodes(db(), a, String(batchId)));
 export const saveSettingAction = async (key: SettingKey, value: unknown) => run((a) => setSetting(db(), a, key, value));
 
 /* Admin: discounts, installments, refunds, payouts */

@@ -463,7 +463,13 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: 
             isNutrigo ? "text-muted/80" : isPurple ? "text-purple-300/90" : "text-emerald-400/90"
           }`}
         >
-          {isAr ? "بوابة الطالب والتعلم" : "Core Learning"}
+          {isAdmin
+            ? isAr
+              ? "التدريس والحساب"
+              : "Teaching & Account"
+            : isAr
+              ? "بوابة الطالب والتعلم"
+              : "Core Learning"}
         </p>
         <ul className="flex flex-col gap-1">
           {mainItems.map((item) => {

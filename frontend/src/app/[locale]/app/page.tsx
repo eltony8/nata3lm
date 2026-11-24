@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@shared/i18n";
 import { getDictionary } from "@/i18n/dictionaries";
 import { requireUser } from "@/server/auth/session";
+import { canEnterAdmin } from "@/server/common/permissions";
 import { loadOnboarding } from "@/server/modules/users/controller/account.queries";
 import { loadMyLearning } from "@/server/modules/engagement/controller/engagement.queries";
 import { loadMyRewards } from "@/server/modules/loyalty/controller/loyalty.queries";
@@ -16,6 +17,7 @@ export default async function StudentHomePage({ params }: PageProps<"/[locale]/a
   const ar = locale === "ar";
 
   const user = await requireUser(locale, `/${locale}/app`);
+  if (canEnterAdmin(user)) redirect(`/${locale}/admin`);
   const [dict, { profile }, learning, rewards] = await Promise.all([
     getDictionary(locale),
     loadOnboarding(user),

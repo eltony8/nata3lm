@@ -8,6 +8,11 @@ export const videoSourceSchema = z.discriminatedUnion("provider", [
   z.object({ provider: z.literal("youtube"), videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/) }),
   z.object({ provider: z.literal("gdrive"), fileId: z.string().regex(/^[A-Za-z0-9_-]{20,80}$/) }),
   z.object({ provider: z.literal("bunny"), videoId: z.string().uuid() }),
+  z.object({
+    provider: z.literal("upload"),
+    fileId: z.string().uuid(),
+    filename: z.string().max(200).optional(),
+  }),
 ]);
 export type VideoSource = z.infer<typeof videoSourceSchema>;
 
@@ -33,6 +38,7 @@ export function publicEmbedUrl(source: VideoSource): string | null {
     case "gdrive":
       return `https://drive.google.com/file/d/${source.fileId}/preview`;
     case "bunny":
+    case "upload":
       return null;
   }
 }

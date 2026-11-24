@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@shared/i18n";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { generateCodesAction } from "@/server/modules/commerce/controller/commerce.controller";
+import { generateCodesAction, listBatchCodesAction } from "@/server/modules/commerce/controller/commerce.controller";
 
 export type AdminBatchItem = {
   id: string;
@@ -44,6 +44,53 @@ export function AdminCodesClient({ locale, dict, batches, products }: Props) {
 
   // Once generated, codes are shown once
   const [generatedCodes, setGeneratedCodes] = useState<string[] | null>(null);
+
+  // Batch viewer modal (view / copy / send codes anytime)
+  type BatchCodeEntry = {
+    id: string;
+    codePlain: string | null;
+    expiresAt: Date | string | null;
+    redeemedBy: string | null;
+    redeemedAt: Date | string | null;
+  };
+  const [viewingBatch, setViewingBatch] = useState<{ batch: AdminBatchItem; title: string } | null>(null);
+  const [batchCodes, setBatchCodes] = useState<BatchCodeEntry[]>([]);
+  const [loadingCodes, setLoadingCodes] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  async function handleViewBatch(batch: AdminBatchItem, title: string) {
+    setViewingBatch({ batch, title });
+    setLoadingCodes(true);
+    setBatchCodes([]);
+    try {
+      const res = await listBatchCodesAction(batch.id);
+      if (res.ok) {
+        setBatchCodes(res.data as BatchCodeEntry[]);
+      }
+    } finally {
+      setLoadingCodes(false);
+    }
+  }
+
+  async function handleCopyCode(id: string, code: string) {
+    await navigator.clipboard.writeText(code);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
+  }
+
+  function handleDownloadBatchCsv() {
+    const valid = batchCodes.map((c) => c.codePlain).filter((c): c is string => Boolean(c));
+    if (!valid.length) return;
+    const csvContent = "code\n" + valid.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `batch-${viewingBatch?.batch.id.slice(0, 8) ?? "codes"}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
 
   const t = dict.admin.codes;
 
@@ -158,12 +205,13 @@ export function AdminCodesClient({ locale, dict, batches, products }: Props) {
               <th className="p-3 text-center">{t.count}</th>
               <th className="p-3 text-start">{t.note}</th>
               <th className="p-3 text-start">{dict.admin.payments.date}</th>
+              <th className="p-3 text-end">{locale === "ar" ? "الأكواد" : "Codes"}</th>
             </tr>
           </thead>
           <tbody className="divide-line divide-y">
             {batches.length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-muted p-8 text-center">
+                <td colSpan={5} className="text-muted p-8 text-center">
                   {locale === "ar" ? "لا توجد دفعات أكواد مولدة بعد." : "No code batches generated yet."}
                 </td>
               </tr>
@@ -184,6 +232,15 @@ export function AdminCodesClient({ locale, dict, batches, products }: Props) {
                       {new Date(b.createdAt).toLocaleDateString(
                         locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-US",
                       )}
+                    </td>
+                    <td className="p-3 text-end">
+                      <button
+                        type="button"
+                        onClick={() => handleViewBatch(b, prodTitle)}
+                        className="bg-lime text-lime-ink rounded-lg px-3 py-1.5 text-xs font-extrabold shadow-2xs transition-opacity hover:opacity-90"
+                      >
+                        {locale === "ar" ? "عرض ونسخ الأكواد" : "View Codes"}
+                      </button>
                     </td>
                   </tr>
                 );
@@ -293,6 +350,120 @@ export function AdminCodesClient({ locale, dict, batches, products }: Props) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Batch Codes Viewer Modal */}
+      {viewingBatch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="border-line bg-surface flex max-h-[85vh] w-full max-w-2xl flex-col rounded-[var(--radius-card)] border shadow-2xl">
+            <div className="border-line flex items-center justify-between border-b p-5">
+              <div>
+                <h3 className="font-display text-ink text-lg font-bold">{viewingBatch.title}</h3>
+                <p className="text-muted text-xs">
+                  {viewingBatch.batch.note ? `${viewingBatch.batch.note} · ` : ""}
+                  {locale === "ar"
+                    ? `إجمالي الأكواد: ${viewingBatch.batch.count}`
+                    : `Total: ${viewingBatch.batch.count}`}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {batchCodes.some((c) => c.codePlain) && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadBatchCsv}
+                    className="bg-lime text-lime-ink rounded-lg px-3 py-1.5 text-xs font-extrabold shadow-2xs"
+                  >
+                    📥 {t.downloadCsv}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setViewingBatch(null)}
+                  className="text-muted hover:text-ink px-2 text-sm font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5">
+              {loadingCodes ? (
+                <p className="text-muted py-8 text-center text-xs font-bold">
+                  {locale === "ar" ? "جاري تحميل الأكواد..." : "Loading codes..."}
+                </p>
+              ) : batchCodes.length === 0 ? (
+                <p className="text-muted py-8 text-center text-xs">
+                  {locale === "ar" ? "لا توجد أكواد في هذه الدفعة." : "No codes found in this batch."}
+                </p>
+              ) : (
+                <div className="divide-line border-line divide-y rounded-xl border">
+                  {batchCodes.map((c) => {
+                    const isUsed = Boolean(c.redeemedBy || c.redeemedAt);
+                    const isExpired = !isUsed && c.expiresAt && new Date(c.expiresAt) < new Date();
+                    return (
+                      <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-xs">
+                        <div className="flex items-center gap-3">
+                          {c.codePlain ? (
+                            <bdi dir="ltr" className="text-ink font-mono text-sm font-extrabold select-all">
+                              {c.codePlain}
+                            </bdi>
+                          ) : (
+                            <span className="text-muted text-xs italic">
+                              {locale === "ar" ? "(كود قديم مشفر)" : "(Legacy hashed code)"}
+                            </span>
+                          )}
+                          {isUsed ? (
+                            <span className="bg-surface-2 text-muted rounded-full px-2 py-0.5 text-[10px] font-bold">
+                              {locale === "ar" ? "مستخدم" : "Redeemed"}
+                            </span>
+                          ) : isExpired ? (
+                            <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold text-rose-600">
+                              {locale === "ar" ? "منتهي" : "Expired"}
+                            </span>
+                          ) : (
+                            <span className="bg-lime/30 text-lime-ink rounded-full px-2 py-0.5 text-[10px] font-bold">
+                              {locale === "ar" ? "متاح للإرسال" : "Available"}
+                            </span>
+                          )}
+                        </div>
+
+                        {c.codePlain && !isUsed && !isExpired && (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCode(c.id, c.codePlain!)}
+                              className="border-line bg-surface hover:bg-surface-2 text-ink rounded-lg border px-2.5 py-1 text-[11px] font-bold"
+                            >
+                              {copiedId === c.id
+                                ? locale === "ar"
+                                  ? "✓ تم النسخ"
+                                  : "✓ Copied"
+                                : locale === "ar"
+                                  ? "نسخ الكود"
+                                  : "Copy"}
+                            </button>
+                            <a
+                              href={`https://wa.me/?text=${encodeURIComponent(
+                                locale === "ar"
+                                  ? `مرحباً، إليك كود التفعيل الخاص بك لـ (${viewingBatch.title}): ${c.codePlain}`
+                                  : `Here is your activation code for ${viewingBatch.title}: ${c.codePlain}`,
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="bg-lime text-lime-ink rounded-lg px-2.5 py-1 text-[11px] font-extrabold no-underline"
+                            >
+                              {locale === "ar" ? "إرسال واتساب" : "Send WhatsApp"}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
