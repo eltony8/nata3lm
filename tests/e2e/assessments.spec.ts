@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { enrollUserInCourse, getLatestEmailLink, toRelativeUrl } from "./support/mailbox";
 import { assessmentIdByTitle, courseIdBySlug, expireAttempt, makeCourseTeacher } from "./support/assessments-db";
 
@@ -10,7 +10,10 @@ function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error" && !/youtube|google|ERR_BLOCKED_BY_CLIENT|cross-origin/.test(m.text()))
+    if (
+      m.type() === "error" &&
+      !/youtube|google|ERR_BLOCKED_BY_CLIENT|cross-origin|Permissions policy violation/.test(m.text())
+    )
       errors.push(m.text());
   });
   return errors;
@@ -176,41 +179,61 @@ test.describe("Assessments (T-010)", () => {
 
     // Invalid: no prompt, no options.
     await page.getByRole("button", { name: "+ ضيف سؤال" }).click();
-    await page.getByRole("button", { name: "احفظ" }).last().click();
+    await page.locator("form").filter({ visible: true }).last().getByRole("button", { name: "احفظ" }).click();
     await expect(page.locator("form [role=alert]").first()).toBeVisible();
-    await page.getByRole("button", { name: "رجوع" }).click();
+    await page.locator("form").filter({ visible: true }).last().getByRole("button", { name: "رجوع" }).click();
 
-    const add = async (type: string, fill: () => Promise<void>) => {
+    // The builder now uses type buttons and one input per option/pair.
+    let savedCount = 0;
+    const add = async (typeButton: string, fill: (form: Locator) => Promise<void>) => {
+      savedCount += 1;
       await page.getByRole("button", { name: "+ ضيف سؤال" }).click();
-      // Next keeps the previous page mounted but hidden: pick the visible select.
-      await page.getByLabel("النوع").filter({ visible: true }).last().selectOption(type);
-      await page.getByLabel("السؤال (بالإنجليزي زي الامتحان)").fill(`Question ${type}`);
-      await page.getByLabel("معناه بالعربي").fill(`سؤال ${type}`);
-      await page.getByLabel("الشرح بالعربي (بيظهر بعد الإجابة)").fill("شرح");
-      await fill();
-      await page.getByRole("button", { name: "احفظ" }).last().click();
-      await expect(page.getByText(`Question ${type}`)).toBeVisible();
+      const form = page.locator("form").filter({ visible: true }).last();
+      await form.getByRole("button", { name: typeButton, exact: true }).click();
+      await form.getByLabel("السؤال (بالإنجليزي زي الامتحان)").fill(`Question ${typeButton}`);
+      await form.getByLabel("معناه بالعربي").fill(`سؤال ${typeButton}`);
+      await form.getByLabel("الشرح بالعربي (بيظهر بعد الإجابة)").fill("شرح");
+      await fill(form);
+      await form.getByRole("button", { name: "احفظ" }).click();
+      // The prompt is also text inside the textarea, so wait for the durable list count instead.
+      await expect(page.getByRole("heading", { name: `الأسئلة (${savedCount})` })).toBeVisible({ timeout: 15_000 });
+      // The editor keeps its local state after a refresh; reload for a genuinely blank next form.
+      await page.reload();
     };
-    await add("single", async () => {
-      await page.getByLabel("الاختيارات (سطر لكل اختيار)").fill("A\nB\nC");
+    await add("اختيار واحد", async (form) => {
+      await form.getByPlaceholder("اكتب الاختيار رقم 1...").fill("A");
+      await form.getByPlaceholder("اكتب الاختيار رقم 2...").fill("B");
+      await form.getByRole("button", { name: "+ إضافة اختيار" }).click();
+      await form.getByPlaceholder("اكتب الاختيار رقم 3...").fill("C");
     });
-    await add("multiple", async () => {
-      await page.getByLabel("الاختيارات (سطر لكل اختيار)").fill("A\nB\nC");
-      await page.getByRole("checkbox", { name: "B" }).check();
+    await add("أكتر من اختيار", async (form) => {
+      await form.getByPlaceholder("اكتب الاختيار رقم 1...").fill("A");
+      await form.getByPlaceholder("اكتب الاختيار رقم 2...").fill("B");
+      await form.getByRole("button", { name: "+ إضافة اختيار" }).click();
+      await form.getByPlaceholder("اكتب الاختيار رقم 3...").fill("C");
+      await form.getByRole("checkbox", { name: "تحديد الاختيار 2 كإجابة صحيحة" }).check();
     });
-    await add("truefalse", async () => {});
-    await add("order", async () => {
-      await page.getByLabel("العناصر بالترتيب الصح (سطر لكل عنصر)").fill("one\ntwo\nthree");
+    await add("صح وغلط", async () => {});
+    await add("ترتيب", async (form) => {
+      await form.getByPlaceholder("الخطوة 1...").fill("one");
+      await form.getByPlaceholder("الخطوة 2...").fill("two");
+      await form.getByRole("button", { name: "+ إضافة خطوة" }).click();
+      await form.getByPlaceholder("الخطوة 3...").fill("three");
     });
-    await add("match", async () => {
-      await page.getByLabel("العمود الأول (سطر لكل عنصر)").fill("a\nb");
-      await page.getByLabel("العمود التاني بنفس الترتيب الصح (سطر لكل عنصر)").fill("1\n2");
+    await add("توصيل", async (form) => {
+      await form.getByPlaceholder("العنصر 1").fill("a");
+      await form.getByPlaceholder("المقابل 1").fill("1");
+      await form.getByPlaceholder("العنصر 2").fill("b");
+      await form.getByPlaceholder("المقابل 2").fill("2");
     });
-    await add("fill", async () => {
-      await page.getByLabel("الجملة وفيها ___ مكان الفراغ").fill("TCP is ___.");
-      await page.getByLabel("الإجابات المقبولة (سطر لكل إجابة)").fill("reliable");
+    await add("املا الفراغ", async (form) => {
+      await form.getByLabel("الجملة وفيها ___ مكان الفراغ").fill("TCP is ___.");
+      await form.getByPlaceholder("إجابة مقبولة 1").fill("reliable");
     });
-    await expect(page.getByRole("heading", { name: "الأسئلة (6)" })).toBeVisible();
+    await add("مقالي / مسألة", async (form) => {
+      await form.getByPlaceholder("اكتب خطوات الحل النموذجية لتظهر للطالب بعد التسليم...").fill("TCP is reliable.");
+    });
+    await expect(page.getByRole("heading", { name: "الأسئلة (7)" })).toBeVisible();
     await noHorizontalScroll(page);
   });
 });

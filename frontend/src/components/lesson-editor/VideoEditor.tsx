@@ -4,6 +4,31 @@ import { useState } from "react";
 import { parseVideoInput, publicEmbedUrl, type VideoSource } from "@shared/video";
 import { startUpload, finishUpload } from "@/server/modules/lessons/controller/lessons.controller";
 
+const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
+const ALLOWED_VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/ogg"]);
+
+function inferVideoMime(file: File): string | null {
+  const raw = (file.type || "").split(";")[0].trim().toLowerCase();
+  if (ALLOWED_VIDEO_MIMES.has(raw)) return raw;
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  switch (ext) {
+    case "mp4":
+    case "m4v":
+      return "video/mp4";
+    case "webm":
+      return "video/webm";
+    case "mov":
+      return "video/quicktime";
+    case "mkv":
+      return "video/x-matroska";
+    case "ogg":
+    case "ogv":
+      return "video/ogg";
+    default:
+      return null;
+  }
+}
+
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -40,9 +65,11 @@ export function VideoEditor({
   const [tab, setTab] = useState<"upload" | "link">("upload");
   const [inputVal, setInputVal] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [justUploaded, setJustUploaded] = useState(false);
 
   const handleApplyLink = () => {
     if (!inputVal.trim()) {
@@ -56,15 +83,31 @@ export function VideoEditor({
       return;
     }
     onChange(parsed);
+    setJustUploaded(false);
     setError(null);
     setInputVal("");
+  };
+
+  const validateAndSelectFile = (file: File) => {
+    const mime = inferVideoMime(file);
+    if (!mime) {
+      setSelectedFile(null);
+      setError("صيغة الملف غير مدعومة. الصيغ المدعومة: MP4, WebM, MOV, MKV, OGG.");
+      return;
+    }
+    if (file.size > MAX_VIDEO_BYTES) {
+      setSelectedFile(null);
+      setError("حجم الفيديو يتجاوز الحد الأقصى المسموح به (500 ميجابايت).");
+      return;
+    }
+    setSelectedFile(file);
+    setError(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setSelectedFile(file);
-    setError(null);
+    validateAndSelectFile(file);
   };
 
   const handleUploadVideo = async () => {
@@ -73,7 +116,11 @@ export function VideoEditor({
       return;
     }
 
-    const mime = selectedFile.type || "video/mp4";
+    const mime = inferVideoMime(selectedFile);
+    if (!mime) {
+      setError("صيغة الملف غير مدعومة. الصيغ المدعومة: MP4, WebM, MOV, MKV, OGG.");
+      return;
+    }
     setIsUploading(true);
     setProgress(0);
     setError(null);
@@ -109,6 +156,7 @@ export function VideoEditor({
         fileId,
         filename: selectedFile.name,
       });
+      setJustUploaded(true);
       setSelectedFile(null);
       setProgress(0);
     } catch (err: unknown) {
@@ -171,7 +219,23 @@ export function VideoEditor({
           </div>
 
           {tab === "upload" ? (
-            <div className="border-line bg-surface-2/50 space-y-3 rounded-xl border border-dashed p-4">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!disabled && !isUploading) setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                if (disabled || isUploading) return;
+                const file = e.dataTransfer.files?.[0];
+                if (file) validateAndSelectFile(file);
+              }}
+              className={`space-y-3 rounded-xl border border-dashed p-4 transition-colors ${
+                isDragging ? "border-lime bg-lime/10" : "border-line bg-surface-2/50"
+              }`}
+            >
               <label className="flex cursor-pointer flex-col items-center justify-center gap-2 py-3 text-center">
                 <div className="bg-lime/25 text-lime-ink flex size-11 items-center justify-center rounded-xl">
                   <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -181,17 +245,17 @@ export function VideoEditor({
                 </div>
                 <div>
                   <p className="text-ink text-xs font-bold">
-                    {selectedFile ? selectedFile.name : "اختر ملف الفيديو من جهازك للرفع على السيرفر"}
+                    {selectedFile ? selectedFile.name : "اسحب ملف الفيديو هنا أو اضغط للاختيار من جهازك"}
                   </p>
                   <p className="text-muted mt-0.5 text-[11px]">
                     {selectedFile
                       ? `الحجم: ${formatBytes(selectedFile.size)}`
-                      : "MP4, WebM, MOV, MKV — بحد أقصى 500 ميجابايت"}
+                      : "MP4, WebM, MOV, MKV, OGG — بحد أقصى 500 ميجابايت"}
                   </p>
                 </div>
                 <input
                   type="file"
-                  accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/ogg,.mp4,.webm,.mov,.mkv"
+                  accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/ogg,.mp4,.m4v,.webm,.mov,.mkv,.ogg,.ogv"
                   disabled={disabled || isUploading}
                   onChange={handleFileChange}
                   className="hidden"
@@ -210,14 +274,26 @@ export function VideoEditor({
                 </div>
               )}
 
-              <div className="flex justify-end">
+              <div className="flex items-center justify-end gap-2">
+                {selectedFile && !isUploading && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedFile(null);
+                      setError(null);
+                    }}
+                    className="border-line text-muted hover:text-ink min-h-[40px] rounded-xl border px-3 text-xs font-bold"
+                  >
+                    إلغاء الاختيار
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={disabled || isUploading || !selectedFile}
                   onClick={handleUploadVideo}
                   className="bg-lime text-lime-ink min-h-[40px] rounded-xl px-5 text-xs font-extrabold shadow-2xs transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
-                  {isUploading ? `جاري الرفع (${progress}%)...` : "رفع الفيديو واعتماده"}
+                  {isUploading ? `جاري الرفع (${progress}%)...` : "رفع الفيديو إلى السيرفر"}
                 </button>
               </div>
             </div>
@@ -250,6 +326,11 @@ export function VideoEditor({
         </div>
       ) : (
         <div className="space-y-3">
+          {justUploaded && (
+            <div className="bg-signal-soft text-signal-ink rounded-xl px-3 py-2 text-xs font-bold">
+              ✅ تم رفع الفيديو إلى السيرفر بنجاح! اضغط «حفظ المحتوى» لحفظه في الدرس.
+            </div>
+          )}
           <div className="text-ink flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="bg-lime text-lime-ink rounded-full px-2.5 py-0.5 text-[11px] font-extrabold">
               {value.provider === "upload" ? "SERVER UPLOAD" : value.provider.toUpperCase()}

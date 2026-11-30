@@ -136,7 +136,7 @@ export function CourseForm({
             setErrorMsg(msg);
             return;
           }
-          router.push(`/${locale}/teach/courses/${res.data.id}`);
+          router.push(`/${locale}/teach/courses/${res.data.id}?tab=structure`);
         }
       } catch {
         setErrorMsg(dict.errors.server);

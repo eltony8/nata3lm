@@ -8,11 +8,12 @@ import { getActiveTheme } from "@/themes/resolve";
 import { siteLinks } from "@/lib/site-links";
 import { HeaderUser } from "./header-user";
 import { HomeShowcase } from "@/components/site/HomeShowcase";
+import { loadHomeSettings } from "@/server/modules/settings/controller/site.queries";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [dict, theme] = await Promise.all([getDictionary(locale), getActiveTheme()]);
+  const [dict, theme, home] = await Promise.all([getDictionary(locale), getActiveTheme(), loadHomeSettings()]);
   const { Header, Hero, TrackList, CourseCard, Footer } = await loadSlots(theme.id);
   const base = { locale, dict, options: theme.options };
   const links = siteLinks(locale, dict);
@@ -41,7 +42,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
       <main id="main" className="flex-1">
         <Hero {...base} primaryHref={links.universities} secondaryHref={links.freeLesson} />
-        <TrackList {...base} title={dict.tracks.title} items={links.tracks} />
+        {home.showTracks && <TrackList {...base} title={dict.tracks.title} items={links.tracks} />}
         {/* Featured subjects, why us, steps, payment, FAQ, final CTA. */}
         <Suspense fallback={null}>
           <HomeShowcase

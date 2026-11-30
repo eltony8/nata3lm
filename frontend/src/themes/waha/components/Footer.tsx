@@ -97,7 +97,9 @@ export async function Footer({ dict, links, year, locale }: FooterProps) {
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pt-8 pb-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo size={38} inverted />
-            <p className="mt-4 max-w-sm leading-relaxed text-white/75">{dict.footer.tagline}</p>
+            <p className="mt-4 max-w-sm leading-relaxed text-white/75">
+              {(ar ? s.footerDescAr : s.footerDescEn) || dict.footer.tagline}
+            </p>
             {social.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2">
                 {social.map((l) => (
@@ -115,11 +117,22 @@ export async function Footer({ dict, links, year, locale }: FooterProps) {
                 ))}
               </ul>
             )}
-            {s.supportEmail && (
-              <a href={`mailto:${s.supportEmail}`} dir="ltr" className="mt-4 inline-block text-sm text-white/80">
-                {s.supportEmail}
-              </a>
-            )}
+            <div className="mt-4 flex flex-col gap-1.5 text-sm text-white/85">
+              {s.phone && (
+                <a href={`tel:${s.phone}`} dir="ltr" className="inline-flex w-fit items-center gap-2 hover:text-white">
+                  📞 {s.phone}
+                </a>
+              )}
+              {s.supportEmail && (
+                <a
+                  href={`mailto:${s.supportEmail}`}
+                  dir="ltr"
+                  className="inline-flex w-fit items-center gap-2 hover:text-white"
+                >
+                  ✉️ {s.supportEmail}
+                </a>
+              )}
+            </div>
           </div>
           {column(ar ? "المنصة" : "Platform", platform)}
           {column(ar ? "عن نتعلم" : "About", links)}

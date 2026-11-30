@@ -23,6 +23,7 @@
    - Updated all 4-column KPI metric cards to use Nutrigo's signature **48px colored icon boxes** (`bg-lime`, `bg-signal`, `bg-coral`, `bg-surface-2`) and `--radius-card` rounded white surfaces.
 
 ## Verification
+
 - `pnpm format`: Passed.
 - `pnpm tsc --noEmit`: Passed (0 errors).
 - `pnpm lint`: Passed (0 errors).

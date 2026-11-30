@@ -41,8 +41,8 @@ async function AdminCoursesContent({
   ]);
 
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/admin/courses`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/admin/courses`);
+  const base = { locale, dict, options: theme.options, capabilities };
 
   const canSetRevenueShare = can(user, "courses.set_revenue_share");
 

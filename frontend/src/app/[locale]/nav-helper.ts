@@ -1,7 +1,7 @@
 import type { CurrentUser } from "@/server/auth/session";
 import type { Locale } from "@shared/i18n";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { can, canEnterAdmin } from "@/server/common/permissions";
+import { can, canEnterAdmin, capabilitiesOf } from "@/server/common/permissions";
 
 export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, currentPath: string) {
   const isAdmin = canEnterAdmin(user);
@@ -38,14 +38,23 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
       current:
         currentPath.startsWith(`/${locale}/teach`) &&
         !currentPath.startsWith(`/${locale}/teach/grading`) &&
+        !currentPath.startsWith(`/${locale}/teach/packages`) &&
+        !currentPath.startsWith(`/${locale}/teach/question-bank`) &&
         !currentPath.startsWith(`/${locale}/teach/questions`),
     });
-    // T-010: grading queue for teachers, course assistants and admins.
     nav.push({
-      href: `/${locale}/teach/grading`,
-      label: locale === "ar" ? "التصحيح" : "Grading",
-      current: currentPath.startsWith(`/${locale}/teach/grading`),
+      href: `/${locale}/teach/question-bank`,
+      label: locale === "ar" ? "بنك الأسئلة" : "Question Bank",
+      current: currentPath.startsWith(`/${locale}/teach/question-bank`),
     });
+    // T-010: grading queue for teachers, course assistants (admins use /admin/submissions).
+    if (!isAdmin) {
+      nav.push({
+        href: `/${locale}/teach/grading`,
+        label: locale === "ar" ? "التصحيح" : "Grading",
+        current: currentPath.startsWith(`/${locale}/teach/grading`),
+      });
+    }
     nav.push({
       href: `/${locale}/teach/packages`,
       label: locale === "ar" ? "باكدجات موادي" : "My packages",
@@ -84,11 +93,13 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
     );
   }
 
-  nav.push({
-    href: `/${locale}/app/devices`,
-    label: dict.app.nav.devices,
-    current: currentPath === `/${locale}/app/devices`,
-  });
+  if (!isAdmin) {
+    nav.push({
+      href: `/${locale}/app/devices`,
+      label: dict.app.nav.devices,
+      current: currentPath === `/${locale}/app/devices`,
+    });
+  }
 
   if (user.roles.includes("marketer"))
     nav.push({
@@ -104,5 +115,5 @@ export function getAppNav(user: CurrentUser, locale: Locale, dict: Dictionary, c
     current: currentPath.startsWith(`/${locale}/app/account`),
   });
 
-  return { nav, isAdmin };
+  return { nav, isAdmin, capabilities: capabilitiesOf(user) };
 }

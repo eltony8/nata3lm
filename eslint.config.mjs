@@ -47,6 +47,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "frontend/.next/**",
     "frontend/next-env.d.ts",
+    // The Expo app in mobile/ is a standalone project with its own tooling (`pnpm --dir mobile lint`).
+    "mobile/**",
   ]),
 ]);
 

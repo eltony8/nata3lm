@@ -56,8 +56,8 @@ async function LessonEditorContent({
   const [dict, theme] = await Promise.all([getDictionary(locale), getActiveTheme()]);
 
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/teach`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/teach`);
+  const base = { locale, dict, options: theme.options, capabilities };
 
   return (
     <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>
@@ -77,7 +77,6 @@ async function LessonEditorContent({
         }))}
         mode={editorData.mode}
         locale={locale}
-        dict={dict}
       />
     </AppShell>
   );

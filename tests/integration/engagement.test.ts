@@ -294,7 +294,8 @@ describe("notifications (FR-093, FR-106)", () => {
     // Nothing is sent twice.
     const again = await deliverPending(db, { push: async () => "sent" });
     expect(again.emails + again.pushes).toBe(0);
-  });
+    // Drains the whole local notification backlog, which grows across repeated seeds/E2E runs.
+  }, 180_000);
 
   it("broadcast: admins only, to a course's students", async () => {
     await expect(

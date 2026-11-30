@@ -92,3 +92,14 @@ export async function loadPublicCourses(freeOnly: boolean) {
   cacheLife("minutes");
   return listPublicCourses(db(), { freeOnly });
 }
+
+export async function loadMobileCatalog() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+  const [universities, courses] = await Promise.all([
+    listPublicUniversities(db()),
+    listPublicCourses(db(), { freeOnly: false }),
+  ]);
+  return { universities, courses };
+}

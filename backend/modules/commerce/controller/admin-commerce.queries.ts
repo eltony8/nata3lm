@@ -16,6 +16,10 @@ export const loadInstallments = (user: CurrentUser, statuses?: ("due" | "overdue
 export const loadSiteSettingsForAdmin = () => getSetting(db(), "site");
 export const loadVideoSecurity = () => getSetting(db(), "video_security");
 export const loadHomeSettingsForAdmin = async () => {
-  const [home, courses] = await Promise.all([getSetting(db(), "home"), listCoursesForHomeAdmin(db())]);
-  return { home, courses };
+  const [home, site, courses] = await Promise.all([
+    getSetting(db(), "home"),
+    getSetting(db(), "site"),
+    listCoursesForHomeAdmin(db()),
+  ]);
+  return { home, site, courses };
 };

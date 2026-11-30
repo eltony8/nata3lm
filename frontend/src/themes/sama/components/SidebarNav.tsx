@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { currentHref } from "./AppNavList";
+import { getAdminNavSections } from "./admin-nav";
 
 export interface NavItem {
   href: string;
@@ -21,6 +22,8 @@ interface SidebarNavProps {
   mainItems: NavItem[];
   isAdmin: boolean;
   dict: Record<string, unknown>;
+  /** Only show staff links the signed-in user can actually open. */
+  capabilities?: readonly string[];
   variant?: "nutrigo" | "emerald" | "purple";
 }
 
@@ -321,6 +324,80 @@ function NavIcon({ name }: { name: string }) {
           <path d="M9 22V12h6v10" />
         </svg>
       );
+    case "video":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </svg>
+      );
+    case "questions":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      );
+    case "devices":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      );
+    case "account":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      );
+    case "marketing":
+      return (
+        <svg
+          className="size-4 shrink-0 transition-transform group-hover:scale-110"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+          <polyline points="17 6 23 6 23 12" />
+        </svg>
+      );
     case "settings":
     default:
       return (
@@ -340,7 +417,8 @@ function NavIcon({ name }: { name: string }) {
   }
 }
 
-export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: SidebarNavProps) {
+export function SidebarNav({ locale, mainItems, isAdmin, capabilities = [], variant = "nutrigo" }: SidebarNavProps) {
+  const visible = (capability?: string) => !capability || capabilities.includes(capability);
   const pathname = usePathname();
   const isAr = locale === "ar";
   const isPurple = variant === "purple";
@@ -352,20 +430,38 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: 
 
   // Auto-detect icon name from href
   const getIcon = (href: string) => {
-    if (href.endsWith("/app")) return "dashboard";
+    if (href.endsWith("/app") || href.endsWith("/admin")) return "dashboard";
     if (href.includes("/learning")) return "learning";
-    if (href.includes("/rewards")) return "rewards";
-    if (href.includes("/wallet") || href.includes("/payments")) return "wallet";
+    if (href.includes("/rewards") || href.includes("/loyalty")) return "rewards";
+    if (
+      href.includes("/wallet") ||
+      href.includes("/payments") ||
+      href.includes("/topups") ||
+      href.includes("/refunds") ||
+      href.includes("/installments")
+    )
+      return "wallet";
     if (href.includes("/notifications")) return "notifications";
+    if (href.includes("/teach/grading")) return "grading";
+    if (href.includes("/teach/question-bank")) return "submissions";
+    if (href.includes("/teach/packages")) return "products";
+    if (href.includes("/teach/questions")) return "questions";
+    if (href.endsWith("/teach") || href.includes("/teach/courses")) return "courses";
+    if (href.includes("/redeem")) return "codes";
+    if (href.includes("/onboarding")) return "catalog";
+    if (href.includes("/devices")) return "devices";
+    if (href.includes("/account")) return "account";
+    if (href.includes("/marketing") || href.includes("/marketers")) return "marketing";
     if (href.includes("/users")) return "users";
     if (href.includes("/courses")) return "courses";
     if (href.includes("/catalog")) return "catalog";
     if (href.includes("/reviews") || href.includes("/revisions")) return "reviews";
     if (href.includes("/products")) return "products";
-    if (href.includes("/codes")) return "codes";
+    if (href.includes("/codes") || href.includes("/coupons")) return "codes";
     if (href.includes("/activate")) return "activate";
+    if (href.includes("/reports/video")) return "video";
     if (href.includes("/reports")) return "reports";
-    if (href.includes("/broadcast")) return "broadcast";
+    if (href.includes("/broadcast") || href.includes("/site")) return "broadcast";
     if (href.includes("/submissions")) return "submissions";
     if (href.includes("/support")) return "support";
     if (href.includes("/resellers")) return "resellers";
@@ -375,84 +471,9 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: 
     return "dashboard";
   };
 
-  // Structured Admin Categories for staff clarity
-  const adminSections: NavSection[] = [
-    {
-      title: isAr ? "التحليلات والمتابعة" : "Analytics & Overview",
-      items: [
-        { href: `/${locale}/admin`, label: isAr ? "لوحة القيادة" : "Dashboard", icon: "dashboard" },
-        {
-          href: `/${locale}/admin/reports/revenue`,
-          label: isAr ? "التقارير والأرباح" : "Revenue & Reports",
-          icon: "reports",
-        },
-        { href: `/${locale}/admin/audit`, label: isAr ? "سجل العمليات (Audit)" : "Audit Trail", icon: "audit" },
-      ],
-    },
-    {
-      title: isAr ? "الشؤون الأكاديمية والمناهج" : "Academics & Content",
-      items: [
-        { href: `/${locale}/admin/courses`, label: isAr ? "المواد الدراسية" : "Courses", icon: "courses" },
-        {
-          href: `/${locale}/admin/catalog`,
-          label: isAr ? "الجامعات والمسارات" : "Universities & Tracks",
-          icon: "catalog",
-        },
-        { href: `/${locale}/admin/reviews`, label: isAr ? "مراجعة المواد الجديدة" : "Course Reviews", icon: "reviews" },
-        {
-          href: `/${locale}/admin/revisions`,
-          label: isAr ? "تدقيق تعديلات الدروس" : "Lesson Revisions",
-          icon: "check",
-        },
-        {
-          href: `/${locale}/admin/submissions`,
-          label: isAr ? "رصد الواجبات والتصحيح" : "Grading & Submissions",
-          icon: "submissions",
-        },
-      ],
-    },
-    {
-      title: isAr ? "المستخدمون والعمليات" : "Users & Operations",
-      items: [
-        { href: `/${locale}/admin/users`, label: isAr ? "المستخدمين والصلاحيات" : "Users & Roles", icon: "users" },
-        {
-          href: `/${locale}/admin/support`,
-          label: isAr ? "مركز تذاكر الدعم والمحادثات" : "Support Helpdesk",
-          icon: "support",
-        },
-        { href: `/${locale}/admin/activate`, label: isAr ? "التفعيل اليدوي" : "Manual Activation", icon: "activate" },
-        { href: `/${locale}/admin/broadcast`, label: isAr ? "إرسال إشعار عام" : "Broadcast Push", icon: "broadcast" },
-      ],
-    },
-    {
-      title: isAr ? "المالية والمبيعات" : "Finance & Commerce",
-      items: [
-        {
-          href: `/${locale}/admin/payments`,
-          label: isAr ? "المدفوعات والتحويلات" : "Payments Inbox",
-          icon: "payments",
-        },
-        {
-          href: `/${locale}/admin/products`,
-          label: isAr ? "باقات ومنتجات المنصة" : "Products & Bundles",
-          icon: "products",
-        },
-        { href: `/${locale}/admin/codes`, label: isAr ? "أكواد الخصم والاشتراك" : "Coupons & Codes", icon: "codes" },
-        {
-          href: `/${locale}/admin/resellers`,
-          label: isAr ? "المكتبات وموزعو الكروت" : "Campus Resellers",
-          icon: "resellers",
-        },
-      ],
-    },
-    {
-      title: isAr ? "إعدادات النظام والمظهر" : "System & Settings",
-      items: [
-        { href: `/${locale}/admin/themes`, label: isAr ? "استوديو الثيمات (Themes)" : "Theme Studio", icon: "themes" },
-        { href: `/${locale}/admin/settings`, label: isAr ? "إعدادات المنصة" : "Platform Settings", icon: "settings" },
-      ],
-    },
-  ];
+  const adminSections = getAdminNavSections(locale)
+    .map((sec) => ({ ...sec, items: sec.items.filter((item) => visible(item.capability)) }))
+    .filter((sec) => sec.items.length > 0);
 
   return (
     <div className="flex flex-col gap-5 text-xs">
@@ -549,13 +570,12 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: 
                   const isActive =
                     pathname === item.href ||
                     (item.href !== `/${locale}/admin` && pathname.startsWith(`${item.href}/`));
-                  const isSupport = item.icon === "support";
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
-                        className={`group flex min-h-[38px] cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-1.5 font-semibold no-underline transition-all duration-200 ${
+                        className={`group flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-1.5 font-semibold no-underline transition-all duration-200 ${
                           isNutrigo
                             ? isActive
                               ? "bg-lime text-lime-ink font-bold shadow-[0_2px_8px_rgba(184,233,89,0.3)]"
@@ -587,11 +607,6 @@ export function SidebarNav({ locale, mainItems, isAdmin, variant = "nutrigo" }: 
                           </div>
                           <span className="truncate text-xs">{item.label}</span>
                         </div>
-                        {isSupport && (
-                          <span className="bg-coral flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black text-white">
-                            4
-                          </span>
-                        )}
                       </Link>
                     </li>
                   );

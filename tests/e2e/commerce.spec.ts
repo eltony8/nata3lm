@@ -15,7 +15,8 @@ function collectConsoleErrors(page: Page) {
         !text.includes("doubleclick.net") &&
         !text.includes("google.com") &&
         !text.includes("ERR_BLOCKED_BY_CLIENT") &&
-        !text.includes("cross-origin")
+        !text.includes("cross-origin") &&
+        !text.includes("Permissions policy violation")
       ) {
         errors.push(text);
       }

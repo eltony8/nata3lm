@@ -6,7 +6,7 @@ import { z } from "zod";
  * exams (INV-9).
  */
 
-export const questionTypes = ["single", "multiple", "truefalse", "order", "match", "fill"] as const;
+export const questionTypes = ["single", "multiple", "truefalse", "order", "match", "fill", "essay"] as const;
 export type QuestionType = (typeof questionTypes)[number];
 
 const option = z.string().trim().min(1).max(500);
@@ -21,6 +21,11 @@ export const questionDataSchemas = {
   match: z.object({ left: z.array(option).min(2).max(10), right: z.array(option).min(2).max(10) }),
   /** A sentence with one blank (`___`). */
   fill: z.object({ template: z.string().trim().min(3).max(1000).includes("___") }),
+  /** Essay / problem-solving: student can submit text and/or an uploaded solution image. */
+  essay: z.object({
+    allowText: z.boolean().default(true),
+    allowImage: z.boolean().default(true),
+  }),
 } as const;
 
 export const answerSchemas = {
@@ -32,6 +37,8 @@ export const answerSchemas = {
   match: z.array(z.number().int().min(0)).min(2),
   /** Accepted answers (case/space-insensitive). */
   fill: z.array(z.string().trim().min(1).max(200)).min(1),
+  /** Optional model answer / grading rubric for teachers. */
+  essay: z.string().trim().max(4000).default(""),
 } as const;
 
 export const responseSchemas = {
@@ -41,6 +48,13 @@ export const responseSchemas = {
   order: z.array(z.number().int().min(0)),
   match: z.array(z.number().int().min(0)),
   fill: z.string().max(200),
+  essay: z
+    .object({
+      text: z.string().max(10_000).optional(),
+      imageFileId: z.string().uuid().optional(),
+      imageName: z.string().max(255).optional(),
+    })
+    .refine((v) => Boolean(v.text?.trim() || v.imageFileId), "text or image"),
 } as const;
 
 export type QuestionInput = {
@@ -119,6 +133,8 @@ export function isCorrect(type: QuestionType, answer: unknown, response: unknown
     }
     case "fill":
       return (answer as string[]).some((acc) => normalizeText(acc) === normalizeText(v as string));
+    case "essay":
+      return false;
   }
 }
 

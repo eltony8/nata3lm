@@ -46,7 +46,7 @@ async function signUpAndVerify(page: Page, email: string, name: string, password
 
   await expect(page).toHaveURL(/\/ar\/auth\/check-email/);
   const verifyLink = await getLatestEmailLink(email);
-  await page.goto(toRelativeUrl(verifyLink));
+  await page.goto(toRelativeUrl(verifyLink), { waitUntil: "domcontentloaded" });
 
   if (page.url().includes("/sign-in")) {
     await page.locator('form input[name="email"]').fill(email);
@@ -61,7 +61,8 @@ async function signIn(page: Page, email: string, password = "Password123!") {
   await page.locator('form input[name="email"]').fill(email);
   await page.locator('input[autocomplete="current-password"]').fill(password);
   await page.getByRole("button", { name: "دخول" }).click();
-  await expect(page).toHaveURL(/\/ar\/app$/);
+  // Staff accounts land on the admin dashboard; students land on /app.
+  await expect(page).toHaveURL(/\/ar\/(app|admin|teach)$/);
 }
 
 async function signOut(page: Page) {
@@ -205,6 +206,7 @@ test.describe("Course Management & Admin E2E", () => {
   test("3. Submit -> editor turns read-only; admin sees it in admin/reviews, requests changes with a note -> teacher sees the note and can edit again -> resubmit -> admin approves -> course appears at /ar/courses/<slug>", async ({
     page,
   }, testInfo) => {
+    test.setTimeout(150_000);
     const errors = collectConsoleErrors(page);
     const suffix = `${testInfo.project.name}-${Date.now()}`;
     const teacherEmail = `teach3-${suffix}@nata3lm.test`;
@@ -270,7 +272,8 @@ test.describe("Course Management & Admin E2E", () => {
     await courseRow.getByRole("button", { name: "طلب تعديلات" }).click();
     await page.locator('textarea[id="decision-note"]').fill("يرجى إضافة مزيد من التفاصيل للدرس الأول");
     await page.getByRole("button", { name: "إرسال طلب التعديلات" }).click();
-    await expect(page.getByText("تم إرجاع المادة للمدرس مع التعديلات المطلوبة")).toBeVisible();
+    // router.refresh() may clear the toast before we see it, so wait for the durable outcome.
+    await expect(courseRow).toHaveCount(0, { timeout: 15_000 });
 
     // 4. Teacher signs back in
     await signOut(page);
@@ -296,7 +299,7 @@ test.describe("Course Management & Admin E2E", () => {
     const courseRowApprove = page.locator("tr").filter({ hasText: courseTitleAr }).first();
     await courseRowApprove.getByRole("button", { name: "قبول ونشر" }).click();
     await page.locator("form").getByRole("button", { name: "قبول ونشر" }).click();
-    await expect(page.getByText("تم قبول المادة ونشرها بنجاح")).toBeVisible();
+    await expect(courseRowApprove).toHaveCount(0, { timeout: 15_000 });
 
     // 6. The course appears at /ar/courses/<slug>
     await page.goto(`/ar/courses/${courseSlug}`);

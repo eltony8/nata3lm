@@ -57,8 +57,8 @@ test.describe("Home page control (admin)", () => {
     }).toPass({ timeout: 30_000 });
     await page.getByRole("button", { name: `ضيف ${title} للرئيسية` }).click();
     await expect(page.getByRole("button", { name: `شيل ${title} من الرئيسية` })).toBeVisible();
-    await page.getByRole("button", { name: "احفظ" }).click();
-    await expect(page.getByRole("status")).toContainText("اتحفظ");
+    await page.getByRole("button", { name: "حفظ جميع الإعدادات" }).click();
+    await expect(page.getByRole("status")).toContainText("تم حفظ");
 
     const visitor = await browser.newPage();
     await visitor.goto("/ar");

@@ -33,6 +33,7 @@
    - Synchronized all UI dictionary keys 1:1 between `ar.json` and `en.json`.
 
 ## Quality Checks & Verification
+
 - `pnpm tsc --noEmit`: 0 errors.
 - `pnpm format:check`: Passed (`All matched files use Prettier code style!`).
 - `pnpm test`: 101/101 tests passed across all 11 test suites.

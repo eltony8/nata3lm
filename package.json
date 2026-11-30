@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "next dev frontend",
     "build": "next build frontend",
+    "postbuild": "node scripts/copy-standalone-assets.mjs",
     "start": "next start frontend",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen frontend && tsc --noEmit",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",

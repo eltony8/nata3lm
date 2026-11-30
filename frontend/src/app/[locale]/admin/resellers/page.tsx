@@ -30,8 +30,8 @@ async function AdminResellersContent({ locale }: { locale: Locale }) {
 
   const [dict, theme] = await Promise.all([getDictionary(locale), getActiveTheme()]);
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/admin/resellers`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/admin/resellers`);
+  const base = { locale, dict, options: theme.options, capabilities };
   const isAr = locale === "ar";
 
   const t = (dict.admin as { resellers?: Record<string, string> })?.resellers ?? {};

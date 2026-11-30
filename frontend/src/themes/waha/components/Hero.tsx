@@ -1,30 +1,44 @@
 import Link from "next/link";
 import { AmbientVideo } from "@/components/site/AmbientVideo";
+import { loadHomeSettings } from "@/server/modules/settings/controller/site.queries";
 import type { HeroProps } from "../../contracts";
 
 /**
  * A deep green rounded panel on the mint page: the promise and a subject search on one side, and
  * on the other a lime half circle carrying a lesson card. No stock photo, so no fake student.
  */
-export function Hero({ locale, primaryHref, secondaryHref }: HeroProps) {
+export async function Hero({ locale, primaryHref, secondaryHref }: HeroProps) {
   const ar = locale === "ar";
+  const h = await loadHomeSettings();
+  if (!h.showHero) return null;
+
+  const badge =
+    (ar ? h.heroBadgeAr : h.heroBadgeEn) ||
+    (ar ? "شرح جامعي + القدرات والتحصيلي" : "University lectures + Qudurat and Tahsili");
+  const title =
+    (ar ? h.heroTitleAr : h.heroTitleEn) ||
+    (ar
+      ? "افهم مادتك من أول مرة، وادخل الاختبار واثقًا"
+      : "Understand your subject the first time, and walk into the exam confident");
+  const subtitle =
+    (ar ? h.heroSubtitleAr : h.heroSubtitleEn) ||
+    (ar
+      ? "شرح مبسّط لكل محاضرة، وتمارين تفاعلية واختبارات تجريبية تقيس مستواك قبل الموعد."
+      : "Every lecture explained simply, with interactive practice and mock tests that measure your level before the date.");
+  const primaryBtn =
+    (ar ? h.heroPrimaryBtnAr : h.heroPrimaryBtnEn) || (ar ? "ابدأ بدرس مجاني" : "Start with a free lesson");
+  const secondaryBtn =
+    (ar ? h.heroSecondaryBtnAr : h.heroSecondaryBtnEn) || (ar ? "تصفّح الجامعات" : "Browse universities");
+
   return (
     <section className="bg-surface-2 px-4 pt-2 pb-12 sm:px-6 lg:px-8 lg:pb-16">
       <div className="bg-deep text-deep-ink relative mx-auto grid max-w-[76rem] items-center gap-8 overflow-hidden rounded-[var(--radius-card)] px-6 py-10 sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:px-16 lg:py-20">
         <div className="relative z-10">
-          <p className="waha-in text-signal text-sm font-bold">
-            {ar ? "شرح جامعي + القدرات والتحصيلي" : "University lectures + Qudurat and Tahsili"}
-          </p>
+          <p className="waha-in text-signal text-sm font-bold">{badge}</p>
           <h1 className="waha-in waha-d1 font-display mt-4 text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.35] font-black">
-            {ar
-              ? "افهم مادتك من أول مرة، وادخل الاختبار واثقًا"
-              : "Understand your subject the first time, and walk into the exam confident"}
+            {title}
           </h1>
-          <p className="waha-in waha-d2 mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-            {ar
-              ? "شرح مبسّط لكل محاضرة، وتمارين تفاعلية واختبارات تجريبية تقيس مستواك قبل الموعد."
-              : "Every lecture explained simply, with interactive practice and mock tests that measure your level before the date."}
-          </p>
+          <p className="waha-in waha-d2 mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{subtitle}</p>
 
           <form action={`/${locale}/search`} role="search" className="waha-in waha-d3 mt-7 max-w-xl">
             <label className="bg-surface-2 flex items-center overflow-hidden rounded-[var(--radius-control)]">
@@ -59,13 +73,13 @@ export function Hero({ locale, primaryHref, secondaryHref }: HeroProps) {
               href={secondaryHref}
               className="shine bg-signal text-deep inline-flex min-h-12 items-center rounded-[var(--radius-control)] px-6 font-black no-underline"
             >
-              {ar ? "ابدأ بدرس مجاني" : "Start with a free lesson"}
+              {primaryBtn}
             </Link>
             <Link
               href={primaryHref}
               className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] border border-white/40 px-6 font-bold text-white no-underline hover:bg-white/10"
             >
-              {ar ? "تصفّح الجامعات" : "Browse universities"}
+              {secondaryBtn}
             </Link>
           </div>
         </div>

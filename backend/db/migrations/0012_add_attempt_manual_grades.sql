@@ -1,0 +1,1 @@
+ALTER TABLE "attempts" ADD COLUMN "manual_grades" jsonb DEFAULT '{}'::jsonb NOT NULL;

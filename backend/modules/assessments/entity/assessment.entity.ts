@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { ts, createdAt, updatedAt } from "../../../common/columns.ts";
 import { users } from "../../users/entity/auth.entity.ts";
 import { courses, lessons } from "../../catalog/entity/catalog.entity.ts";
@@ -42,7 +42,7 @@ export const questions = pgTable(
       .notNull()
       .references(() => assessments.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
-    type: text("type", { enum: ["single", "multiple", "truefalse", "order", "match", "fill"] }).notNull(),
+    type: text("type", { enum: ["single", "multiple", "truefalse", "order", "match", "fill", "essay"] }).notNull(),
     promptEn: text("prompt_en").notNull(),
     promptAr: text("prompt_ar").notNull(),
     data: jsonb("data").notNull(),
@@ -72,6 +72,10 @@ export const attempts = pgTable(
     responses: jsonb("responses").$type<Record<string, unknown>>().notNull().default({}),
     score: integer("score"),
     maxScore: integer("max_score"),
+    manualGrades: jsonb("manual_grades")
+      .$type<Record<string, { score: number; feedback?: string }>>()
+      .notNull()
+      .default({}),
   },
   (t) => [
     index("attempts_user_idx").on(t.assessmentId, t.userId),
@@ -101,4 +105,60 @@ export const submissions = pgTable(
     index("submissions_assessment_idx").on(t.assessmentId, t.gradedAt),
     index("submissions_user_idx").on(t.userId),
   ],
+);
+
+/* ───────────── Question Banks ───────────── */
+
+export const questionBanks = pgTable(
+  "question_banks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    titleAr: text("title_ar").notNull(),
+    titleEn: text("title_en").notNull().default(""),
+    descriptionAr: text("description_ar").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("question_banks_owner_idx").on(t.ownerId)],
+);
+
+/** Links a question bank to one or multiple courses across any university. */
+export const questionBankCourses = pgTable(
+  "question_bank_courses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bankId: uuid("bank_id")
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: "cascade" }),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    uniqueIndex("question_bank_courses_unique").on(t.bankId, t.courseId),
+    index("question_bank_courses_course_idx").on(t.courseId),
+  ],
+);
+
+export const questionBankItems = pgTable(
+  "question_bank_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bankId: uuid("bank_id")
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    type: text("type", { enum: ["single", "multiple", "truefalse", "order", "match", "fill", "essay"] }).notNull(),
+    promptEn: text("prompt_en").notNull(),
+    promptAr: text("prompt_ar").notNull(),
+    data: jsonb("data").notNull(),
+    answer: jsonb("answer").notNull(),
+    explanationAr: text("explanation_ar").notNull(),
+    points: integer("points").notNull().default(1),
+    createdAt: createdAt(),
+  },
+  (t) => [index("question_bank_items_bank_idx").on(t.bankId, t.position)],
 );

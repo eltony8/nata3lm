@@ -28,7 +28,6 @@ export function LessonContentEditor({
   revisions,
   mode,
   locale,
-  dict: _dict,
 }: {
   course: { id: string; slug: string; status: string; titleAr: string };
   lesson: { id: string; slug: string; titleAr: string; titleEn: string; body: unknown; video: unknown };
@@ -36,7 +35,6 @@ export function LessonContentEditor({
   revisions: LessonRevisionItem[];
   mode: "direct" | "revision" | "read_only";
   locale: string;
-  dict?: unknown;
 }) {
   const router = useRouter();
 
@@ -558,6 +556,23 @@ export function LessonContentEditor({
           </div>
         </div>
       </div>
+
+      {isDirty && mode !== "read_only" && (
+        <div className="border-line bg-surface/95 sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 shadow-lg backdrop-blur-md">
+          <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
+            <span className="inline-block size-2.5 rounded-full bg-amber-500" />
+            <span>لديك تعديلات غير محفوظة في هذا الدرس</span>
+          </div>
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={handleSave}
+            className="bg-lime text-lime-ink min-h-[44px] rounded-xl px-6 text-xs font-extrabold shadow-xs transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            {isSaving ? "جاري الحفظ..." : mode === "revision" ? "إرسال التعديل للمراجعة" : "حفظ التعديلات الآن"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

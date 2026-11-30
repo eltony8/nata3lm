@@ -20,7 +20,7 @@ export async function TeachShell({
 }) {
   const [dict, theme] = await Promise.all([getDictionary(locale), getActiveTheme()]);
   const { AppShell } = await loadSlots(theme.id);
-  const { nav, isAdmin } = getAppNav(user, locale, dict, path);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, path);
   return (
     <AppShell
       locale={locale}
@@ -29,6 +29,7 @@ export async function TeachShell({
       user={{ name: user.name, email: user.email }}
       nav={nav}
       isAdmin={isAdmin}
+      capabilities={capabilities}
     >
       <div className="mx-auto flex max-w-4xl flex-col gap-5">{children}</div>
     </AppShell>

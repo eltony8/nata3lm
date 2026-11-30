@@ -46,7 +46,7 @@ async function Content({ locale, searchParams }: { locale: Locale; searchParams:
     <TeachShell locale={locale} user={user} path={path}>
       <PageTitle title={ar ? "الصفحة الرئيسية" : "Home page"} back={back} />
       <Card>
-        <HomeSettingsForm locale={locale} initial={data.home} courses={data.courses} />
+        <HomeSettingsForm locale={locale} initial={data.home} initialSite={data.site} courses={data.courses} />
       </Card>
     </TeachShell>
   );

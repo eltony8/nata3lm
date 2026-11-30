@@ -41,8 +41,8 @@ async function AdminUsersContent({
   ]);
 
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/admin/users`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/admin/users`);
+  const base = { locale, dict, options: theme.options, capabilities };
 
   return (
     <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>

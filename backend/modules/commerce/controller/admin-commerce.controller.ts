@@ -5,7 +5,7 @@ import { db } from "@/server/db/client";
 import { getCurrentUser, type CurrentUser } from "@/server/auth/session";
 import { saveMarketerCodeByEmail } from "@/server/modules/commerce/service/admin-commerce.service";
 import { setSetting } from "@/server/modules/settings/service/settings.service";
-import { SITE_TAG } from "@/server/modules/settings/controller/site.queries";
+import { HOME_TAG, SITE_TAG } from "@/server/modules/settings/controller/site.queries";
 import { CATALOG_TAG } from "@/server/modules/catalog/controller/catalog.queries";
 import { toActionError, type ActionResult } from "@/server/common/action-result";
 
@@ -36,6 +36,7 @@ export const saveSiteSettingsAction = async (value: unknown) =>
 export const saveHomeSettingsAction = async (value: unknown) =>
   run(async (a) => {
     await setSetting(db(), a, "home", value);
+    updateTag(HOME_TAG);
     updateTag(CATALOG_TAG);
     return { saved: true };
   });

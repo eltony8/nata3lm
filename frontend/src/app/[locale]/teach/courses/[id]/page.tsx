@@ -56,8 +56,8 @@ async function CourseEditorContent({
   const { course, branchIds, units, reviews, canEdit } = editorData;
 
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/teach`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/teach`);
+  const base = { locale, dict, options: theme.options, capabilities };
 
   const courseTitle = locale === "ar" ? course.titleAr : course.titleEn;
 

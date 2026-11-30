@@ -27,11 +27,9 @@ export type PendingRevisionView = {
 export function RevisionsManager({
   revisions: initialRevisions,
   locale,
-  dict: _dict,
 }: {
   revisions: PendingRevisionView[];
   locale: string;
-  dict?: unknown;
 }) {
   const router = useRouter();
   const [revisions, setRevisions] = useState<PendingRevisionView[]>(initialRevisions);

@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Nata3lm | نتعلم",
+    "slug": "nata3lm",
+    "owner": "eltony18s-team",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "nata3lm",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "backgroundColor": "#FAF7F2",
+    "primaryColor": "#1F6F5B",
+    "splash": {
+      "backgroundColor": "#1F6F5B",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nata3lm.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Nata3lm needs photo library access to upload handwritten essay exam answers.",
+        "NSCameraUsageDescription": "Nata3lm needs camera access to capture handwritten essay exam answers."
+      }
+    },
+    "android": {
+      "package": "com.nata3lm.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1F6F5B"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "extra": {
+      "supportsRTL": true,
+      "eas": {
+        "projectId": "8e3e544f-92ab-4254-8038-0fc9bd5fa04f"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Nata3lm to access your photos for essay answer uploads.",
+          "cameraPermission": "Allow Nata3lm to use the camera for essay answer uploads."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": false
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

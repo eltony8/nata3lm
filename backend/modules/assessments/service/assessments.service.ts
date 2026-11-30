@@ -22,6 +22,7 @@ import {
 } from "@/server/modules/notifications/service/notify-events.service";
 import { award } from "@/server/modules/loyalty/service/loyalty.service";
 import { hasActiveEnrollment } from "@/server/modules/lessons/service/lessons.service";
+import { signedFileUrl } from "@/server/modules/lessons/service/files.service";
 
 /** Quizzes, timed exams and file assignments (FR-080–FR-082, RULE-023). */
 
@@ -520,4 +521,135 @@ export async function listAssessmentsForAuthor(db: Db, actor: Actor | null, cour
     out.push({ ...a, questionCount, ungraded });
   }
   return out;
+}
+
+/* ───────────── Essay question grading ───────────── */
+
+export type EssayGradeItemDto = {
+  attemptId: string;
+  questionId: string;
+  questionPromptEn: string;
+  questionPromptAr: string;
+  maxPoints: number;
+  studentName: string;
+  studentEmail: string;
+  submittedAt: Date;
+  text: string;
+  imageFileId: string | null;
+  imageName: string | null;
+  gradedScore: number | null;
+  feedback: string;
+};
+
+export async function listEssayResponsesForAssessment(
+  db: Db,
+  actor: Actor | null,
+  assessmentId: string,
+): Promise<EssayGradeItemDto[]> {
+  const a = await loadAssessment(db, assessmentId);
+  await assertCanGrade(db, actor, a.courseId);
+
+  const qs = await repo.questionsOf(db, assessmentId);
+  const essayQs = qs.filter((q) => q.type === "essay");
+  if (essayQs.length === 0) return [];
+
+  const submitted = await repo.submittedAttemptsForAssessment(db, assessmentId);
+  const out: EssayGradeItemDto[] = [];
+
+  for (const row of submitted) {
+    const responses = (row.attempt.responses ?? {}) as Record<string, unknown>;
+    const manualGrades = (row.attempt.manualGrades ?? {}) as Record<string, { score: number; feedback?: string }>;
+    for (const q of essayQs) {
+      const resp = responses[q.id];
+      if (!resp || typeof resp !== "object") continue;
+      const r = resp as { text?: string; imageFileId?: string; imageName?: string };
+      if (!r.text?.trim() && !r.imageFileId) continue;
+      const existing = manualGrades[q.id];
+      out.push({
+        attemptId: row.attempt.id,
+        questionId: q.id,
+        questionPromptEn: q.promptEn,
+        questionPromptAr: q.promptAr,
+        maxPoints: q.points,
+        studentName: row.studentName,
+        studentEmail: row.studentEmail,
+        submittedAt: row.attempt.submittedAt!,
+        text: r.text ?? "",
+        imageFileId: r.imageFileId ?? null,
+        imageName: r.imageName ?? null,
+        gradedScore: existing ? existing.score : null,
+        feedback: existing?.feedback ?? "",
+      });
+    }
+  }
+  return out;
+}
+
+export async function gradeEssayResponse(
+  db: Db,
+  actor: Actor | null,
+  attemptId: string,
+  questionId: string,
+  input: unknown,
+) {
+  const data = gradeInput.parse(input);
+  const attempt = await repo.findAttempt(db, attemptId);
+  if (!attempt || !attempt.submittedAt) throw new CourseRuleError("not_found");
+  const a = await loadAssessment(db, attempt.assessmentId);
+  const grader = await assertCanGrade(db, actor, a.courseId);
+
+  const qs = await repo.questionsOf(db, a.id);
+  const targetQ = qs.find((q) => q.id === questionId && q.type === "essay");
+  if (!targetQ) throw new CourseRuleError("not_found");
+  if (data.score > targetQ.points) throw new CourseRuleError("invalid_reference");
+
+  return db.transaction(async (tx) => {
+    const locked = await repo.findAttemptForUpdate(tx, attemptId);
+    if (!locked) throw new CourseRuleError("not_found");
+    const nextManual = {
+      ...((locked.manualGrades ?? {}) as Record<string, { score: number; feedback?: string }>),
+      [questionId]: { score: data.score, feedback: data.feedback },
+    };
+
+    const g = gradeAttempt(
+      qs.map((q) => ({ id: q.id, type: q.type as QuestionType, answer: q.answer, points: q.points })),
+      locked.responses,
+    );
+    const manualTotal = Object.values(nextManual).reduce((sum, item) => sum + (item.score ?? 0), 0);
+    const totalScore = g.score + manualTotal;
+
+    await repo.updateAttempt(tx, attemptId, {
+      manualGrades: nextManual,
+      score: totalScore,
+      maxScore: g.maxScore,
+    });
+
+    await auditRepository.insert(tx, {
+      actorId: grader.id,
+      action: "attempt.grade_essay",
+      entity: "attempts",
+      entityId: attemptId,
+      after: { questionId, score: data.score, totalScore },
+    });
+
+    return { score: data.score, totalScore, maxScore: g.maxScore };
+  });
+}
+
+export async function getAttemptEssayFileUrl(db: Db, actor: Actor | null, attemptId: string, fileId: string) {
+  if (!actor) throw new ForbiddenError("self");
+  const attempt = await repo.findAttempt(db, attemptId);
+  if (!attempt) throw new CourseRuleError("not_found");
+  const a = await loadAssessment(db, attempt.assessmentId);
+  if (attempt.userId !== actor.id) {
+    await assertCanGrade(db, actor, a.courseId);
+  }
+  const responses = (attempt.responses ?? {}) as Record<string, unknown>;
+  const referenced = Object.values(responses).some(
+    (v) => v && typeof v === "object" && (v as { imageFileId?: string }).imageFileId === fileId,
+  );
+  if (!referenced) throw new ForbiddenError("self");
+  const file = await repo.findFile(db, fileId);
+  if (!file) throw new CourseRuleError("not_found");
+  return signedFileUrl(file, null, { download: false });
 }

@@ -53,8 +53,8 @@ export default async function AdminActivatePage({ params }: Props) {
   }));
 
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/admin/activate`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/admin/activate`);
+  const base = { locale, dict, options: theme.options, capabilities };
 
   return (
     <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>

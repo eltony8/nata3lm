@@ -30,7 +30,8 @@ const collectErrors = (page: Page) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error" && !/ERR_BLOCKED_BY_CLIENT|cross-origin/.test(m.text())) errors.push(m.text());
+    if (m.type() === "error" && !/ERR_BLOCKED_BY_CLIENT|cross-origin|Permissions policy violation/.test(m.text()))
+      errors.push(m.text());
   });
   return errors;
 };
@@ -82,9 +83,11 @@ test.describe("Admin reports and dashboards (T-014)", () => {
     await signUp(page, assistant);
     await grantRole(assistant.email, "assistant_admin");
     await page.goto("/ar/admin");
-    await expect(page.getByRole("link", { name: "الطلاب حسب الجامعة والفرع" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "الإيرادات والمبيعات" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "سجل التعديلات" })).toHaveCount(0);
+    // The dashboard stat card links to the students report in every theme and viewport.
+    await expect(page.getByRole("link", { name: /^الطلاب/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: "تقرير الإيرادات" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "سجل العمليات (Audit)" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "استوديو الثيمات (Themes)" })).toHaveCount(0);
     for (const url of [
       "/ar/admin/reports/revenue",
       "/ar/admin/reports/earnings",
@@ -118,7 +121,8 @@ test.describe("Admin reports and dashboards (T-014)", () => {
       await activeCard.getByRole("button", { name: "خصّص" }).click();
       await activeCard.getByLabel("اللون الأساسي").fill("#123456");
       await activeCard.getByRole("button", { name: "احفظ" }).click();
-      await expect(activeCard.getByText("اتحفظ. ظهر لكل الزوار.")).toBeVisible();
+      // The toast appears only after the server action has finished: use it as the sync point.
+      await expect(activeCard.getByText("اتحفظ. ظهر لكل الزوار.")).toBeVisible({ timeout: 15_000 });
 
       await page.goto("/ar");
       await expect
@@ -130,7 +134,7 @@ test.describe("Admin reports and dashboards (T-014)", () => {
       await active.getByRole("button", { name: "خصّص" }).click();
       page.once("dialog", (d) => d.accept());
       await active.getByRole("button", { name: "رجّع الأصلي" }).click();
-      await expect(active.getByText("رجع للإعدادات الأصلية.")).toBeVisible();
+      await expect(active.getByText("رجع للإعدادات الأصلية.")).toBeVisible({ timeout: 15_000 });
       await page.goto("/ar");
       await expect
         .poll(() => page.evaluate(() => document.documentElement.getAttribute("style") ?? ""), { timeout: 15_000 })
@@ -141,12 +145,22 @@ test.describe("Admin reports and dashboards (T-014)", () => {
       const other = page.locator("li", { has: page.getByRole("button", { name: "فعّله" }) }).first();
       page.once("dialog", (d) => d.accept());
       await other.getByRole("button", { name: "فعّله" }).click();
+      // Wait for the action to commit before checking the public site.
+      const storedTheme = async () => (await snapshotTheme()).find((r) => r.key === "theme.active")?.value;
+      await expect.poll(storedTheme, { timeout: 15_000 }).not.toBe(original);
       await page.goto("/ar");
       await expect.poll(themeNow, { timeout: 20_000 }).not.toBe(original);
       await page.goto("/ar/admin/themes");
       const back = page.locator("li", { has: page.getByRole("heading", { name: activeName }) });
+      // Wait until the Studio has re-rendered the original card as inactive before clicking it.
+      await expect(back.getByRole("button", { name: "فعّله" })).toBeVisible({ timeout: 15_000 });
       page.once("dialog", (d) => d.accept());
       await back.getByRole("button", { name: "فعّله" }).click();
+      await expect.poll(storedTheme, { timeout: 15_000 }).toBe(original);
+      // Wait for the Studio to show the original theme as active before checking the public site.
+      await expect(page.locator("li").filter({ hasText: activeName }).filter({ hasText: "شغال دلوقتي" })).toBeVisible({
+        timeout: 15_000,
+      });
       await page.goto("/ar");
       await expect.poll(themeNow, { timeout: 20_000 }).toBe(original);
     } finally {

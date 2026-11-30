@@ -77,6 +77,8 @@ export type AppShellProps = SlotBase & {
   user: { name: string; email: string };
   nav: NavLink[];
   isAdmin: boolean;
+  /** Capabilities the signed-in user holds; themes use it only to hide links they cannot open. */
+  capabilities?: readonly string[];
   children: ReactNode;
 };
 

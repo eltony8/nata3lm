@@ -91,12 +91,12 @@ async function AdminRevisionsContent({ locale }: { locale: Locale }) {
   );
 
   const { AppShell } = await loadSlots(theme.id);
-  const base = { locale, dict, options: theme.options };
-  const { nav, isAdmin } = getAppNav(user, locale, dict, `/${locale}/admin/revisions`);
+  const { nav, isAdmin, capabilities } = getAppNav(user, locale, dict, `/${locale}/admin/revisions`);
+  const base = { locale, dict, options: theme.options, capabilities };
 
   return (
     <AppShell {...base} user={{ name: user.name, email: user.email }} nav={nav} isAdmin={isAdmin}>
-      <RevisionsManager revisions={enrichedRevisions} locale={locale} dict={dict} />
+      <RevisionsManager revisions={enrichedRevisions} locale={locale} />
     </AppShell>
   );
 }

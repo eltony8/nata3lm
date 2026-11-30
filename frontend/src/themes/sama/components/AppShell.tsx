@@ -5,73 +5,20 @@ import { Logo } from "./Logo";
 import { NotificationBell } from "@/components/engagement/NotificationBell";
 import { SignOutButton } from "./SignOutButton";
 import { MobileMenu } from "./MobileMenu";
+import { getAdminNavSections } from "./admin-nav";
 
-export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShellProps) {
+export function AppShell({ dict, locale, user, nav, isAdmin, capabilities, children }: AppShellProps) {
   const signOutLabel = (dict.app as { signOut?: string })?.signOut ?? (locale === "ar" ? "تسجيل خروج" : "Logout");
   const otherLocale = locale === "ar" ? "en" : "ar";
   const isAr = locale === "ar";
 
   const adminMobileSections = isAdmin
-    ? [
-        {
-          title: isAr ? "التحليلات والمتابعة" : "Analytics & Overview",
-          items: [
-            { href: `/${locale}/admin`, label: isAr ? "لوحة القيادة" : "Dashboard" },
-            { href: `/${locale}/admin/reports/revenue`, label: isAr ? "التقارير والأرباح" : "Revenue & Reports" },
-            { href: `/${locale}/admin/audit`, label: isAr ? "سجل العمليات" : "Audit Trail" },
-          ],
-        },
-        {
-          title: isAr ? "الشؤون الأكاديمية والمناهج" : "Academics & Content",
-          items: [
-            { href: `/${locale}/admin/courses`, label: isAr ? "المواد الدراسية" : "Courses" },
-            { href: `/${locale}/admin/catalog`, label: isAr ? "الجامعات والمسارات" : "Universities" },
-            { href: `/${locale}/admin/reviews`, label: isAr ? "مراجعة المواد" : "Reviews" },
-            { href: `/${locale}/admin/revisions`, label: isAr ? "مراجعة الدروس" : "Revisions" },
-            { href: `/${locale}/admin/submissions`, label: isAr ? "رصد الواجبات والتصحيح" : "Grading" },
-          ],
-        },
-        {
-          title: isAr ? "المستخدمون والعمليات" : "Users & Operations",
-          items: [
-            { href: `/${locale}/admin/users`, label: isAr ? "المستخدمين والأدوار" : "Users & Roles" },
-            { href: `/${locale}/admin/support`, label: isAr ? "مركز الدعم والمحادثات" : "Support Helpdesk" },
-            { href: `/${locale}/admin/activate`, label: isAr ? "التفعيل اليدوي" : "Manual Activation" },
-            { href: `/${locale}/admin/broadcast`, label: isAr ? "إرسال إشعار عام" : "Broadcast" },
-          ],
-        },
-        {
-          title: isAr ? "المالية والمبيعات" : "Finance & Commerce",
-          items: [
-            {
-              href: `/${locale}/admin/payments`,
-              label:
-                (dict.admin as { payments?: { title?: string } })?.payments?.title ?? (isAr ? "المدفوعات" : "Payments"),
-            },
-            {
-              href: `/${locale}/admin/products`,
-              label:
-                (dict.admin as { products?: { title?: string } })?.products?.title ?? (isAr ? "المنتجات" : "Products"),
-            },
-            {
-              href: `/${locale}/admin/codes`,
-              label: (dict.admin as { codes?: { title?: string } })?.codes?.title ?? (isAr ? "الأكواد" : "Codes"),
-            },
-            { href: `/${locale}/admin/resellers`, label: isAr ? "المكتبات وموزعو الكروت" : "Campus Resellers" },
-          ],
-        },
-        {
-          title: isAr ? "النظام والمظهر" : "System & Settings",
-          items: [
-            { href: `/${locale}/admin/themes`, label: isAr ? "استوديو المظهر (Themes)" : "Themes" },
-            {
-              href: `/${locale}/admin/settings`,
-              label:
-                (dict.admin as { settings?: { title?: string } })?.settings?.title ?? (isAr ? "الإعدادات" : "Settings"),
-            },
-          ],
-        },
-      ]
+    ? getAdminNavSections(locale)
+        .map((sec) => ({
+          ...sec,
+          items: sec.items.filter((i) => !i.capability || capabilities?.includes(i.capability)),
+        }))
+        .filter((sec) => sec.items.length > 0)
     : [];
 
   return (
@@ -81,7 +28,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
         {/* Brand Header */}
         <div className="border-line flex h-20 items-center justify-between border-b px-6">
           <Link href={`/${locale}/app`} className="text-ink flex items-center gap-2.5 no-underline">
-            <Logo size={34} />
+            <Logo size={36} showText={false} />
             <div className="flex flex-col text-start">
               <span className="font-display text-ink text-lg font-black tracking-tight">
                 {dict.brand}
@@ -107,6 +54,7 @@ export function AppShell({ dict, locale, user, nav, isAdmin, children }: AppShel
             mainItems={nav.map(({ href, label }) => ({ href, label }))}
             isAdmin={isAdmin}
             dict={dict as Record<string, unknown>}
+            capabilities={capabilities}
             variant="nutrigo"
           />
         </nav>

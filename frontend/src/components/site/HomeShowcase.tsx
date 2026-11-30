@@ -4,6 +4,7 @@ import type { CourseCardProps, SlotBase } from "@/themes/contracts";
 import { AmbientVideo } from "@/components/site/AmbientVideo";
 import { loadHomeShowcase } from "@/server/modules/catalog/controller/catalog.queries";
 import { loadPaymobAvailable } from "@/server/modules/commerce/controller/commerce.queries";
+import { loadHomeSettings } from "@/server/modules/settings/controller/site.queries";
 
 /**
  * Home page sections under the theme's hero (owner request 2026-11-18: a professional landing page
@@ -22,7 +23,7 @@ export async function HomeShowcase({
   const { locale } = base;
   const ar = locale === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
-  const { featured } = await loadHomeShowcase();
+  const [{ featured }, h] = await Promise.all([loadHomeShowcase(), loadHomeSettings()]);
   // Card payment is only advertised once the gateway is actually configured.
   const cardOn = loadPaymobAvailable();
   const nf = new Intl.NumberFormat(ar ? "ar-SA-u-nu-latn" : "en-US");
@@ -167,13 +168,17 @@ export async function HomeShowcase({
       </div>
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 py-14 sm:px-6 lg:px-8">
-        {featured.length > 0 && (
+        {h.showFeatured && featured.length > 0 && (
           <section aria-labelledby="featured-title" className="reveal flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="featured-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-                  {ar ? "المواد " : "Available "}
-                  <span className="scribble">{t("المتاحة", "subjects")}</span>
+                  {(ar ? h.featuredTitleAr : h.featuredTitleEn) || (
+                    <>
+                      {ar ? "المواد " : "Available "}
+                      <span className="scribble">{t("المتاحة", "subjects")}</span>
+                    </>
+                  )}
                 </h2>
                 <p className="text-muted mt-1 text-sm">
                   {t("ابدأ بدرس مجاني في أي مادة.", "Start with a free lesson in any subject.")}
@@ -191,38 +196,40 @@ export async function HomeShowcase({
           </section>
         )}
 
-        <section aria-labelledby="why-title" className="reveal flex flex-col gap-8">
-          <div className="text-center">
-            <h2 id="why-title" className="font-display text-ink text-2xl font-black sm:text-4xl">
-              {t("كل ما تحتاجه ", "Everything you need ")}
-              <span className="scribble">{t("لتنجح", "to pass")}</span>
-              {t(" في مادتك", " your subject")}
-            </h2>
-            <p className="text-muted mx-auto mt-3 max-w-2xl text-sm sm:text-base">
-              {t(
-                "شرح واضح، تدريب عملي، وأدوات تتابع تقدمك خطوة بخطوة.",
-                "Clear teaching, hands-on practice and tools that track your progress step by step.",
-              )}
-            </p>
-          </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((f, i) => (
-              <li
-                key={f.title}
-                className={`lift group border-line hover:border-primary/40 flex flex-col gap-3 rounded-[var(--radius-card)] border p-6 ${f.wide ? "lg:col-span-2" : ""} ${i === 0 ? "bg-primary-soft" : "bg-surface"}`}
-              >
-                <span
-                  className="waha-icon bg-primary text-primary-ink grid size-12 place-items-center rounded-[var(--radius-control)]"
-                  aria-hidden="true"
+        {h.showWhyUs && (
+          <section aria-labelledby="why-title" className="reveal flex flex-col gap-8">
+            <div className="text-center">
+              <h2 id="why-title" className="font-display text-ink text-2xl font-black sm:text-4xl">
+                {t("كل ما تحتاجه ", "Everything you need ")}
+                <span className="scribble">{t("لتنجح", "to pass")}</span>
+                {t(" في مادتك", " your subject")}
+              </h2>
+              <p className="text-muted mx-auto mt-3 max-w-2xl text-sm sm:text-base">
+                {t(
+                  "شرح واضح، تدريب عملي، وأدوات تتابع تقدمك خطوة بخطوة.",
+                  "Clear teaching, hands-on practice and tools that track your progress step by step.",
+                )}
+              </p>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {features.map((f, i) => (
+                <li
+                  key={f.title}
+                  className={`lift group border-line hover:border-primary/40 flex flex-col gap-3 rounded-[var(--radius-card)] border p-6 ${f.wide ? "lg:col-span-2" : ""} ${i === 0 ? "bg-primary-soft" : "bg-surface"}`}
                 >
-                  <FeatureIcon name={f.icon} />
-                </span>
-                <h3 className="text-ink text-lg font-black">{f.title}</h3>
-                <p className="text-muted leading-relaxed">{f.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+                  <span
+                    className="waha-icon bg-primary text-primary-ink grid size-12 place-items-center rounded-[var(--radius-control)]"
+                    aria-hidden="true"
+                  >
+                    <FeatureIcon name={f.icon} />
+                  </span>
+                  <h3 className="text-ink text-lg font-black">{f.title}</h3>
+                  <p className="text-muted leading-relaxed">{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section
           aria-labelledby="watch-title"
@@ -256,123 +263,135 @@ export async function HomeShowcase({
           </div>
         </section>
 
-        <section aria-labelledby="how-title" className="reveal flex flex-col gap-8">
-          <h2 id="how-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
-            {t("تبدأ في ", "Start in ")}
-            <span className="scribble">{t("ثلاث خطوات", "three steps")}</span>
-          </h2>
-          <ol className="grid gap-4 md:grid-cols-3">
-            {steps.map((s, i) => (
-              <li
-                key={s.title}
-                className="lift border-primary/50 flex flex-col items-center rounded-[var(--radius-card)] border p-5 text-center"
-              >
-                <span className="bg-surface-2 grid h-32 w-full place-items-center rounded-[var(--radius-control)]">
-                  <span className="bg-primary text-primary-ink grid size-14 place-items-center rounded-full text-2xl font-black">
-                    {nf.format(i + 1)}
-                  </span>
-                </span>
-                <h3 className="text-ink mt-4 text-lg font-black">{s.title}</h3>
-                <p className="text-muted mt-1 mb-4 max-w-xs text-sm">{s.text}</p>
-                <Link
-                  href={s.href}
-                  className="shine bg-primary text-primary-ink mt-auto inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline"
-                >
-                  {s.cta}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section
-          aria-labelledby="pay-title"
-          className="reveal border-line bg-surface-2 grid items-center gap-6 rounded-[var(--radius-card)] border p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]"
-        >
-          <div>
-            <h2 id="pay-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
-              {t("ادفع بالطريقة التي تناسبك", "Pay the way that suits you")}
+        {h.showSteps && (
+          <section aria-labelledby="how-title" className="reveal flex flex-col gap-8">
+            <h2 id="how-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
+              {t("تبدأ في ", "Start in ")}
+              <span className="scribble">{t("ثلاث خطوات", "three steps")}</span>
             </h2>
-            <p className="text-muted mt-3 leading-relaxed">
-              {t(
-                "أسعار واضحة بالريال السعودي، وسياسة استرداد معلنة، وبدون اشتراكات خفية.",
-                "Clear prices in Saudi riyals, a published refund policy and no hidden subscriptions.",
-              )}
-            </p>
-            <Link href={`/${locale}/refund-policy`} className="text-primary mt-3 inline-block text-sm font-bold">
-              {t("اقرأ سياسة الاسترداد ←", "Read the refund policy →")}
-            </Link>
-          </div>
-          <ul className="flex flex-wrap gap-3">
-            {pay.map((p) => (
-              <li
-                key={p}
-                className="lift border-line bg-surface text-ink rounded-full border px-5 py-3 text-sm font-bold shadow-sm"
-              >
-                {p}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="faq-title" className="reveal mx-auto flex w-full max-w-3xl flex-col gap-6">
-          <h2 id="faq-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
-            {t("أسئلة ", "Frequently asked ")}
-            <span className="scribble">{t("شائعة", "questions")}</span>
-          </h2>
-          <div className="flex flex-col gap-3">
-            {faqs.map((f) => (
-              <details key={f.q} className="border-line bg-surface group rounded-[var(--radius-card)] border px-5 py-1">
-                <summary className="text-ink flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold">
-                  {f.q}
-                  <span className="text-primary text-xl transition-transform group-open:rotate-45" aria-hidden="true">
-                    +
+            <ol className="grid gap-4 md:grid-cols-3">
+              {steps.map((s, i) => (
+                <li
+                  key={s.title}
+                  className="lift border-primary/50 flex flex-col items-center rounded-[var(--radius-card)] border p-5 text-center"
+                >
+                  <span className="bg-surface-2 grid h-32 w-full place-items-center rounded-[var(--radius-control)]">
+                    <span className="bg-primary text-primary-ink grid size-14 place-items-center rounded-full text-2xl font-black">
+                      {nf.format(i + 1)}
+                    </span>
                   </span>
-                </summary>
-                <p className="text-muted pb-4 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="text-center text-sm">
-            <Link href={`/${locale}/faq`} className="text-primary font-bold">
-              {t("كل الأسئلة الشائعة ←", "All questions →")}
-            </Link>
-          </p>
-        </section>
+                  <h3 className="text-ink mt-4 text-lg font-black">{s.title}</h3>
+                  <p className="text-muted mt-1 mb-4 max-w-xs text-sm">{s.text}</p>
+                  <Link
+                    href={s.href}
+                    className="shine bg-primary text-primary-ink mt-auto inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-5 text-sm font-bold no-underline"
+                  >
+                    {s.cta}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
-        <section className="bg-deep text-deep-ink relative isolate overflow-hidden rounded-[var(--radius-card)] p-8 text-center sm:p-14">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10"
-            style={{
-              backgroundImage:
-                "radial-gradient(50% 80% at 100% 0%, color-mix(in srgb, var(--color-primary) 55%, transparent), transparent 70%), radial-gradient(40% 70% at 0% 100%, color-mix(in srgb, var(--color-signal) 22%, transparent), transparent 70%)",
-            }}
-          />
-          <h2 className="font-display text-2xl font-black sm:text-4xl">
-            {t("ابدأ اليوم بدرس مجاني", "Start today with a free lesson")}
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl opacity-90">
-            {t(
-              "أنشئ حسابك في دقيقة وشاهد بنفسك كيف يصبح الفهم أسهل.",
-              "Create your account in a minute and see how much easier understanding gets.",
-            )}
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link
-              href={links.signUp}
-              className="shine bg-signal text-deep inline-flex min-h-[52px] items-center rounded-full px-8 text-base font-black no-underline"
-            >
-              {t("أنشئ حسابًا مجانيًا", "Create a free account")}
-            </Link>
-            <Link
-              href={links.freeLesson}
-              className="inline-flex min-h-[52px] items-center rounded-full border border-white/50 px-8 text-base font-bold text-white no-underline"
-            >
-              {t("جرّب درسًا مجانيًا", "Try a free lesson")}
-            </Link>
-          </div>
-        </section>
+        {h.showPayment && (
+          <section
+            aria-labelledby="pay-title"
+            className="reveal border-line bg-surface-2 grid items-center gap-6 rounded-[var(--radius-card)] border p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr]"
+          >
+            <div>
+              <h2 id="pay-title" className="font-display text-ink text-2xl font-black sm:text-3xl">
+                {t("ادفع بالطريقة التي تناسبك", "Pay the way that suits you")}
+              </h2>
+              <p className="text-muted mt-3 leading-relaxed">
+                {t(
+                  "أسعار واضحة بالريال السعودي، وسياسة استرداد معلنة، وبدون اشتراكات خفية.",
+                  "Clear prices in Saudi riyals, a published refund policy and no hidden subscriptions.",
+                )}
+              </p>
+              <Link href={`/${locale}/refund-policy`} className="text-primary mt-3 inline-block text-sm font-bold">
+                {t("اقرأ سياسة الاسترداد ←", "Read the refund policy →")}
+              </Link>
+            </div>
+            <ul className="flex flex-wrap gap-3">
+              {pay.map((p) => (
+                <li
+                  key={p}
+                  className="lift border-line bg-surface text-ink rounded-full border px-5 py-3 text-sm font-bold shadow-sm"
+                >
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {h.showFaq && (
+          <section aria-labelledby="faq-title" className="reveal mx-auto flex w-full max-w-3xl flex-col gap-6">
+            <h2 id="faq-title" className="font-display text-ink text-center text-2xl font-black sm:text-4xl">
+              {t("أسئلة ", "Frequently asked ")}
+              <span className="scribble">{t("شائعة", "questions")}</span>
+            </h2>
+            <div className="flex flex-col gap-3">
+              {faqs.map((f) => (
+                <details
+                  key={f.q}
+                  className="border-line bg-surface group rounded-[var(--radius-card)] border px-5 py-1"
+                >
+                  <summary className="text-ink flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-bold">
+                    {f.q}
+                    <span className="text-primary text-xl transition-transform group-open:rotate-45" aria-hidden="true">
+                      +
+                    </span>
+                  </summary>
+                  <p className="text-muted pb-4 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
+            <p className="text-center text-sm">
+              <Link href={`/${locale}/faq`} className="text-primary font-bold">
+                {t("كل الأسئلة الشائعة ←", "All questions →")}
+              </Link>
+            </p>
+          </section>
+        )}
+
+        {h.showFinalCta && (
+          <section className="bg-deep text-deep-ink relative isolate overflow-hidden rounded-[var(--radius-card)] p-8 text-center sm:p-14">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10"
+              style={{
+                backgroundImage:
+                  "radial-gradient(50% 80% at 100% 0%, color-mix(in srgb, var(--color-primary) 55%, transparent), transparent 70%), radial-gradient(40% 70% at 0% 100%, color-mix(in srgb, var(--color-signal) 22%, transparent), transparent 70%)",
+              }}
+            />
+            <h2 className="font-display text-2xl font-black sm:text-4xl">
+              {(ar ? h.ctaTitleAr : h.ctaTitleEn) || t("ابدأ اليوم بدرس مجاني", "Start today with a free lesson")}
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl opacity-90">
+              {(ar ? h.ctaSubtitleAr : h.ctaSubtitleEn) ||
+                t(
+                  "أنشئ حسابك في دقيقة وشاهد بنفسك كيف يصبح الفهم أسهل.",
+                  "Create your account in a minute and see how much easier understanding gets.",
+                )}
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link
+                href={links.signUp}
+                className="shine bg-signal text-deep inline-flex min-h-[52px] items-center rounded-full px-8 text-base font-black no-underline"
+              >
+                {t("أنشئ حسابًا مجانيًا", "Create a free account")}
+              </Link>
+              <Link
+                href={links.freeLesson}
+                className="inline-flex min-h-[52px] items-center rounded-full border border-white/50 px-8 text-base font-bold text-white no-underline"
+              >
+                {t("جرّب درسًا مجانيًا", "Try a free lesson")}
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -599,70 +599,91 @@ export function StructureEditor({
                             </span>
                           </div>
 
-                          {!readOnly && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {/* Move to another unit dropdown */}
-                              {units.length > 1 && (
-                                <select
-                                  aria-label={`${dict.teach.moveToUnit} ${lesson.titleAr}`}
-                                  value={unit.id}
-                                  onChange={(e) => handleMoveLessonToUnit(unit.id, e.target.value, lesson.id)}
-                                  className="border-line bg-surface text-ink min-h-[34px] rounded-[var(--radius-control)] border px-2 text-xs"
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {!readOnly && (
+                              <>
+                                {/* Move to another unit dropdown */}
+                                {units.length > 1 && (
+                                  <select
+                                    aria-label={`${dict.teach.moveToUnit} ${lesson.titleAr}`}
+                                    value={unit.id}
+                                    onChange={(e) => handleMoveLessonToUnit(unit.id, e.target.value, lesson.id)}
+                                    className="border-line bg-surface text-ink min-h-[38px] rounded-[var(--radius-control)] border px-2 text-xs"
+                                  >
+                                    {units.map((u) => (
+                                      <option key={u.id} value={u.id}>
+                                        {dict.teach.moveToUnit}: {locale === "ar" ? u.titleAr : u.titleEn}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
+                                <button
+                                  type="button"
+                                  disabled={lIdx === 0 || isPending}
+                                  onClick={() => handleMoveLesson(uIdx, lIdx, "up")}
+                                  aria-label={`${dict.teach.moveUp} ${lesson.titleAr}`}
+                                  className="border-line hover:bg-surface text-ink inline-flex size-9 items-center justify-center rounded-[var(--radius-control)] border text-xs font-semibold disabled:opacity-40"
                                 >
-                                  {units.map((u) => (
-                                    <option key={u.id} value={u.id}>
-                                      {dict.teach.moveToUnit}: {locale === "ar" ? u.titleAr : u.titleEn}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                              <button
-                                type="button"
-                                disabled={lIdx === 0 || isPending}
-                                onClick={() => handleMoveLesson(uIdx, lIdx, "up")}
-                                aria-label={`${dict.teach.moveUp} ${lesson.titleAr}`}
-                                className="border-line hover:bg-surface text-ink inline-flex size-8 items-center justify-center rounded-[var(--radius-control)] border text-xs font-semibold disabled:opacity-40"
+                                  ↑
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={lIdx === unit.lessons.length - 1 || isPending}
+                                  onClick={() => handleMoveLesson(uIdx, lIdx, "down")}
+                                  aria-label={`${dict.teach.moveDown} ${lesson.titleAr}`}
+                                  className="border-line hover:bg-surface text-ink inline-flex size-9 items-center justify-center rounded-[var(--radius-control)] border text-xs font-semibold disabled:opacity-40"
+                                >
+                                  ↓
+                                </button>
+                              </>
+                            )}
+                            <Link
+                              href={`/${locale}/teach/courses/${courseId}/lessons/${lesson.id}`}
+                              className="bg-lime text-lime-ink inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-control)] px-3.5 text-xs font-extrabold no-underline shadow-2xs transition-opacity hover:opacity-90"
+                            >
+                              <svg
+                                className="size-3.5 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
                               >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                disabled={lIdx === unit.lessons.length - 1 || isPending}
-                                onClick={() => handleMoveLesson(uIdx, lIdx, "down")}
-                                aria-label={`${dict.teach.moveDown} ${lesson.titleAr}`}
-                                className="border-line hover:bg-surface text-ink inline-flex size-8 items-center justify-center rounded-[var(--radius-control)] border text-xs font-semibold disabled:opacity-40"
-                              >
-                                ↓
-                              </button>
-                              <Link
-                                href={`/${locale}/teach/courses/${courseId}/lessons/${lesson.id}`}
-                                className="bg-primary-soft text-primary hover:bg-primary hover:text-primary-ink inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] px-3 text-xs font-bold no-underline transition-colors"
-                              >
-                                {locale === "ar" ? "محتوى الدرس" : "Edit Content"}
-                              </Link>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingLessonId(lesson.id);
-                                  setEditLessonTitleAr(lesson.titleAr);
-                                  setEditLessonTitleEn(lesson.titleEn);
-                                  setEditLessonSlug(lesson.slug);
-                                  setEditLessonMinutes(lesson.estimatedMinutes);
-                                  setEditLessonFreePreview(lesson.isFreePreview);
-                                }}
-                                className="border-line hover:bg-surface text-ink inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border px-2.5 text-xs font-medium"
-                              >
-                                {dict.admin.editRoles}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteLesson(lesson.id)}
-                                className="border-line text-muted inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border px-2.5 text-xs font-medium transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-                              >
-                                {dict.teach.deleteLesson}
-                              </button>
-                            </div>
-                          )}
+                                <polygon points="5 3 19 12 5 21 5 3" />
+                              </svg>
+                              {readOnly
+                                ? locale === "ar"
+                                  ? "عرض / تعديل المحتوى"
+                                  : "View / Revise"
+                                : locale === "ar"
+                                  ? "الفيديو والمحتوى"
+                                  : "Video & Content"}
+                            </Link>
+                            {!readOnly && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingLessonId(lesson.id);
+                                    setEditLessonTitleAr(lesson.titleAr);
+                                    setEditLessonTitleEn(lesson.titleEn);
+                                    setEditLessonSlug(lesson.slug);
+                                    setEditLessonMinutes(lesson.estimatedMinutes);
+                                    setEditLessonFreePreview(lesson.isFreePreview);
+                                  }}
+                                  className="border-line hover:bg-surface text-ink inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border px-2.5 text-xs font-medium"
+                                >
+                                  {dict.admin.editRoles}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteLesson(lesson.id)}
+                                  className="border-line text-muted inline-flex min-h-[32px] items-center rounded-[var(--radius-control)] border px-2.5 text-xs font-medium transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                >
+                                  {dict.teach.deleteLesson}
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </>
                       )}
                     </div>

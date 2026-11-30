@@ -29,7 +29,10 @@ function config() {
   };
 }
 
-const globalForStorage = globalThis as unknown as { __storage?: ReturnType<typeof config> };
+const globalForStorage = globalThis as unknown as {
+  __storage?: ReturnType<typeof config>;
+  __bucketReady?: Promise<void>;
+};
 function storage() {
   globalForStorage.__storage ??= config();
   return globalForStorage.__storage;
@@ -44,8 +47,17 @@ export async function ensureBucket() {
   }
 }
 
+async function ensureBucketOnce() {
+  globalForStorage.__bucketReady ??= ensureBucket().catch((err) => {
+    globalForStorage.__bucketReady = undefined;
+    throw err;
+  });
+  return globalForStorage.__bucketReady;
+}
+
 /** Signed URL the browser uses to PUT the file directly. Content type and length are fixed in the signature. */
 export async function signUpload(key: string, contentType: string, size: number) {
+  await ensureBucketOnce();
   const { client, bucket } = storage();
   return getSignedUrl(
     client,
@@ -85,6 +97,7 @@ export async function getObjectBytes(key: string): Promise<Uint8Array> {
 }
 
 export async function putObject(key: string, body: Uint8Array, contentType: string) {
+  await ensureBucketOnce();
   const { client, bucket } = storage();
   await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }));
 }

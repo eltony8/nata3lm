@@ -180,6 +180,19 @@ export const assessmentsRepository = {
     return rows.map((r) => r.id);
   },
 
+  submittedAttemptsForAssessment(db: Executor, assessmentId: string) {
+    return db
+      .select({
+        attempt: attempts,
+        studentName: users.name,
+        studentEmail: users.email,
+      })
+      .from(attempts)
+      .innerJoin(users, eq(users.id, attempts.userId))
+      .where(and(eq(attempts.assessmentId, assessmentId), isNotNull(attempts.submittedAt)))
+      .orderBy(desc(attempts.submittedAt));
+  },
+
   /* ───── Submissions ───── */
 
   async findFile(db: Executor, id: string) {

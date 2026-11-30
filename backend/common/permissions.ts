@@ -36,6 +36,11 @@ const capabilities = {
 
 export type Capability = keyof typeof capabilities;
 
+/** Capabilities a user actually holds, for building permission-aware navigation in the UI. */
+export function capabilitiesOf(actor: Actor | null | undefined): Capability[] {
+  return (Object.keys(capabilities) as Capability[]).filter((key) => can(actor, key));
+}
+
 export function can(actor: Actor | null | undefined, capability: Capability): boolean {
   if (!actor) return false;
   const allowed: readonly Role[] = capabilities[capability];

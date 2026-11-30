@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@shared/i18n";
 import { requireUser } from "@/server/auth/session";
-import { loadAssessmentEditor } from "@/server/modules/assessments/controller/assessments.queries";
+import { loadAssessmentEditor, loadEssayResponses } from "@/server/modules/assessments/controller/assessments.queries";
 import { TeachShell } from "@/components/assessment/TeachShell";
+import { EssayGradingList } from "@/components/assessment/EssayGradingList";
 import {
   AssessmentSettingsForm,
   QuestionList,
@@ -89,12 +90,22 @@ async function Content({ locale, courseId, assessmentId }: { locale: Locale; cou
       </Panel>
 
       {a.kind !== "assignment" ? (
-        <Panel>
-          <h2 className="text-ink mb-4 text-lg font-black">
-            {t.questionsTitle} ({questions.length})
-          </h2>
-          <QuestionList locale={locale} assessmentId={a.id} questions={questions} />
-        </Panel>
+        <>
+          <Panel>
+            <h2 className="text-ink mb-4 text-lg font-black">
+              {t.questionsTitle} ({questions.length})
+            </h2>
+            <QuestionList locale={locale} assessmentId={a.id} questions={questions} />
+          </Panel>
+          {questions.some((q) => q.type === "essay") && (
+            <Panel>
+              <h2 className="text-ink mb-4 text-lg font-black">
+                {locale === "ar" ? "تصحيح إجابات الأسئلة المقالية" : "Essay Answers Grading"}
+              </h2>
+              <EssayGradingList locale={locale} items={await loadEssayResponses(user, a.id)} />
+            </Panel>
+          )}
+        </>
       ) : (
         <Link href={`/${locale}/teach/grading`} className="text-primary text-sm font-bold">
           {t.grading} →

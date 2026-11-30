@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/server/db/client";
 import { getCurrentUser, type CurrentUser } from "@/server/auth/session";
 import { THEME_CACHE_TAG } from "@shared/themes";
@@ -18,7 +18,11 @@ async function run<T>(fn: (actor: CurrentUser) => Promise<T>, refreshTheme = fal
   if (!actor) return { ok: false, error: "unauthenticated" };
   try {
     const data = await fn(actor);
-    if (refreshTheme) updateTag(THEME_CACHE_TAG);
+    if (refreshTheme) {
+      updateTag(THEME_CACHE_TAG);
+      // Prerendered public pages bake the <html> theme into their shell; regenerate them too.
+      for (const locale of ["ar", "en"]) revalidatePath(`/${locale}`, "layout");
+    }
     return { ok: true, data };
   } catch (error) {
     return toActionError(error);

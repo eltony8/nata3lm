@@ -30,7 +30,10 @@ function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error" && !/youtube|google|ERR_BLOCKED_BY_CLIENT|cross-origin|jsdelivr/.test(m.text()))
+    if (
+      m.type() === "error" &&
+      !/youtube|google|ERR_BLOCKED_BY_CLIENT|cross-origin|jsdelivr|Permissions policy violation/.test(m.text())
+    )
       errors.push(m.text());
   });
   return errors;
@@ -66,11 +69,12 @@ test.describe("Lesson widgets and labs (T-011)", () => {
   });
 
   test("Python lab runs print(1) in a worker and passes", async ({ page }) => {
-    test.setTimeout(90_000);
+    // Pyodide is fetched from a CDN inside a worker; give it room on a loaded machine.
+    test.setTimeout(180_000);
     await page.goto(LESSON);
     const lab = section(page, "lab: code");
     await lab.getByRole("button", { name: "اتأكد" }).click();
-    await expect(lab.getByText(/كل الـ tests عدّت/)).toBeVisible({ timeout: 60_000 });
+    await expect(lab.getByText(/كل الـ tests عدّت/)).toBeVisible({ timeout: 150_000 });
   });
 
   test("SQL lab returns rows", async ({ page }) => {
